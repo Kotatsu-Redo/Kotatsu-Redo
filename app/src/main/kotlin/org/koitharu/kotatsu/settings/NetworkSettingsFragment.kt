@@ -65,7 +65,8 @@ class NetworkSettingsFragment :
 		when (key) {
 			AppSettings.KEY_DOWNLOADS_METERED_NETWORK -> updateDownloadsConstraints()
 
-			AppSettings.KEY_SSL_BYPASS -> {
+			AppSettings.KEY_SSL_BYPASS,
+			AppSettings.KEY_TLS_FRAGMENTATION -> {
 				Snackbar.make(listView, R.string.settings_apply_restart_required, Snackbar.LENGTH_INDEFINITE).show()
 			}
 
