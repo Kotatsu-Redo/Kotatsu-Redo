@@ -232,9 +232,7 @@ class BackupRepository @Inject constructor(
                         getBookmarksDao().upsert(it.bookmarks.map { b -> b.toEntity() })
                     }
 
-                    BackupSection.SOURCES -> input.readJsonArray<SourceBackup>(serializer()).restoreToDb {
-                        getSourcesDao().upsert(it.toEntity())
-                    }
+                    BackupSection.SOURCES -> restoreSources(input.readJsonArray<SourceBackup>(serializer()).toList())
 
                     BackupSection.SCROBBLING -> input.readJsonArray<ScrobblingBackup>(serializer()).restoreToDb {
                         getScrobblingDao().upsert(it.toEntity())
@@ -366,6 +364,31 @@ class BackupRepository @Inject constructor(
 
     private fun dumpReaderGridSettings(): String {
         return JSONObject(tapGridSettings.getAllValues()).toString()
+    }
+
+    /**
+     * Makes the sources enabled here exactly those of the backup, which lists only the enabled ones: the others are
+     * disabled first, so the ones enabled here and not there do not stay on.
+     *
+     * One transaction, so a backup whose sources can not be restored leaves them as they were, rather than all off.
+     * A backup with no sources in it (an old or damaged one) changes nothing.
+     */
+    private suspend fun restoreSources(sources: List<SourceBackup>): CompositeResult {
+        if (sources.isEmpty()) {
+            return CompositeResult.EMPTY
+        }
+        return runCatchingCancellable {
+            database.withTransaction {
+                val dao = database.getSourcesDao()
+                dao.disableAllSources()
+                for (source in sources) {
+                    dao.upsert(source.toEntity())
+                }
+            }
+        }.fold(
+            onSuccess = { sources.fold(CompositeResult.EMPTY) { acc, _ -> acc + CompositeResult.success() } },
+            onFailure = { CompositeResult.failure(it) },
+        )
     }
 
     private suspend fun MangaDatabase.upsertManga(manga: MangaBackup) {
