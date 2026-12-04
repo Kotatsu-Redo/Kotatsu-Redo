@@ -116,6 +116,15 @@ class MangaLinkResolver @Inject constructor(
 		return manga.publicUrl.takeIf { it.isNotEmpty() }?.let { dataRepository.findMangaByPublicUrl(it) } ?: manga
 	}
 
+	/**
+	 * The manga at [url] on [source] as the source gives it today, under the id derived from [url].
+	 *
+	 * Unlike [resolveExact], never swapped for a stored entry with the same public url: this is for finding
+	 * the entry a stale one should become, and the stale one often has that very public url.
+	 */
+	suspend fun resolveFresh(source: MangaSource, url: String): Manga =
+		repositoryFactory.create(source).getDetailsNoCache(getSeedManga(source, url, null))
+
 	/** The manga at [url] on [source] if it can be had without a request, with what it takes to show it. */
 	suspend fun findKnown(source: MangaSource, url: String, title: String?): Manga? {
 		val seed = getSeedManga(source, url, title)

@@ -3,7 +3,10 @@ package org.koitharu.kotatsu.settings.work
 import android.content.SharedPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.koitharu.kotatsu.alternatives.domain.MergeLegacyAsuraEntriesUseCase
 import org.koitharu.kotatsu.core.prefs.AppSettings
+import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
+import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
 import org.koitharu.kotatsu.suggestions.ui.SuggestionsWorker
 import org.koitharu.kotatsu.tracker.domain.TrackerUnstuckMigrationUseCase
@@ -19,6 +22,7 @@ class WorkScheduleManager @Inject constructor(
 	private val suggestionScheduler: SuggestionsWorker.Scheduler,
 	private val trackerScheduler: TrackWorker.Scheduler,
 	private val trackerUnstuckMigrationProvider: Provider<TrackerUnstuckMigrationUseCase>,
+	private val mergeLegacyAsuraEntriesProvider: Provider<MergeLegacyAsuraEntriesUseCase>,
 	private val syncController: SyncController,
 ) : SharedPreferences.OnSharedPreferenceChangeListener {
 
@@ -56,6 +60,13 @@ class WorkScheduleManager @Inject constructor(
 			// Recovery for tracks bugged by the previous reader-side use case.
 			// Runs at most once per install (gated by a settings flag).
 			trackerUnstuckMigrationProvider.get().runIfNeeded()
+		}
+		processLifecycleScope.launch(Dispatchers.Default) {
+			// Joins AsuraComic entries split by the slug token older parser versions stored.
+			// Does nothing once there are none left.
+			runCatchingCancellable {
+				mergeLegacyAsuraEntriesProvider.get().invoke()
+			}.onFailure { it.printStackTraceDebug() }
 		}
 	}
 
