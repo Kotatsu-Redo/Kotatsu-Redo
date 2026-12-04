@@ -28,13 +28,19 @@ constructor(
 	private val progressUpdateUseCase: ProgressUpdateUseCase,
 	private val scrobblers: Set<@JvmSuppressWildcards Scrobbler>,
 ) {
+	/**
+	 * @param keepNewerTargetHistory if [newManga] already has a history more recent than that of [oldManga], keep
+	 * its reading position instead of replacing it. For merging two entries of the same manga, where either may be
+	 * the one read last; a move to another source replaces it, as the user asked for that manga to be continued.
+	 */
 	suspend operator fun invoke(
 		oldManga: Manga,
 		newManga: Manga,
+		keepNewerTargetHistory: Boolean = false,
 	) {
 		Log.i(TAG, "Migration started: ${oldManga.debugRef()} -> ${newManga.debugRef()}")
 		try {
-			migrateInternal(oldManga, newManga)
+			migrateInternal(oldManga, newManga, keepNewerTargetHistory)
 			Log.i(TAG, "Migration completed: ${oldManga.debugRef()} -> ${newManga.debugRef()}")
 		} catch (e: CancellationException) {
 			Log.d(TAG, "Migration cancelled: ${oldManga.debugRef()} -> ${newManga.debugRef()}")
@@ -48,6 +54,7 @@ constructor(
 	private suspend fun migrateInternal(
 		oldManga: Manga,
 		newManga: Manga,
+		keepNewerTargetHistory: Boolean,
 	) {
 		Log.d(TAG, "Migration stage=load_old_details old=${oldManga.debugRef()}")
 		val oldDetails = if (oldManga.chapters.isNullOrEmpty()) {
@@ -89,8 +96,14 @@ constructor(
 			Log.d(TAG, "Migration stage=history oldId=${oldDetails.id} targetId=${newDetails.id}")
 			val historyDao = database.getHistoryDao()
 			val oldHistory = historyDao.find(oldDetails.id)
+			val targetHistory = if (keepNewerTargetHistory) historyDao.find(newDetails.id) else null
 			val newHistory =
-				if (oldHistory != null) {
+				if (oldHistory != null && targetHistory != null && targetHistory.updatedAt >= oldHistory.updatedAt) {
+					// Read further along on the target: keep its position, and bring over only what was read
+					historyDao.delete(oldDetails.id)
+					database.getStatsDao().moveAll(oldDetails.id, newDetails.id)
+					targetHistory
+				} else if (oldHistory != null) {
 					val newHistory = makeNewHistory(oldDetails, newDetails, oldHistory)
 					database.replaceHistory(oldDetails.id, newHistory)
 					newHistory
