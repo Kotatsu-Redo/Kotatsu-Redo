@@ -3,6 +3,8 @@ package org.koitharu.kotatsu.details.domain
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.model.getPreferredBranch
 import org.koitharu.kotatsu.core.model.isLocal
+import org.koitharu.kotatsu.core.model.isTextChapter
+import org.koitharu.kotatsu.core.model.isTextContent
 import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.history.data.HistoryEntity
@@ -22,6 +24,10 @@ class ProgressUpdateUseCase @Inject constructor(
 
 	suspend operator fun invoke(manga: Manga): Float {
 		val history = database.getHistoryDao().find(manga.id) ?: return PROGRESS_NONE
+		if (manga.isTextContent()) {
+			// A place in a novel is a block of text, not a page of images, and the text reader keeps its own percent
+			return history.percent
+		}
 		val seed = if (manga.isLocal) {
 			localMangaRepository.getRemoteManga(manga) ?: manga
 		} else {
@@ -49,7 +55,12 @@ class ProgressUpdateUseCase @Inject constructor(
 			return PROGRESS_NONE
 		}
 		val chapterIndex = chapters.indexOfFirst { x -> x.id == history.chapterId }
-		val pagesCount = chapterRepo.getPages(chapter).size
+		val pages = chapterRepo.getPages(chapter)
+		if (pages.isTextChapter()) {
+			// A place in a book is not a page of images; whatever the text reader stored stays as it is
+			return history.percent
+		}
+		val pagesCount = pages.size
 		if (pagesCount == 0) {
 			return PROGRESS_NONE
 		}

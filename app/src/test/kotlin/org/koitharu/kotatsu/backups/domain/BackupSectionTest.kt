@@ -88,6 +88,27 @@ class BackupSectionTest {
 	}
 
 	@Test
+	fun `highlights and the reader's font are sections found by their names`() {
+		assertEquals("text_highlights", BackupSection.TEXT_HIGHLIGHTS.entryName)
+		assertEquals("reader_font", BackupSection.READER_FONT.entryName)
+		assertEquals(
+			setOf(BackupSection.INDEX, BackupSection.TEXT_HIGHLIGHTS, BackupSection.READER_FONT),
+			sectionsOf(listOf("index", "text_highlights", "reader_font")),
+		)
+		// A backup from before them has neither, and restores with what it has
+		assertEquals(expected, sectionsOf(listOf("index", "history", "favourites")))
+	}
+
+	@Test
+	fun `the text reader settings per book are a section found by its name`() {
+		assertEquals("text_book_settings", BackupSection.TEXT_BOOK_SETTINGS.entryName)
+		assertEquals(
+			setOf(BackupSection.INDEX, BackupSection.TEXT_BOOK_SETTINGS),
+			sectionsOf(listOf("index", "backup/Text_Book_Settings.json")),
+		)
+	}
+
+	@Test
 	fun `every section can be told apart by name and has its own label to pick it by`() {
 		assertEquals(BackupSection.entries.size, BackupSection.entries.map { it.entryName }.toSet().size)
 		val labelled = BackupSection.entries.filter { it != BackupSection.INDEX }

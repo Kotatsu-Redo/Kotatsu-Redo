@@ -877,4 +877,149 @@
     <string name="available_pattern">%1$s dostupno</string>
     <string name="pinned_sources_only">Samo prikvačeni izvori</string>
     <string name="hide_empty_sources">Sakrij prazne izvore</string>
+
+    <string name="manage_downloaded_content">Upravljanje preuzetim sadržajem</string>
+    <string name="manage_downloaded_content_summary">Pregledavaj, razvrstavaj i čisti preuzete mange, knjige i romane</string>
+    <string name="manage_downloads_scanning">Pretraživanje preuzetog sadržaja…</string>
+    <string name="manage_downloads_empty_title">Nema preuzetog sadržaja</string>
+    <string name="manage_downloads_empty_summary">Preuzete mange, knjige i romani pojavljuju se ovdje kako biste vidjeli što zauzima prostor i oslobodili ga.</string>
+    <string name="manage_downloads_hero_label">Preuzeto na ovaj uređaj</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Knjige i romani</string>
+    <string name="manage_downloads_type_novel">Roman</string>
+    <string name="manage_downloads_type_book">Knjiga</string>
+    <string name="manage_downloads_type_book_format">%1$s knjiga</string>
+    <string name="manage_downloads_storage_split">Pohrana koju koriste mange te knjige i romani</string>
+    <string name="manage_downloads_clean_read">Očisti pročitana poglavlja</string>
+    <string name="manage_downloads_clean_read_parts">Očisti pročitana poglavlja i dijelove</string>
+    <string name="manage_downloads_delete_all">Izbriši sve</string>
+    <string name="manage_downloads_search_hint">Pretraži preuzimanja</string>
+    <string name="manage_downloads_filter_all">Sve</string>
+    <string name="manage_downloads_sort_oldest">Najstarije prvo</string>
+    <string name="manage_downloads_sort_largest">Najveće</string>
+    <string name="manage_downloads_sort_title">A–Ž</string>
+    <string name="manage_downloads_select">Odaberi</string>
+    <string name="manage_downloads_select_all">Odaberi sve</string>
+    <string name="manage_downloads_deselect_all">Poništi odabir</string>
+    <string name="manage_downloads_select_item">Odaberi %1$s</string>
+    <string name="manage_downloads_delete_item">Izbriši %1$s</string>
+    <string name="manage_downloads_no_match_title">Nema podudarajućih preuzimanja</string>
+    <string name="manage_downloads_no_match_summary">Pokušajte drugu pretragu ili vrstu.</string>
+    <string name="manage_downloads_show_everything">Prikaži sva preuzimanja</string>
+    <string name="manage_downloads_full_book_file">Datoteka cijele knjige</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d pročitano</string>
+    <string name="manage_downloads_manage_chapters">Upravljaj poglavljima</string>
+    <string name="manage_downloads_manage_parts">Upravljaj dijelovima</string>
+    <string name="manage_downloads_show_book_file">Prikaži datoteku knjige</string>
+    <string name="manage_downloads_to_free">%1$s za osloboditi</string>
+    <string name="manage_downloads_clear_selection">Očisti odabir</string>
+    <string name="manage_downloads_delete_manga_title">Izbrisati mangu?</string>
+    <string name="manage_downloads_delete_novel_title">Izbrisati roman?</string>
+    <string name="manage_downloads_delete_book_title">Izbrisati knjigu?</string>
+    <string name="manage_downloads_delete_item_message">„%1$s” bit će uklonjeno s ovog uređaja, čime se oslobađa %2$s. Ova se radnja ne može poništiti.</string>
+    <string name="manage_downloads_delete_all_title">Izbrisati sva preuzimanja?</string>
+    <string name="manage_downloads_delete_all_manga_title">Izbrisati sve preuzete mange?</string>
+    <string name="manage_downloads_delete_all_books_title">Izbrisati sve preuzete knjige i romane?</string>
+    <string name="manage_downloads_select_read">Odaberi pročitano</string>
+    <string name="manage_downloads_oldest_half">Najstarija polovica</string>
+    <string name="manage_downloads_selected_of">%1$d od %2$d odabrano</string>
+    <string name="manage_downloads_no_chapters">U ovom preuzimanju nisu pronađena zasebna poglavlja.</string>
+    <string name="manage_downloads_no_parts">U ovom preuzimanju nisu pronađeni zasebni dijelovi.</string>
+    <string name="manage_downloads_single_file_summary">Ova je knjiga pohranjena kao jedna datoteka pa se može izbrisati samo u cijelosti.</string>
+    <string name="manage_downloads_delete_entire_manga">Izbriši cijelu mangu</string>
+    <string name="manage_downloads_delete_entire_novel">Izbriši cijeli roman</string>
+    <string name="manage_downloads_pick_chapters">Odaberi poglavlja za brisanje</string>
+    <string name="manage_downloads_pick_parts">Odaberi dijelove za brisanje</string>
+    <string name="manage_downloads_deleting">Brisanje…</string>
+    <string name="manage_downloads_delete_failed">Nije moguće izbrisati odabrana preuzimanja</string>
+    <string name="manage_downloads_deleted_item">Izbrisano „%1$s” · oslobođeno %2$s</string>
+    <string name="manage_downloads_delete_item_failed">Nije moguće izbrisati „%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Nema ništa pročitano za čišćenje</string>
+    <string name="manage_downloads_clean_failed">Nije moguće očistiti pročitana poglavlja</string>
+    <string name="manage_downloads_delete_chapters_failed">Nije moguće izbrisati odabrana poglavlja</string>
+    <string name="manage_downloads_delete_parts_failed">Nije moguće izbrisati odabrane dijelove</string>
+    <string name="book_parts">Dijelovi</string>
+    <string name="book_format">Knjiga</string>
+    <string name="single_book_file">Cijela knjiga</string>
+    <string name="part_d_of_d">Dio %1$d od %2$d</string>
+    <string name="no_book_parts">Nema dijelova</string>
+    <string name="book_parts_all">Svi dijelovi</string>
+    <string name="delete_book">Izbriši knjigu</string>
+    <string name="save_book">Spremi knjigu / roman</string>
+    <string name="saved_book">Spremljena knjiga</string>
+    <string name="this_book">Ova knjiga</string>
+    <string name="download_option_whole_book">Cijela knjiga / roman</string>
+    <string name="download_option_all_parts">Svi dijelovi (%s)</string>
+    <string name="book_parts_selection_hint">Zadržite prst na dijelu na popisu da biste odabrali određene dijelove za preuzimanje</string>
+    <string name="delete_read_parts">Izbriši pročitane dijelove</string>
+    <string name="no_parts_deleted">Nijedan dio nije izbrisan</string>
+    <string name="parts_will_removed_background">Odabrani dijelovi bit će uklonjeni u pozadini</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d preuzimanje</item>
+        <item quantity="other">%1$d preuzimanja</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d odabrano</item>
+        <item quantity="other">%1$d odabrano</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Izbrisati %1$d mangu?</item>
+        <item quantity="other">Izbrisati %1$d mangi?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Izbrisati %1$d knjigu ili roman?</item>
+        <item quantity="other">Izbrisati %1$d knjiga i romana?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Izbrisati %1$d preuzimanje?</item>
+        <item quantity="other">Izbrisati %1$d preuzimanja?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d preuzimanje bit će uklonjeno s ovog uređaja, čime se oslobađa %2$s. Ova se radnja ne može poništiti.</item>
+        <item quantity="other">%1$d preuzimanja bit će uklonjeno s ovog uređaja, čime se oslobađa %2$s. Ova se radnja ne može poništiti.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Izbriši %1$d poglavlje</item>
+        <item quantity="other">Izbriši %1$d poglavlja</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Izbriši %1$d dio</item>
+        <item quantity="other">Izbriši %1$d dijelova</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Izbrisana %1$d manga · oslobođeno %2$s</item>
+        <item quantity="other">Izbrisano %1$d mangi · oslobođeno %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Izbrisana %1$d knjiga ili roman · oslobođeno %2$s</item>
+        <item quantity="other">Izbrisano %1$d knjiga i romana · oslobođeno %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Izbrisano %1$d preuzimanje · oslobođeno %2$s</item>
+        <item quantity="other">Izbrisano %1$d preuzimanja · oslobođeno %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d nije bilo moguće izbrisati</item>
+        <item quantity="other">%1$d nije bilo moguće izbrisati</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Očišćeno %1$d pročitano poglavlje</item>
+        <item quantity="other">Očišćeno %1$d pročitanih poglavlja</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Očišćeno %1$d pročitano poglavlje ili dio</item>
+        <item quantity="other">Očišćeno %1$d pročitanih poglavlja i dijelova</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Izbrisano %1$d poglavlje · oslobođeno %2$s</item>
+        <item quantity="other">Izbrisano %1$d poglavlja · oslobođeno %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Izbrisan %1$d dio · oslobođeno %2$s</item>
+        <item quantity="other">Izbrisano %1$d dijelova · oslobođeno %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d dio</item>
+        <item quantity="other">%1$d dijelova</item>
+    </plurals>
 </resources>

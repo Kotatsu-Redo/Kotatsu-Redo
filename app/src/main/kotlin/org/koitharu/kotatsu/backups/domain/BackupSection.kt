@@ -33,6 +33,15 @@ enum class BackupSection(
 
 	/** What the reader said they are not interested in on the Explore screen. */
 	DISMISSED("dismissed"),
+
+	/** Highlights and notes made in the text reader. */
+	TEXT_HIGHLIGHTS("text_highlights"),
+
+	/** The look and flow settings the text reader keeps for single books ("Only for this book"). */
+	TEXT_BOOK_SETTINGS("text_book_settings"),
+
+	/** The font file the reader picked for the text reader: a binary entry, not JSON. */
+	READER_FONT("reader_font"),
 	;
 
 	companion object {

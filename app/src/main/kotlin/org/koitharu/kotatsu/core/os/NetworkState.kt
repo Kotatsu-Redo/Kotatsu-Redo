@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.core.os
 
+import android.content.Context
 import android.net.ConnectivityManager
 import android.net.ConnectivityManager.NetworkCallback
 import android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
@@ -11,6 +12,7 @@ import coil3.network.ConnectivityChecker
 import kotlinx.coroutines.flow.first
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.util.MediatorStateFlow
+import org.koitharu.kotatsu.core.util.ext.connectivityManager
 
 class NetworkState(
 	private val connectivityManager: ConnectivityManager,
@@ -74,7 +76,10 @@ class NetworkState(
 		override fun onUnavailable() = invalidate()
 	}
 
-	private companion object {
+	companion object {
+
+		fun isOnline(context: Context): Boolean =
+			context.connectivityManager.isOnline(AppSettings(context.applicationContext))
 
 		fun ConnectivityManager.isOnline(settings: AppSettings): Boolean {
 			if (settings.isOfflineCheckDisabled) {

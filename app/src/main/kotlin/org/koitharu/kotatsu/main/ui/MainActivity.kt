@@ -54,6 +54,7 @@ import org.koitharu.kotatsu.backups.ui.periodical.PeriodicalBackupService
 import org.koitharu.kotatsu.core.exceptions.resolve.SnackbarErrorObserver
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.os.VoiceInputContract
+import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.NavItem
 import org.koitharu.kotatsu.core.ui.BaseActivity
@@ -93,6 +94,11 @@ import org.koitharu.kotatsu.sourcescore.domain.CommunityReplyNotifier
 import org.koitharu.kotatsu.sourcescore.domain.DonationReminder
 import org.koitharu.kotatsu.sourcescore.ui.DonationReminderDialog
 import org.koitharu.kotatsu.sourcescore.ui.SourceScoreSyncWorker
+import org.koitharu.kotatsu.scrobbling.common.domain.Scrobbler
+import org.koitharu.kotatsu.scrobbling.common.domain.TrackerBackfillPlanner
+import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillPromptDialog
+import org.koitharu.kotatsu.wrap.domain.WrapAvailability
+import org.koitharu.kotatsu.wrap.ui.WrapPromoDialogFragment
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNavOwner,
@@ -115,7 +121,16 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	lateinit var donationReminder: DonationReminder
 
 	@Inject
+	lateinit var db: MangaDatabase
+
+	@Inject
 	lateinit var settings: AppSettings
+
+	@Inject
+	lateinit var scrobblers: Set<@JvmSuppressWildcards Scrobbler>
+
+	@Inject
+	lateinit var backfillPlanner: TrackerBackfillPlanner
 
 	private val viewModel by viewModels<MainViewModel>()
 	private val searchSuggestionViewModel by viewModels<SearchSuggestionViewModel>()
@@ -226,6 +241,34 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		lifecycleScope.launch {
 			if (donationReminder.takeIfDue()) {
 				withResumed { DonationReminderDialog.show(supportFragmentManager) }
+			} else if (
+				WrapAvailability.isAvailable() &&
+				settings.wrapPopupSeenYear < WrapAvailability.WRAP_YEAR &&
+				WrapAvailability.shouldShowPopup(
+					settings.wrapPopupSeenYear,
+					withContext(Dispatchers.IO) { db.getStatsDao().getEarliestSessionTimestamp() },
+				)
+			) {
+				withResumed {
+					settings.wrapPopupSeenYear = WrapAvailability.WRAP_YEAR
+					WrapPromoDialogFragment.show(supportFragmentManager)
+				}
+			} else if (!settings.isBackfillPrompted) {
+				val connected = scrobblers.filter { it.isConnected }
+				if (connected.isNotEmpty()) {
+					val count = withContext(Dispatchers.Default) {
+						backfillPlanner.countUnlinkedLibraryItems(connected.map { it.scrobblerService })
+					}
+					if (count > 0) {
+						withResumed {
+							TrackerBackfillPromptDialog.show(
+								supportFragmentManager,
+								unlinkedCount = count,
+								serviceId = if (connected.size == 1) connected.first().scrobblerService.id else -1,
+							)
+						}
+					}
+				}
 			}
 		}
 	}
@@ -301,8 +344,8 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		viewBinding.bottomNav?.let { nav ->
 			val isFloating = settings.isFloatingNavBar
 			if (isFloating) {
-				// The Compose face draws and centres its own pill, including its horizontal padding
-				// and shadow, so this view only has to span the width and clear the system bars.
+				// The Compose face draws and centres its own pill, including its horizontal padding,
+				// so this view only has to span the width and clear the system bars.
 				nav.updatePadding(left = barsInsets.left, right = barsInsets.right, bottom = 0)
 				nav.updateLayoutParams<MarginLayoutParams> {
 					marginStart = 0

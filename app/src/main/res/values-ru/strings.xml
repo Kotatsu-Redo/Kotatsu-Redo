@@ -912,4 +912,149 @@
     <string name="source_replacement_summary_sources">Источников использовано</string>
     <string name="source_replacement_summary_mix">Сочетание источников</string>
     <string name="source_replacement_summary_source_item">%1$s · %2$d</string>
+
+    <string name="manage_downloaded_content">Управление загрузками</string>
+    <string name="manage_downloaded_content_summary">Просматривайте, сортируйте и очищайте загруженную мангу, книги и романы</string>
+    <string name="manage_downloads_scanning">Сканирование загруженного содержимого…</string>
+    <string name="manage_downloads_empty_title">Нет загруженного содержимого</string>
+    <string name="manage_downloads_empty_summary">Здесь отображаются загруженные манга, книги и романы, чтобы вы видели, что занимает память, и могли её освободить.</string>
+    <string name="manage_downloads_hero_label">Загружено на это устройство</string>
+    <string name="manage_downloads_type_manga">Манга</string>
+    <string name="manage_downloads_type_books">Книги и романы</string>
+    <string name="manage_downloads_type_novel">Роман</string>
+    <string name="manage_downloads_type_book">Книга</string>
+    <string name="manage_downloads_type_book_format">Книга (%1$s)</string>
+    <string name="manage_downloads_storage_split">Память, занятая мангой, а также книгами и романами</string>
+    <string name="manage_downloads_clean_read">Очистить прочитанные главы</string>
+    <string name="manage_downloads_clean_read_parts">Очистить прочитанные главы и части</string>
+    <string name="manage_downloads_delete_all">Удалить всё</string>
+    <string name="manage_downloads_search_hint">Поиск по загрузкам</string>
+    <string name="manage_downloads_filter_all">Все</string>
+    <string name="manage_downloads_sort_oldest">Сначала старые</string>
+    <string name="manage_downloads_sort_largest">Самые большие</string>
+    <string name="manage_downloads_sort_title">А–Я</string>
+    <string name="manage_downloads_select">Выбрать</string>
+    <string name="manage_downloads_select_all">Выбрать всё</string>
+    <string name="manage_downloads_deselect_all">Снять выделение</string>
+    <string name="manage_downloads_select_item">Выбрать «%1$s»</string>
+    <string name="manage_downloads_delete_item">Удалить «%1$s»</string>
+    <string name="manage_downloads_no_match_title">Подходящих загрузок нет</string>
+    <string name="manage_downloads_no_match_summary">Попробуйте другой запрос или тип.</string>
+    <string name="manage_downloads_show_everything">Показать все загрузки</string>
+    <string name="manage_downloads_full_book_file">Файл книги целиком</string>
+    <string name="manage_downloads_read_suffix">%1$s · прочитано: %2$d</string>
+    <string name="manage_downloads_manage_chapters">Управление главами</string>
+    <string name="manage_downloads_manage_parts">Управление частями</string>
+    <string name="manage_downloads_show_book_file">Показать файл книги</string>
+    <string name="manage_downloads_to_free">Освободится %1$s</string>
+    <string name="manage_downloads_clear_selection">Сбросить выбор</string>
+    <string name="manage_downloads_delete_manga_title">Удалить мангу?</string>
+    <string name="manage_downloads_delete_novel_title">Удалить роман?</string>
+    <string name="manage_downloads_delete_book_title">Удалить книгу?</string>
+    <string name="manage_downloads_delete_item_message">«%1$s» будет удалено с этого устройства, что освободит %2$s. Это действие нельзя отменить.</string>
+    <string name="manage_downloads_delete_all_title">Удалить все загрузки?</string>
+    <string name="manage_downloads_delete_all_manga_title">Удалить всю загруженную мангу?</string>
+    <string name="manage_downloads_delete_all_books_title">Удалить все загруженные книги и романы?</string>
+    <string name="manage_downloads_select_read">Выбрать прочитанное</string>
+    <string name="manage_downloads_oldest_half">Самая старая половина</string>
+    <string name="manage_downloads_selected_of">Выбрано %1$d из %2$d</string>
+    <string name="manage_downloads_no_chapters">В этой загрузке не найдено отдельных глав.</string>
+    <string name="manage_downloads_no_parts">В этой загрузке не найдено отдельных частей.</string>
+    <string name="manage_downloads_single_file_summary">Эта книга хранится одним файлом, поэтому её можно удалить только целиком.</string>
+    <string name="manage_downloads_delete_entire_manga">Удалить мангу целиком</string>
+    <string name="manage_downloads_delete_entire_novel">Удалить роман целиком</string>
+    <string name="manage_downloads_pick_chapters">Выберите главы для удаления</string>
+    <string name="manage_downloads_pick_parts">Выберите части для удаления</string>
+    <string name="manage_downloads_deleting">Удаление…</string>
+    <string name="manage_downloads_delete_failed">Не удалось удалить выбранные загрузки</string>
+    <string name="manage_downloads_deleted_item">Удалено «%1$s» · освобождено %2$s</string>
+    <string name="manage_downloads_delete_item_failed">Не удалось удалить «%1$s»</string>
+    <string name="manage_downloads_nothing_to_clean">Нет прочитанного для очистки</string>
+    <string name="manage_downloads_clean_failed">Не удалось очистить прочитанные главы</string>
+    <string name="manage_downloads_delete_chapters_failed">Не удалось удалить выбранные главы</string>
+    <string name="manage_downloads_delete_parts_failed">Не удалось удалить выбранные части</string>
+    <string name="book_parts">Части</string>
+    <string name="book_format">Книга</string>
+    <string name="single_book_file">Вся книга</string>
+    <string name="part_d_of_d">Часть %1$d из %2$d</string>
+    <string name="no_book_parts">Нет частей</string>
+    <string name="book_parts_all">Все части</string>
+    <string name="delete_book">Удалить книгу</string>
+    <string name="save_book">Сохранить книгу / роман</string>
+    <string name="saved_book">Сохранённая книга</string>
+    <string name="this_book">Эта книга</string>
+    <string name="download_option_whole_book">Книга / роман целиком</string>
+    <string name="download_option_all_parts">Все части (%s)</string>
+    <string name="book_parts_selection_hint">Удерживайте часть в списке, чтобы выбрать отдельные части для загрузки</string>
+    <string name="delete_read_parts">Удалить прочитанные части</string>
+    <string name="no_parts_deleted">Части не удалены</string>
+    <string name="parts_will_removed_background">Выбранные части будут удалены в фоне</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d загрузка</item>
+        <item quantity="other">Загрузок: %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">Выбрано: %1$d</item>
+        <item quantity="other">Выбрано: %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Удалить %1$d мангу?</item>
+        <item quantity="other">Удалить выбранную мангу (%1$d)?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Удалить %1$d книгу или роман?</item>
+        <item quantity="other">Удалить выбранные книги и романы (%1$d)?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Удалить %1$d загрузку?</item>
+        <item quantity="other">Удалить выбранные загрузки (%1$d)?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d загрузка будет удалена с этого устройства, что освободит %2$s. Это действие нельзя отменить.</item>
+        <item quantity="other">Выбранные загрузки (%1$d) будут удалены с этого устройства, что освободит %2$s. Это действие нельзя отменить.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Удалить %1$d главу</item>
+        <item quantity="other">Удалить выбранные главы (%1$d)</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Удалить %1$d часть</item>
+        <item quantity="other">Удалить выбранные части (%1$d)</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Удалена %1$d манга · освобождено %2$s</item>
+        <item quantity="other">Удалено манги: %1$d · освобождено %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Удалена %1$d книга или роман · освобождено %2$s</item>
+        <item quantity="other">Удалено книг и романов: %1$d · освобождено %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Удалена %1$d загрузка · освобождено %2$s</item>
+        <item quantity="other">Удалено загрузок: %1$d · освобождено %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">Не удалось удалить %1$d элемент</item>
+        <item quantity="other">Не удалось удалить элементов: %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Очищена %1$d прочитанная глава</item>
+        <item quantity="other">Очищено прочитанных глав: %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Очищена %1$d прочитанная глава или часть</item>
+        <item quantity="other">Очищено прочитанных глав и частей: %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Удалена %1$d глава · освобождено %2$s</item>
+        <item quantity="other">Удалено глав: %1$d · освобождено %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Удалена %1$d часть · освобождено %2$s</item>
+        <item quantity="other">Удалено частей: %1$d · освобождено %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d часть</item>
+        <item quantity="other">Частей: %1$d</item>
+    </plurals>
 </resources>

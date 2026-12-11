@@ -1,2 +1,147 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="manage_downloaded_content">ڈاؤن لوڈ کیتا گیا مواد سنبھالو</string>
+    <string name="manage_downloaded_content_summary">ڈاؤن لوڈ کیتے مانگا، کتاباں اتے ناولاں نوں ویکھو، ترتیب دیو اتے صاف کرو</string>
+    <string name="manage_downloads_scanning">ڈاؤن لوڈ کیتا مواد سکین کیتا جا رہیا اے…</string>
+    <string name="manage_downloads_empty_title">کوئی ڈاؤن لوڈ کیتا مواد نہیں</string>
+    <string name="manage_downloads_empty_summary">ڈاؤن لوڈ کیتے مانگا، کتاباں اتے ناول ایتھے نظر آن گے، تاں جو تسیں ویکھ سکو کہ کیہڑی شے تھاں گھیر رہی اے اتے اوہنوں خالی کر سکو۔</string>
+    <string name="manage_downloads_hero_label">ایس ڈیوائس اُتے ڈاؤن لوڈ کیتا گیا</string>
+    <string name="manage_downloads_type_manga">مانگا</string>
+    <string name="manage_downloads_type_books">کتاباں اتے ناول</string>
+    <string name="manage_downloads_type_novel">ناول</string>
+    <string name="manage_downloads_type_book">کتاب</string>
+    <string name="manage_downloads_type_book_format">%1$s کتاب</string>
+    <string name="manage_downloads_storage_split">مانگا اتے کتاباں و ناولاں ولوں ورتی گئی سٹوریج</string>
+    <string name="manage_downloads_clean_read">پڑھے ہوئے باب صاف کرو</string>
+    <string name="manage_downloads_clean_read_parts">پڑھے ہوئے باب اتے حصے صاف کرو</string>
+    <string name="manage_downloads_delete_all">سبھ مٹاؤ</string>
+    <string name="manage_downloads_search_hint">ڈاؤن لوڈز لبھو</string>
+    <string name="manage_downloads_filter_all">سبھ</string>
+    <string name="manage_downloads_sort_oldest">سبھ توں پرانے پہلے</string>
+    <string name="manage_downloads_sort_largest">سبھ توں وڈے</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">چُنو</string>
+    <string name="manage_downloads_select_all">سبھ چُنو</string>
+    <string name="manage_downloads_deselect_all">سبھ دی چوݨ ہٹاؤ</string>
+    <string name="manage_downloads_select_item">%1$s چُنو</string>
+    <string name="manage_downloads_delete_item">%1$s مٹاؤ</string>
+    <string name="manage_downloads_no_match_title">کوئی ملدا جُلدا ڈاؤن لوڈ نہیں</string>
+    <string name="manage_downloads_no_match_summary">کوئی ہور کھوج یا قسم ازماؤ۔</string>
+    <string name="manage_downloads_show_everything">سارے ڈاؤن لوڈ وکھاؤ</string>
+    <string name="manage_downloads_full_book_file">مکمل کتاب دی فائل</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d پڑھے</string>
+    <string name="manage_downloads_manage_chapters">باب سنبھالو</string>
+    <string name="manage_downloads_manage_parts">حصے سنبھالو</string>
+    <string name="manage_downloads_show_book_file">کتاب دی فائل وکھاؤ</string>
+    <string name="manage_downloads_to_free">%1$s خالی ہووے گی</string>
+    <string name="manage_downloads_clear_selection">چوݨ صاف کرو</string>
+    <string name="manage_downloads_delete_manga_title">مانگا مٹائیے؟</string>
+    <string name="manage_downloads_delete_novel_title">ناول مٹائیے؟</string>
+    <string name="manage_downloads_delete_book_title">کتاب مٹائیے؟</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” نوں ایس ڈیوائس توں ہٹا دتا جاوے گا، جس نال %2$s تھاں خالی ہووے گی۔ ایہہ واپس نہیں ہو سکدا۔</string>
+    <string name="manage_downloads_delete_all_title">سارے ڈاؤن لوڈ مٹائیے؟</string>
+    <string name="manage_downloads_delete_all_manga_title">سارے ڈاؤن لوڈ کیتے مانگا مٹائیے؟</string>
+    <string name="manage_downloads_delete_all_books_title">ساریاں ڈاؤن لوڈ کیتیاں کتاباں اتے ناول مٹائیے؟</string>
+    <string name="manage_downloads_select_read">پڑھے ہوئے چُنو</string>
+    <string name="manage_downloads_oldest_half">سبھ توں پرانا ادھ</string>
+    <string name="manage_downloads_selected_of">%2$d وچوں %1$d چُنے گئے</string>
+    <string name="manage_downloads_no_chapters">ایس ڈاؤن لوڈ وچ کوئی وکھرے باب نہیں لبھے۔</string>
+    <string name="manage_downloads_no_parts">ایس ڈاؤن لوڈ وچ کوئی وکھرے حصے نہیں لبھے۔</string>
+    <string name="manage_downloads_single_file_summary">ایہہ کتاب اکو فائل دے طور تے محفوظ کیتی گئی اے، ایس لئی ایہنوں صرف پورا ای مٹایا جا سکدا اے۔</string>
+    <string name="manage_downloads_delete_entire_manga">پورا مانگا مٹاؤ</string>
+    <string name="manage_downloads_delete_entire_novel">پورا ناول مٹاؤ</string>
+    <string name="manage_downloads_pick_chapters">مٹاون لئی باب چُنو</string>
+    <string name="manage_downloads_pick_parts">مٹاون لئی حصے چُنو</string>
+    <string name="manage_downloads_deleting">مٹایا جا رہیا اے…</string>
+    <string name="manage_downloads_delete_failed">چُنے گئے ڈاؤن لوڈ مٹائے نہیں جا سکے</string>
+    <string name="manage_downloads_deleted_item">“%1$s” مٹایا گیا · %2$s خالی ہوئی</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s” مٹایا نہیں جا سکیا</string>
+    <string name="manage_downloads_nothing_to_clean">صاف کرن لئی کوئی پڑھیا ہویا مواد نہیں</string>
+    <string name="manage_downloads_clean_failed">پڑھے ہوئے باب صاف نہیں کیتے جا سکے</string>
+    <string name="manage_downloads_delete_chapters_failed">چُنے گئے باب مٹائے نہیں جا سکے</string>
+    <string name="manage_downloads_delete_parts_failed">چُنے گئے حصے مٹائے نہیں جا سکے</string>
+    <string name="book_parts">حصے</string>
+    <string name="book_format">کتاب</string>
+    <string name="single_book_file">مکمل کتاب</string>
+    <string name="part_d_of_d">%2$d وچوں حصہ %1$d</string>
+    <string name="no_book_parts">کوئی حصہ نہیں</string>
+    <string name="book_parts_all">سارے حصے</string>
+    <string name="delete_book">کتاب مٹاؤ</string>
+    <string name="save_book">کتاب / ناول محفوظ کرو</string>
+    <string name="saved_book">محفوظ کیتی کتاب</string>
+    <string name="this_book">ایہہ کتاب</string>
+    <string name="download_option_whole_book">پوری کتاب / ناول</string>
+    <string name="download_option_all_parts">سارے حصے (%s)</string>
+    <string name="book_parts_selection_hint">ڈاؤن لوڈ کرن لئی خاص حصے چُنن واسطے فہرست وچ کسے حصے نوں دبا کے رکھو</string>
+    <string name="delete_read_parts">پڑھے ہوئے حصے مٹاؤ</string>
+    <string name="no_parts_deleted">کوئی حصہ نہیں مٹایا گیا</string>
+    <string name="parts_will_removed_background">چُنے گئے حصے بیک گراؤنڈ وچ ہٹا دتے جان گے</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d ڈاؤن لوڈ</item>
+        <item quantity="other">%1$d ڈاؤن لوڈ</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d چُنیا گیا</item>
+        <item quantity="other">%1$d چُنے گئے</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">%1$d مانگا مٹائیے؟</item>
+        <item quantity="other">%1$d مانگا مٹائیے؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">%1$d کتاب یا ناول مٹائیے؟</item>
+        <item quantity="other">%1$d کتاباں اتے ناول مٹائیے؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">%1$d ڈاؤن لوڈ مٹائیے؟</item>
+        <item quantity="other">%1$d ڈاؤن لوڈ مٹائیے؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d ڈاؤن لوڈ ایس ڈیوائس توں ہٹا دتا جاوے گا، جس نال %2$s تھاں خالی ہووے گی۔ ایہہ واپس نہیں ہو سکدا۔</item>
+        <item quantity="other">%1$d ڈاؤن لوڈ ایس ڈیوائس توں ہٹا دتے جان گے، جس نال %2$s تھاں خالی ہووے گی۔ ایہہ واپس نہیں ہو سکدا۔</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$d باب مٹاؤ</item>
+        <item quantity="other">%1$d باب مٹاؤ</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$d حصہ مٹاؤ</item>
+        <item quantity="other">%1$d حصے مٹاؤ</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d مانگا مٹایا گیا · %2$s خالی ہوئی</item>
+        <item quantity="other">%1$d مانگا مٹائے گئے · %2$s خالی ہوئی</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d کتاب یا ناول مٹایا گیا · %2$s خالی ہوئی</item>
+        <item quantity="other">%1$d کتاباں اتے ناول مٹائے گئے · %2$s خالی ہوئی</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d ڈاؤن لوڈ مٹایا گیا · %2$s خالی ہوئی</item>
+        <item quantity="other">%1$d ڈاؤن لوڈ مٹائے گئے · %2$s خالی ہوئی</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d مٹایا نہیں جا سکیا</item>
+        <item quantity="other">%1$d مٹائے نہیں جا سکے</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$d پڑھیا ہویا باب صاف کیتا گیا</item>
+        <item quantity="other">%1$d پڑھے ہوئے باب صاف کیتے گئے</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$d پڑھیا ہویا باب یا حصہ صاف کیتا گیا</item>
+        <item quantity="other">%1$d پڑھے ہوئے باب اتے حصے صاف کیتے گئے</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d باب مٹایا گیا · %2$s خالی ہوئی</item>
+        <item quantity="other">%1$d باب مٹائے گئے · %2$s خالی ہوئی</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d حصہ مٹایا گیا · %2$s خالی ہوئی</item>
+        <item quantity="other">%1$d حصے مٹائے گئے · %2$s خالی ہوئی</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d حصہ</item>
+        <item quantity="other">%1$d حصے</item>
+    </plurals>
+</resources>

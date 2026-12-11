@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.scrobbling.common.data
 
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerLibraryEntry
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerMangaInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerUser
@@ -9,6 +10,10 @@ interface ScrobblerRepository {
 	val oauthUrl: String
 
 	val isAuthorized: Boolean
+
+	/** True when running in Tracker Test Mode without a real OAuth token (reads live public APIs, writes locally only). */
+	val isTestSandbox: Boolean
+		get() = false
 
 	val cachedUser: ScrobblerUser?
 
@@ -29,4 +34,6 @@ interface ScrobblerRepository {
 	suspend fun updateRate(rateId: Int, mangaId: Long, chapter: Int)
 
 	suspend fun updateRate(rateId: Int, mangaId: Long, rating: Float, status: String?, comment: String?)
+
+	suspend fun fetchUserList(): List<ScrobblerLibraryEntry>
 }

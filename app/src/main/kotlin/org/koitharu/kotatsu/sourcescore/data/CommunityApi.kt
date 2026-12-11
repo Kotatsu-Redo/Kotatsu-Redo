@@ -69,6 +69,8 @@ data class FingerprintDto(
 	val genres: List<String> = emptyList(),
 	/** Where the source keeps the cover. Other readers' apps can then show it without asking the site for the entry. */
 	@SerialName("cover_url") val coverUrl: String? = null,
+	/** Authors reported by this source; server promotes to work_creator only once established accounts agree. */
+	val authors: List<String> = emptyList(),
 )
 
 @Serializable
@@ -128,6 +130,9 @@ data class SimilarWorkDto(
 	/** Weight of the shared genres: rare ones count for more. Comparable within one response. */
 	val score: Double = 0.0,
 	val sources: List<WorkSourceDto> = emptyList(),
+	val reasons: List<String> = emptyList(),
+	val relation: String? = null,
+	val creators: List<String> = emptyList(),
 )
 
 @Serializable

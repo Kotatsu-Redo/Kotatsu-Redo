@@ -8,4 +8,149 @@
     <string name="share_s">%s 𐌳𐌰𐌹𐌻𐌾𐌰𐌽</string>
     <string name="search">𐍃𐍉𐌺𐌾𐌰𐌽</string>
     <string name="search_manga">𐌼𐌰𐌲𐌲𐌰 𐍃𐍉𐌺𐌾𐌰𐌽</string>
+
+    <string name="manage_downloaded_content">𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌰𐌽𐍉𐍃 𐍅𐌰𐌹𐌷𐍄𐌹𐌽𐍃 𐍅𐌰𐌻𐌳𐌰𐌽</string>
+    <string name="manage_downloaded_content_summary">𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌰𐌽𐍉𐍃 𐌼𐌰𐌲𐌲𐍉𐍃, 𐌱𐍉𐌺𐍉𐍃 𐌾𐌰𐌷 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐍉𐍃 𐌱𐌹𐍃𐌰𐌹𐍈𐌰𐌽, 𐌲𐌰𐍄𐌴𐍅𐌾𐌰𐌽 𐌾𐌰𐌷 𐌷𐍂𐌰𐌹𐌽𐌾𐌰𐌽</string>
+    <string name="manage_downloads_scanning">𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌰𐌽𐍉𐍃 𐍅𐌰𐌹𐌷𐍄𐌹𐌽𐍃 𐍃𐍉𐌺𐌾𐌰𐌽𐌳𐌰…</string>
+    <string name="manage_downloads_empty_title">𐌽𐌹 𐍃𐌹𐌽𐌳 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌰𐌽𐍉𐍃 𐍅𐌰𐌹𐌷𐍄𐌹𐌽𐍃</string>
+    <string name="manage_downloads_empty_summary">𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌰𐌽𐍉𐍃 𐌼𐌰𐌲𐌲𐍉𐍃, 𐌱𐍉𐌺𐍉𐍃 𐌾𐌰𐌷 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐍉𐍃 𐌷𐌴𐍂 𐌰𐍄𐌰𐌿𐌲𐌾𐌰𐌽𐌳𐌰, 𐌴𐌹 𐌲𐌰𐍃𐌰𐌹𐍈𐌰𐌹𐍃 𐍈𐌰 𐍂𐌿𐌼 𐌽𐌹𐌼𐌹𐌸 𐌾𐌰𐌷 𐌸𐌰𐍄𐌰 𐍆𐍂𐌹𐌾𐍉𐍃.</string>
+    <string name="manage_downloads_hero_label">𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌰𐌽 𐌰𐌽𐌰 𐌸𐌰𐌼𐌼𐌰 𐍄𐌰𐌿𐌾𐌰</string>
+    <string name="manage_downloads_type_manga">𐌼𐌰𐌲𐌲𐌰</string>
+    <string name="manage_downloads_type_books">𐌱𐍉𐌺𐍉𐍃 𐌾𐌰𐌷 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐍉𐍃</string>
+    <string name="manage_downloads_type_novel">𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐌰</string>
+    <string name="manage_downloads_type_book">𐌱𐍉𐌺𐌰</string>
+    <string name="manage_downloads_type_book_format">%1$s 𐌱𐍉𐌺𐌰</string>
+    <string name="manage_downloads_storage_split">𐌷𐌿𐌶𐌳𐌰𐍂𐌿𐌼 𐌱𐍂𐌿𐌺𐌾𐌰𐌽 𐍆𐍂𐌰𐌼 𐌼𐌰𐌲𐌲𐍉𐌼 𐌾𐌰𐌷 𐌱𐍉𐌺𐍉𐌼 𐌾𐌰𐌷 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐍉𐌼</string>
+    <string name="manage_downloads_clean_read">𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽𐌰𐌽𐍃 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿𐌽𐍃 𐌷𐍂𐌰𐌹𐌽𐌾𐌰𐌽</string>
+    <string name="manage_downloads_clean_read_parts">𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽𐌰𐌽𐍃 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿𐌽𐍃 𐌾𐌰𐌷 𐌳𐌰𐌹𐌻𐌹𐌽𐍃 𐌷𐍂𐌰𐌹𐌽𐌾𐌰𐌽</string>
+    <string name="manage_downloads_delete_all">𐌰𐌻𐌻𐌰 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
+    <string name="manage_downloads_search_hint">𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐌹𐌽𐍃 𐍃𐍉𐌺𐌾𐌰𐌽</string>
+    <string name="manage_downloads_filter_all">𐌰𐌻𐌻𐌰</string>
+    <string name="manage_downloads_sort_oldest">𐌰𐌻𐌸𐌹𐍃𐍄𐍉𐌽𐍃 𐍆𐍂𐌿𐌼𐌹𐍃𐍄</string>
+    <string name="manage_downloads_sort_largest">𐌼𐌰𐌹𐍃𐍄𐍉𐌽𐍃</string>
+    <string name="manage_downloads_sort_title">𐌰–𐍉</string>
+    <string name="manage_downloads_select">𐌲𐌰𐍅𐌰𐌻𐌾𐌰𐌽</string>
+    <string name="manage_downloads_select_all">𐌰𐌻𐌻𐌰 𐌲𐌰𐍅𐌰𐌻𐌾𐌰𐌽</string>
+    <string name="manage_downloads_deselect_all">𐌰𐌻𐌻𐌰 𐌿𐍃𐍅𐌰𐌻𐌾𐌰𐌽</string>
+    <string name="manage_downloads_select_item">%1$s 𐌲𐌰𐍅𐌰𐌻𐌾𐌰𐌽</string>
+    <string name="manage_downloads_delete_item">%1$s 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
+    <string name="manage_downloads_no_match_title">𐌽𐌹 𐍃𐌹𐌽𐌳 𐌲𐌰𐌻𐌴𐌹𐌺𐍉𐍃 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐍉𐍃</string>
+    <string name="manage_downloads_no_match_summary">𐍃𐍉𐌺𐌴𐌹 𐌰𐌽𐌸𐌰𐍂𐌰 𐍃𐍉𐌺𐌴𐌹𐌽 𐌰𐌹𐌸𐌸𐌰𐌿 𐌷𐌰𐌹𐌳𐌿.</string>
+    <string name="manage_downloads_show_everything">𐌰𐌻𐌻𐍉𐍃 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐌹𐌽𐍃 𐌰𐍄𐌰𐌿𐌲𐌾𐌰𐌽</string>
+    <string name="manage_downloads_full_book_file">𐍆𐌿𐌻𐌻𐌰 𐌱𐍉𐌺𐌰𐌲𐌰𐌼𐌴𐌻𐌴𐌹𐌽𐍃</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d 𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽𐌰</string>
+    <string name="manage_downloads_manage_chapters">𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿𐌽𐍃 𐍅𐌰𐌻𐌳𐌰𐌽</string>
+    <string name="manage_downloads_manage_parts">𐌳𐌰𐌹𐌻𐌹𐌽𐍃 𐍅𐌰𐌻𐌳𐌰𐌽</string>
+    <string name="manage_downloads_show_book_file">𐌱𐍉𐌺𐌰𐌲𐌰𐌼𐌴𐌻𐌴𐌹𐌽 𐌰𐍄𐌰𐌿𐌲𐌾𐌰𐌽</string>
+    <string name="manage_downloads_to_free">%1$s 𐌳𐌿 𐍆𐍂𐌹𐌾𐍉𐌽</string>
+    <string name="manage_downloads_clear_selection">𐌲𐌰𐍅𐌰𐌻𐌴𐌹𐌽 𐌰𐍆𐌷𐍂𐌰𐌹𐌽𐌾𐌰𐌽</string>
+    <string name="manage_downloads_delete_manga_title">𐌼𐌰𐌲𐌲𐌰 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</string>
+    <string name="manage_downloads_delete_novel_title">𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐌰 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</string>
+    <string name="manage_downloads_delete_book_title">𐌱𐍉𐌺𐌰 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” 𐌿𐍃𐌽𐌹𐌼𐌰𐌳𐌰 𐌰𐍆 𐌸𐌰𐌼𐌼𐌰 𐍄𐌰𐌿𐌾𐌰, 𐍆𐍂𐌹𐌾𐍉𐌽𐌳𐍉 %2$s. 𐌸𐌰𐍄𐌰 𐌽𐌹 𐌼𐌰𐌲 𐌰𐍆𐍄𐍂𐌰 𐍅𐌰𐌹𐍂𐌸𐌰𐌽.</string>
+    <string name="manage_downloads_delete_all_title">𐌰𐌻𐌻𐍉𐍃 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐌹𐌽𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</string>
+    <string name="manage_downloads_delete_all_manga_title">𐌰𐌻𐌻𐍉𐍃 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌰𐌽𐍉𐍃 𐌼𐌰𐌲𐌲𐍉𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</string>
+    <string name="manage_downloads_delete_all_books_title">𐌰𐌻𐌻𐍉𐍃 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌰𐌽𐍉𐍃 𐌱𐍉𐌺𐍉𐍃 𐌾𐌰𐌷 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐍉𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</string>
+    <string name="manage_downloads_select_read">𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽𐍉𐍃 𐌲𐌰𐍅𐌰𐌻𐌾𐌰𐌽</string>
+    <string name="manage_downloads_oldest_half">𐌰𐌻𐌸𐌹𐍃𐍄𐍉 𐌷𐌰𐌻𐌱𐌰</string>
+    <string name="manage_downloads_selected_of">%1$d 𐌿𐍃 %2$d 𐌲𐌰𐍅𐌰𐌻𐌹𐌳𐌰</string>
+    <string name="manage_downloads_no_chapters">𐌽𐌹 𐌱𐌹𐌲𐌹𐍄𐌰𐌽𐌰𐌹 𐍃𐌿𐌽𐌳𐍂𐍉 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌾𐌿𐍃 𐌹𐌽 𐌸𐌹𐌶𐌰𐌹 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐌰𐌹.</string>
+    <string name="manage_downloads_no_parts">𐌽𐌹 𐌱𐌹𐌲𐌹𐍄𐌰𐌽𐍉𐍃 𐍃𐌿𐌽𐌳𐍂𐍉 𐌳𐌰𐌹𐌻𐍉𐍃 𐌹𐌽 𐌸𐌹𐌶𐌰𐌹 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐌰𐌹.</string>
+    <string name="manage_downloads_single_file_summary">𐍃𐍉 𐌱𐍉𐌺𐌰 𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌳𐌰 𐌹𐍃𐍄 𐍃𐍅𐌴 𐌰𐌹𐌽𐌰 𐌲𐌰𐌼𐌴𐌻𐌴𐌹𐌽𐍃, 𐌳𐌿𐌸𐌸𐌴 𐌰𐌻𐌻𐌰 𐌰𐌹𐌽𐌰𐍄𐌰 𐌿𐍃𐌽𐌹𐌼𐌰𐌳𐌰.</string>
+    <string name="manage_downloads_delete_entire_manga">𐌰𐌻𐌻𐌰 𐌼𐌰𐌲𐌲𐌰 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
+    <string name="manage_downloads_delete_entire_novel">𐌰𐌻𐌻𐌰 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐌰 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
+    <string name="manage_downloads_pick_chapters">𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿𐌽𐍃 𐌳𐌿 𐌿𐍃𐌽𐌹𐌼𐌰𐌽 𐌲𐌰𐍅𐌰𐌻𐌾𐌰𐌽</string>
+    <string name="manage_downloads_pick_parts">𐌳𐌰𐌹𐌻𐌹𐌽𐍃 𐌳𐌿 𐌿𐍃𐌽𐌹𐌼𐌰𐌽 𐌲𐌰𐍅𐌰𐌻𐌾𐌰𐌽</string>
+    <string name="manage_downloads_deleting">𐌿𐍃𐌽𐌹𐌼𐌰𐌳𐌰…</string>
+    <string name="manage_downloads_delete_failed">𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐍅𐌰𐍃 𐌲𐌰𐍅𐌰𐌻𐌹𐌳𐍉𐍃 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐌹𐌽𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
+    <string name="manage_downloads_deleted_item">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐌰 “%1$s” · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</string>
+    <string name="manage_downloads_delete_item_failed">𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐍅𐌰𐍃 “%1$s” 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
+    <string name="manage_downloads_nothing_to_clean">𐌽𐌹 𐍅𐌰𐌹𐌷𐍄 𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽 𐌳𐌿 𐌷𐍂𐌰𐌹𐌽𐌾𐌰𐌽</string>
+    <string name="manage_downloads_clean_failed">𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐍅𐌰𐍃 𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽𐌰𐌽𐍃 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿𐌽𐍃 𐌷𐍂𐌰𐌹𐌽𐌾𐌰𐌽</string>
+    <string name="manage_downloads_delete_chapters_failed">𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐍅𐌰𐍃 𐌲𐌰𐍅𐌰𐌻𐌹𐌳𐌰𐌽𐍃 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿𐌽𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
+    <string name="manage_downloads_delete_parts_failed">𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐍅𐌰𐍃 𐌲𐌰𐍅𐌰𐌻𐌹𐌳𐍉𐍃 𐌳𐌰𐌹𐌻𐌹𐌽𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
+    <string name="book_parts">𐌳𐌰𐌹𐌻𐍉𐍃</string>
+    <string name="book_format">𐌱𐍉𐌺𐌰</string>
+    <string name="single_book_file">𐍆𐌿𐌻𐌻𐌰 𐌱𐍉𐌺𐌰</string>
+    <string name="part_d_of_d">𐌳𐌰𐌹𐌻𐍃 %1$d 𐌿𐍃 %2$d</string>
+    <string name="no_book_parts">𐌽𐌹 𐍃𐌹𐌽𐌳 𐌳𐌰𐌹𐌻𐍉𐍃</string>
+    <string name="book_parts_all">𐌰𐌻𐌻𐍉𐍃 𐌳𐌰𐌹𐌻𐍉𐍃</string>
+    <string name="delete_book">𐌱𐍉𐌺𐌰 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
+    <string name="save_book">𐌱𐍉𐌺𐌰 / 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐌰 𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌽</string>
+    <string name="saved_book">𐌲𐌰𐍆𐌰𐍃𐍄𐌰𐌳𐌰 𐌱𐍉𐌺𐌰</string>
+    <string name="this_book">𐍃𐍉 𐌱𐍉𐌺𐌰</string>
+    <string name="download_option_whole_book">𐌰𐌻𐌻𐌰 𐌱𐍉𐌺𐌰 / 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐌰</string>
+    <string name="download_option_all_parts">𐌰𐌻𐌻𐍉𐍃 𐌳𐌰𐌹𐌻𐍉𐍃 (%s)</string>
+    <string name="book_parts_selection_hint">𐌲𐌰𐌷𐌰𐌱𐌰𐌹 𐌳𐌰𐌹𐌻 𐌹𐌽 𐍄𐌰𐌻𐌰𐌹, 𐌴𐌹 𐌲𐌰𐍅𐌰𐌻𐌾𐌰𐌹𐍃 𐌳𐌰𐌹𐌻𐌹𐌽𐍃 𐌳𐌿 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌰𐌽</string>
+    <string name="delete_read_parts">𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽𐍉𐍃 𐌳𐌰𐌹𐌻𐌹𐌽𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</string>
+    <string name="no_parts_deleted">𐌽𐌹 𐌰𐌹𐌽𐍉𐌷𐌿𐌽 𐌳𐌰𐌹𐌻𐍉𐍃 𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐍉𐍃</string>
+    <string name="parts_will_removed_background">𐌲𐌰𐍅𐌰𐌻𐌹𐌳𐍉𐍃 𐌳𐌰𐌹𐌻𐍉𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽𐌳𐌰 𐌹𐌽 𐌷𐌹𐌽𐌳𐌰𐍂𐌲𐍂𐌿𐌽𐌳𐌰𐌿</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐍃</item>
+        <item quantity="other">%1$d 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐍉𐍃</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d 𐌲𐌰𐍅𐌰𐌻𐌹𐌳𐌰</item>
+        <item quantity="other">%1$d 𐌲𐌰𐍅𐌰𐌻𐌹𐌳𐌰</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">%1$d 𐌼𐌰𐌲𐌲𐌰 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</item>
+        <item quantity="other">%1$d 𐌼𐌰𐌲𐌲𐍉𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">%1$d 𐌱𐍉𐌺𐌰 𐌰𐌹𐌸𐌸𐌰𐌿 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐌰 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</item>
+        <item quantity="other">%1$d 𐌱𐍉𐌺𐍉𐍃 𐌾𐌰𐌷 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐍉𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">%1$d 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</item>
+        <item quantity="other">%1$d 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐌹𐌽𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌳𐌰 𐌰𐍆 𐌸𐌰𐌼𐌼𐌰 𐍄𐌰𐌿𐌾𐌰, 𐍆𐍂𐌹𐌾𐍉𐌽𐌳𐍉 %2$s. 𐌸𐌰𐍄𐌰 𐌽𐌹 𐌼𐌰𐌲 𐌰𐍆𐍄𐍂𐌰 𐍅𐌰𐌹𐍂𐌸𐌰𐌽.</item>
+        <item quantity="other">%1$d 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐍉𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽𐌳𐌰 𐌰𐍆 𐌸𐌰𐌼𐌼𐌰 𐍄𐌰𐌿𐌾𐌰, 𐍆𐍂𐌹𐌾𐍉𐌽𐌳𐍉 %2$s. 𐌸𐌰𐍄𐌰 𐌽𐌹 𐌼𐌰𐌲 𐌰𐍆𐍄𐍂𐌰 𐍅𐌰𐌹𐍂𐌸𐌰𐌽.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$d 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</item>
+        <item quantity="other">%1$d 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿𐌽𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$d 𐌳𐌰𐌹𐌻 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</item>
+        <item quantity="other">%1$d 𐌳𐌰𐌹𐌻𐌹𐌽𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐌰 %1$d 𐌼𐌰𐌲𐌲𐌰 · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</item>
+        <item quantity="other">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐍉𐍃 %1$d 𐌼𐌰𐌲𐌲𐍉𐍃 · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐌰 %1$d 𐌱𐍉𐌺𐌰 𐌰𐌹𐌸𐌸𐌰𐌿 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐌰 · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</item>
+        <item quantity="other">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐍉𐍃 %1$d 𐌱𐍉𐌺𐍉𐍃 𐌾𐌰𐌷 𐍃𐍀𐌹𐌻𐌻𐌰𐌱𐍉𐌺𐍉𐍃 · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐌰 %1$d 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐍃 · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</item>
+        <item quantity="other">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐍉𐍃 %1$d 𐌳𐌰𐌻𐌰𐌸𐌷𐌻𐌰𐌸𐌴𐌹𐌽𐍉𐍃 · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d 𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐍅𐌰𐍃 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</item>
+        <item quantity="other">%1$d 𐌽𐌹 𐌼𐌰𐌷𐍄𐌰 𐍅𐌴𐍃𐌿𐌽 𐌿𐍃𐌽𐌹𐌼𐌰𐌽</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">𐌲𐌰𐌷𐍂𐌰𐌹𐌽𐌹𐌳𐌰 %1$d 𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽𐍃 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿𐍃</item>
+        <item quantity="other">𐌲𐌰𐌷𐍂𐌰𐌹𐌽𐌹𐌳𐌰𐌹 %1$d 𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽𐌰𐌹 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌾𐌿𐍃</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">𐌲𐌰𐌷𐍂𐌰𐌹𐌽𐌹𐌳𐌰 %1$d 𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽𐍃 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿𐍃 𐌰𐌹𐌸𐌸𐌰𐌿 𐌳𐌰𐌹𐌻𐍃</item>
+        <item quantity="other">𐌲𐌰𐌷𐍂𐌰𐌹𐌽𐌹𐌳𐍉𐍃 %1$d 𐌰𐌽𐌰𐌺𐌿𐌽𐌽𐌰𐌽𐌰𐌹 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌾𐌿𐍃 𐌾𐌰𐌷 𐌳𐌰𐌹𐌻𐍉𐍃</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐍃 %1$d 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌿𐍃 · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</item>
+        <item quantity="other">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐌰𐌹 %1$d 𐌺𐌰𐍀𐌹𐍄𐌿𐌻𐌾𐌿𐍃 · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐌰 %1$d 𐌳𐌰𐌹𐌻𐍃 · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</item>
+        <item quantity="other">𐌿𐍃𐌽𐌿𐌼𐌰𐌽𐍉𐍃 %1$d 𐌳𐌰𐌹𐌻𐍉𐍃 · %2$s 𐌲𐌰𐍆𐍂𐌹𐌾𐍉𐌳𐌰</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d 𐌳𐌰𐌹𐌻𐍃</item>
+        <item quantity="other">%1$d 𐌳𐌰𐌹𐌻𐍉𐍃</item>
+    </plurals>
 </resources>

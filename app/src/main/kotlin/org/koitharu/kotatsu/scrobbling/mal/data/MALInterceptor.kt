@@ -14,7 +14,10 @@ import java.net.HttpURLConnection
 private const val JSON = "application/json"
 private const val HTML = "text/html"
 
-class MALInterceptor(private val storage: ScrobblerStorage) : Interceptor {
+class MALInterceptor(
+	private val storage: ScrobblerStorage,
+	private val clientId: String = "",
+) : Interceptor {
 
 	override fun intercept(chain: Interceptor.Chain): Response {
 		val sourceRequest = chain.request()
@@ -23,8 +26,11 @@ class MALInterceptor(private val storage: ScrobblerStorage) : Interceptor {
 		request.header(CommonHeaders.ACCEPT, JSON)
 		val isAuthRequest = sourceRequest.url.pathSegments.contains("oauth")
 		if (!isAuthRequest) {
-			storage.accessToken?.let {
-				request.header(CommonHeaders.AUTHORIZATION, "Bearer $it")
+			val token = storage.accessToken
+			if (token != null) {
+				request.header(CommonHeaders.AUTHORIZATION, "Bearer $token")
+			} else if (clientId.isNotBlank()) {
+				request.header("X-MAL-CLIENT-ID", clientId)
 			}
 		}
 		val response = chain.proceed(request.build())

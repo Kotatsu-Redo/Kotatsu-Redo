@@ -10,6 +10,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import org.koitharu.kotatsu.core.model.isLocal
+import org.koitharu.kotatsu.core.model.isTextContent
+import org.koitharu.kotatsu.core.model.isTextPage
 import org.koitharu.kotatsu.core.network.MangaHttpClient
 import org.koitharu.kotatsu.core.network.imageproxy.ImageProxyInterceptor
 import org.koitharu.kotatsu.core.os.NetworkState
@@ -51,12 +53,14 @@ class PagePreloader @Inject constructor(
 	private val downloads = ConcurrentHashMap<String, Job>()
 
 	suspend fun preload(manga: Manga, chapter: MangaChapter, startPage: Int, withImages: Boolean) {
-		if (manga.isLocal || networkState.isOfflineOrRestricted()) {
+		// The chapters of a novel are text, which the text reader fetches itself; there are no images to preload
+		if (manga.isLocal || manga.isTextContent() || networkState.isOfflineOrRestricted()) {
 			return
 		}
 		runCatchingCancellable {
 			val repository = repositoryFactory.create(manga.source)
-			val pages = repository.getPages(chapter)
+			// Text is not downloaded into the image cache
+			val pages = repository.getPages(chapter).filterNot { it.isTextPage() }
 			if (!withImages || !isImagePreloadAllowed(repository)) {
 				return@runCatchingCancellable
 			}

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
@@ -24,7 +25,7 @@ import javax.inject.Singleton
 class LocalMangaIndex @Inject constructor(
 	private val mangaDataRepository: MangaDataRepository,
 	private val db: MangaDatabase,
-	@ApplicationContext context: Context,
+	@ApplicationContext private val context: Context,
 	private val localMangaRepositoryProvider: Provider<LocalMangaRepository>,
 ) : FlowCollector<LocalManga?> {
 
@@ -62,7 +63,7 @@ class LocalMangaIndex @Inject constructor(
 		// is an answer rather than a reason to wait for the whole storage scan
 		val path = db.getLocalMangaIndexDao().findPath(mangaId) ?: return null
 		return runCatchingCancellable {
-			LocalMangaParser(File(path)).getManga(withDetails)
+			LocalMangaParser(File(path), context.getString(R.string.pdf_start_chapter)).getManga(withDetails)
 		}.onFailure {
 			it.printStackTraceDebug()
 		}.getOrNull()
@@ -70,6 +71,11 @@ class LocalMangaIndex @Inject constructor(
 
 	suspend operator fun contains(mangaId: Long): Boolean {
 		return db.getLocalMangaIndexDao().findPath(mangaId) != null
+	}
+
+	/** All file paths currently recorded in the local index (empty if the index is empty). */
+	suspend fun findAllPaths(): Set<String> {
+		return db.getLocalMangaIndexDao().findAllPaths().toHashSet()
 	}
 
 	suspend fun put(manga: LocalManga) = mutex.withLock {

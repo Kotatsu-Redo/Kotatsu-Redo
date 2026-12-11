@@ -94,4 +94,149 @@
     <string name="text_search_holder_secondary">Probeer de zoekopdracht anders te formuleren.</string>
     <string name="text_history_holder_primary">Wat u leest, wordt hier weergegeven.</string>
     <string name="text_history_holder_secondary">Ontdek wat je kunt lezen in de rubriek «Ontdekken»</string>
+
+    <string name="manage_downloaded_content">Gedownloade inhoud beheren</string>
+    <string name="manage_downloaded_content_summary">Blader, sorteer en ruim gedownloade manga, boeken en romans op</string>
+    <string name="manage_downloads_scanning">Gedownloade inhoud scannen…</string>
+    <string name="manage_downloads_empty_title">Geen gedownloade inhoud</string>
+    <string name="manage_downloads_empty_summary">Gedownloade manga, boeken en romans verschijnen hier, zodat je kunt zien wat ruimte inneemt en deze kunt vrijmaken.</string>
+    <string name="manage_downloads_hero_label">Gedownload op dit apparaat</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Boeken en romans</string>
+    <string name="manage_downloads_type_novel">Roman</string>
+    <string name="manage_downloads_type_book">Boek</string>
+    <string name="manage_downloads_type_book_format">%1$s-boek</string>
+    <string name="manage_downloads_storage_split">Opslag gebruikt door manga en door boeken en romans</string>
+    <string name="manage_downloads_clean_read">Gelezen hoofdstukken opschonen</string>
+    <string name="manage_downloads_clean_read_parts">Gelezen hoofdstukken en delen opschonen</string>
+    <string name="manage_downloads_delete_all">Alles verwijderen</string>
+    <string name="manage_downloads_search_hint">Downloads zoeken</string>
+    <string name="manage_downloads_filter_all">Alles</string>
+    <string name="manage_downloads_sort_oldest">Oudste eerst</string>
+    <string name="manage_downloads_sort_largest">Grootste</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Selecteren</string>
+    <string name="manage_downloads_select_all">Alles selecteren</string>
+    <string name="manage_downloads_deselect_all">Alles deselecteren</string>
+    <string name="manage_downloads_select_item">%1$s selecteren</string>
+    <string name="manage_downloads_delete_item">%1$s verwijderen</string>
+    <string name="manage_downloads_no_match_title">Geen overeenkomende downloads</string>
+    <string name="manage_downloads_no_match_summary">Probeer een andere zoekopdracht of een ander type.</string>
+    <string name="manage_downloads_show_everything">Alle downloads tonen</string>
+    <string name="manage_downloads_full_book_file">Volledig boekbestand</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d gelezen</string>
+    <string name="manage_downloads_manage_chapters">Hoofdstukken beheren</string>
+    <string name="manage_downloads_manage_parts">Delen beheren</string>
+    <string name="manage_downloads_show_book_file">Boekbestand tonen</string>
+    <string name="manage_downloads_to_free">%1$s vrij te maken</string>
+    <string name="manage_downloads_clear_selection">Selectie wissen</string>
+    <string name="manage_downloads_delete_manga_title">Manga verwijderen?</string>
+    <string name="manage_downloads_delete_novel_title">Roman verwijderen?</string>
+    <string name="manage_downloads_delete_book_title">Boek verwijderen?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” wordt van dit apparaat verwijderd, waardoor %2$s vrijkomt. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="manage_downloads_delete_all_title">Alle downloads verwijderen?</string>
+    <string name="manage_downloads_delete_all_manga_title">Alle gedownloade manga verwijderen?</string>
+    <string name="manage_downloads_delete_all_books_title">Alle gedownloade boeken en romans verwijderen?</string>
+    <string name="manage_downloads_select_read">Gelezen selecteren</string>
+    <string name="manage_downloads_oldest_half">Oudste helft</string>
+    <string name="manage_downloads_selected_of">%1$d van %2$d geselecteerd</string>
+    <string name="manage_downloads_no_chapters">Er zijn geen afzonderlijke hoofdstukken gevonden in deze download.</string>
+    <string name="manage_downloads_no_parts">Er zijn geen afzonderlijke delen gevonden in deze download.</string>
+    <string name="manage_downloads_single_file_summary">Dit boek is opgeslagen als één bestand en kan daarom alleen in zijn geheel worden verwijderd.</string>
+    <string name="manage_downloads_delete_entire_manga">Volledige manga verwijderen</string>
+    <string name="manage_downloads_delete_entire_novel">Volledige roman verwijderen</string>
+    <string name="manage_downloads_pick_chapters">Te verwijderen hoofdstukken selecteren</string>
+    <string name="manage_downloads_pick_parts">Te verwijderen delen selecteren</string>
+    <string name="manage_downloads_deleting">Verwijderen…</string>
+    <string name="manage_downloads_delete_failed">Kon de geselecteerde downloads niet verwijderen</string>
+    <string name="manage_downloads_deleted_item">“%1$s” verwijderd · %2$s vrijgemaakt</string>
+    <string name="manage_downloads_delete_item_failed">Kon “%1$s” niet verwijderen</string>
+    <string name="manage_downloads_nothing_to_clean">Niets gelezen om op te schonen</string>
+    <string name="manage_downloads_clean_failed">Kon gelezen hoofdstukken niet opschonen</string>
+    <string name="manage_downloads_delete_chapters_failed">Kon de geselecteerde hoofdstukken niet verwijderen</string>
+    <string name="manage_downloads_delete_parts_failed">Kon de geselecteerde delen niet verwijderen</string>
+    <string name="book_parts">Delen</string>
+    <string name="book_format">Boek</string>
+    <string name="single_book_file">Volledig boek</string>
+    <string name="part_d_of_d">Deel %1$d van %2$d</string>
+    <string name="no_book_parts">Geen delen</string>
+    <string name="book_parts_all">Alle delen</string>
+    <string name="delete_book">Boek verwijderen</string>
+    <string name="save_book">Boek / roman opslaan</string>
+    <string name="saved_book">Opgeslagen boek</string>
+    <string name="this_book">Dit boek</string>
+    <string name="download_option_whole_book">Hele boek / roman</string>
+    <string name="download_option_all_parts">Alle delen (%s)</string>
+    <string name="book_parts_selection_hint">Houd een deel in de lijst ingedrukt om specifieke delen te selecteren voor downloaden</string>
+    <string name="delete_read_parts">Gelezen delen verwijderen</string>
+    <string name="no_parts_deleted">Geen delen verwijderd</string>
+    <string name="parts_will_removed_background">Geselecteerde delen worden op de achtergrond verwijderd</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d download</item>
+        <item quantity="other">%1$d downloads</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d geselecteerd</item>
+        <item quantity="other">%1$d geselecteerd</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">%1$d manga verwijderen?</item>
+        <item quantity="other">%1$d manga\'s verwijderen?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">%1$d boek of roman verwijderen?</item>
+        <item quantity="other">%1$d boeken en romans verwijderen?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">%1$d download verwijderen?</item>
+        <item quantity="other">%1$d downloads verwijderen?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d download wordt van dit apparaat verwijderd, waardoor %2$s vrijkomt. Dit kan niet ongedaan worden gemaakt.</item>
+        <item quantity="other">%1$d downloads worden van dit apparaat verwijderd, waardoor %2$s vrijkomt. Dit kan niet ongedaan worden gemaakt.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$d hoofdstuk verwijderen</item>
+        <item quantity="other">%1$d hoofdstukken verwijderen</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$d deel verwijderen</item>
+        <item quantity="other">%1$d delen verwijderen</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d manga verwijderd · %2$s vrijgemaakt</item>
+        <item quantity="other">%1$d manga\'s verwijderd · %2$s vrijgemaakt</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d boek of roman verwijderd · %2$s vrijgemaakt</item>
+        <item quantity="other">%1$d boeken en romans verwijderd · %2$s vrijgemaakt</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d download verwijderd · %2$s vrijgemaakt</item>
+        <item quantity="other">%1$d downloads verwijderd · %2$s vrijgemaakt</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d kon niet worden verwijderd</item>
+        <item quantity="other">%1$d konden niet worden verwijderd</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$d gelezen hoofdstuk opgeschoond</item>
+        <item quantity="other">%1$d gelezen hoofdstukken opgeschoond</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$d gelezen hoofdstuk of deel opgeschoond</item>
+        <item quantity="other">%1$d gelezen hoofdstukken en delen opgeschoond</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d hoofdstuk verwijderd · %2$s vrijgemaakt</item>
+        <item quantity="other">%1$d hoofdstukken verwijderd · %2$s vrijgemaakt</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d deel verwijderd · %2$s vrijgemaakt</item>
+        <item quantity="other">%1$d delen verwijderd · %2$s vrijgemaakt</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d deel</item>
+        <item quantity="other">%1$d delen</item>
+    </plurals>
 </resources>

@@ -21,13 +21,15 @@ class DownloadSlowdownDispatcher @Inject constructor(
 		if (!repo.isSlowdownEnabled()) {
 			return
 		}
-		val lastRequest = synchronized(timeMap) {
-			val res = timeMap.getOrDefault(source, 0L)
-			timeMap[source] = SystemClock.elapsedRealtime()
-			res
+		val waitMs = synchronized(timeMap) {
+			val now = SystemClock.elapsedRealtime()
+			val lastSlot = timeMap.getOrDefault(source, 0L)
+			val nextSlot = if (lastSlot == 0L) now else maxOf(now, lastSlot + defaultDelay)
+			timeMap[source] = nextSlot
+			nextSlot - now
 		}
-		if (lastRequest != 0L) {
-			delay(lastRequest + defaultDelay - SystemClock.elapsedRealtime())
+		if (waitMs > 0L) {
+			delay(waitMs)
 		}
 	}
 }

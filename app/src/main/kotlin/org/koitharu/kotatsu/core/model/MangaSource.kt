@@ -72,6 +72,8 @@ val ContentType.titleResId
 		ContentType.IMAGE_SET -> R.string.content_type_image_set
 		ContentType.ARTIST_CG -> R.string.content_type_artist_cg
 		ContentType.GAME_CG -> R.string.content_type_game_cg
+		// BOOK by name: it only exists from parsers contract 2 on, and this has to build against 1 as well
+		else -> if (name == BOOK_TYPE_NAME) R.string.content_type_book else R.string.content_type_other
 	}
 
 tailrec fun MangaSource.unwrap(): MangaSource = if (this is MangaSourceInfo) {

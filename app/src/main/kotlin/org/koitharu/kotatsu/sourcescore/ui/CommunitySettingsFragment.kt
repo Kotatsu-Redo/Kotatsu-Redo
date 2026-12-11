@@ -313,6 +313,7 @@ class CommunitySettingsFragment : BasePreferenceFragment(R.string.community) {
 					// belonged to the previous one.
 					withContext(Dispatchers.Default) {
 						database.getSourceScoreDao().clear()
+						database.getUserRatingDao().clear()
 					}
 					syncScheduler.schedule()
 					Snackbar.make(
@@ -385,6 +386,7 @@ class CommunitySettingsFragment : BasePreferenceFragment(R.string.community) {
 			withContext(Dispatchers.Default) {
 				database.getSourceScoreDao().clear()
 				database.getSourceStatsDao().clear()
+				database.getUserRatingDao().clear()
 				// The server has just erased everything, passes included: nothing is left to send or to take back
 				dismissals.store.forgetServerState()
 			}

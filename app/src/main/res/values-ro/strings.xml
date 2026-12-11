@@ -75,4 +75,149 @@
     <string name="add_new_category">Categorie noua</string>
     <string name="add">Adauga</string>
     <string name="save">Salveaza</string>
+
+    <string name="manage_downloaded_content">Gestionează conținutul descărcat</string>
+    <string name="manage_downloaded_content_summary">Răsfoiește, sortează și curăță manga, cărțile și romanele descărcate</string>
+    <string name="manage_downloads_scanning">Se scanează conținutul descărcat…</string>
+    <string name="manage_downloads_empty_title">Niciun conținut descărcat</string>
+    <string name="manage_downloads_empty_summary">Manga, cărțile și romanele descărcate apar aici, ca să poți vedea ce ocupă spațiu și să îl eliberezi.</string>
+    <string name="manage_downloads_hero_label">Descărcat pe acest dispozitiv</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Cărți și romane</string>
+    <string name="manage_downloads_type_novel">Roman</string>
+    <string name="manage_downloads_type_book">Carte</string>
+    <string name="manage_downloads_type_book_format">Carte %1$s</string>
+    <string name="manage_downloads_storage_split">Spațiu folosit de manga și de cărți și romane</string>
+    <string name="manage_downloads_clean_read">Curăță capitolele citite</string>
+    <string name="manage_downloads_clean_read_parts">Curăță capitolele și părțile citite</string>
+    <string name="manage_downloads_delete_all">Șterge tot</string>
+    <string name="manage_downloads_search_hint">Caută în descărcări</string>
+    <string name="manage_downloads_filter_all">Toate</string>
+    <string name="manage_downloads_sort_oldest">Cele mai vechi</string>
+    <string name="manage_downloads_sort_largest">Cele mai mari</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Selectează</string>
+    <string name="manage_downloads_select_all">Selectează tot</string>
+    <string name="manage_downloads_deselect_all">Deselectează tot</string>
+    <string name="manage_downloads_select_item">Selectează %1$s</string>
+    <string name="manage_downloads_delete_item">Șterge %1$s</string>
+    <string name="manage_downloads_no_match_title">Nicio descărcare potrivită</string>
+    <string name="manage_downloads_no_match_summary">Încearcă altă căutare sau alt tip.</string>
+    <string name="manage_downloads_show_everything">Afișează toate descărcările</string>
+    <string name="manage_downloads_full_book_file">Fișierul complet al cărții</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d citite</string>
+    <string name="manage_downloads_manage_chapters">Gestionează capitolele</string>
+    <string name="manage_downloads_manage_parts">Gestionează părțile</string>
+    <string name="manage_downloads_show_book_file">Afișează fișierul cărții</string>
+    <string name="manage_downloads_to_free">%1$s de eliberat</string>
+    <string name="manage_downloads_clear_selection">Șterge selecția</string>
+    <string name="manage_downloads_delete_manga_title">Ștergi manga?</string>
+    <string name="manage_downloads_delete_novel_title">Ștergi romanul?</string>
+    <string name="manage_downloads_delete_book_title">Ștergi cartea?</string>
+    <string name="manage_downloads_delete_item_message">„%1$s” va fi eliminat de pe acest dispozitiv, eliberând %2$s. Această acțiune nu poate fi anulată.</string>
+    <string name="manage_downloads_delete_all_title">Ștergi toate descărcările?</string>
+    <string name="manage_downloads_delete_all_manga_title">Ștergi toate manga descărcate?</string>
+    <string name="manage_downloads_delete_all_books_title">Ștergi toate cărțile și romanele descărcate?</string>
+    <string name="manage_downloads_select_read">Selectează citite</string>
+    <string name="manage_downloads_oldest_half">Jumătatea cea mai veche</string>
+    <string name="manage_downloads_selected_of">%1$d din %2$d selectate</string>
+    <string name="manage_downloads_no_chapters">Nu au fost găsite capitole separate în această descărcare.</string>
+    <string name="manage_downloads_no_parts">Nu au fost găsite părți separate în această descărcare.</string>
+    <string name="manage_downloads_single_file_summary">Această carte este stocată ca un singur fișier, deci poate fi ștearsă doar integral.</string>
+    <string name="manage_downloads_delete_entire_manga">Șterge manga în întregime</string>
+    <string name="manage_downloads_delete_entire_novel">Șterge romanul în întregime</string>
+    <string name="manage_downloads_pick_chapters">Selectează capitolele de șters</string>
+    <string name="manage_downloads_pick_parts">Selectează părțile de șters</string>
+    <string name="manage_downloads_deleting">Se șterge…</string>
+    <string name="manage_downloads_delete_failed">Nu s-au putut șterge descărcările selectate</string>
+    <string name="manage_downloads_deleted_item">S-a șters „%1$s” · %2$s eliberați</string>
+    <string name="manage_downloads_delete_item_failed">Nu s-a putut șterge „%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Nimic citit de curățat</string>
+    <string name="manage_downloads_clean_failed">Nu s-au putut curăța capitolele citite</string>
+    <string name="manage_downloads_delete_chapters_failed">Nu s-au putut șterge capitolele selectate</string>
+    <string name="manage_downloads_delete_parts_failed">Nu s-au putut șterge părțile selectate</string>
+    <string name="book_parts">Părți</string>
+    <string name="book_format">Carte</string>
+    <string name="single_book_file">Carte completă</string>
+    <string name="part_d_of_d">Partea %1$d din %2$d</string>
+    <string name="no_book_parts">Fără părți</string>
+    <string name="book_parts_all">Toate părțile</string>
+    <string name="delete_book">Șterge cartea</string>
+    <string name="save_book">Salvează cartea / romanul</string>
+    <string name="saved_book">Carte salvată</string>
+    <string name="this_book">Această carte</string>
+    <string name="download_option_whole_book">Cartea / romanul complet</string>
+    <string name="download_option_all_parts">Toate părțile (%s)</string>
+    <string name="book_parts_selection_hint">Ține apăsat pe o parte din listă pentru a selecta părți specifice pentru descărcare</string>
+    <string name="delete_read_parts">Șterge părțile citite</string>
+    <string name="no_parts_deleted">Nicio parte ștearsă</string>
+    <string name="parts_will_removed_background">Părțile selectate vor fi eliminate în fundal</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d descărcare</item>
+        <item quantity="other">%1$d descărcări</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d selectată</item>
+        <item quantity="other">%1$d selectate</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Ștergi %1$d manga?</item>
+        <item quantity="other">Ștergi %1$d manga?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Ștergi %1$d carte sau roman?</item>
+        <item quantity="other">Ștergi %1$d cărți și romane?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Ștergi %1$d descărcare?</item>
+        <item quantity="other">Ștergi %1$d descărcări?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d descărcare va fi eliminată de pe acest dispozitiv, eliberând %2$s. Această acțiune nu poate fi anulată.</item>
+        <item quantity="other">%1$d descărcări vor fi eliminate de pe acest dispozitiv, eliberând %2$s. Această acțiune nu poate fi anulată.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Șterge %1$d capitol</item>
+        <item quantity="other">Șterge %1$d capitole</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Șterge %1$d parte</item>
+        <item quantity="other">Șterge %1$d părți</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">S-a șters %1$d manga · %2$s eliberați</item>
+        <item quantity="other">S-au șters %1$d manga · %2$s eliberați</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">S-a șters %1$d carte sau roman · %2$s eliberați</item>
+        <item quantity="other">S-au șters %1$d cărți și romane · %2$s eliberați</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">S-a șters %1$d descărcare · %2$s eliberați</item>
+        <item quantity="other">S-au șters %1$d descărcări · %2$s eliberați</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">Nu s-a putut șterge %1$d element</item>
+        <item quantity="other">Nu s-au putut șterge %1$d elemente</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">S-a curățat %1$d capitol citit</item>
+        <item quantity="other">S-au curățat %1$d capitole citite</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">S-a curățat %1$d capitol sau parte citită</item>
+        <item quantity="other">S-au curățat %1$d capitole și părți citite</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">S-a șters %1$d capitol · %2$s eliberați</item>
+        <item quantity="other">S-au șters %1$d capitole · %2$s eliberați</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">S-a șters %1$d parte · %2$s eliberați</item>
+        <item quantity="other">S-au șters %1$d părți · %2$s eliberați</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d parte</item>
+        <item quantity="other">%1$d părți</item>
+    </plurals>
 </resources>

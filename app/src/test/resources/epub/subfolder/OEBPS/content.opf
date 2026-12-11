@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opf:package xmlns:opf="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" version="3.0">
+  <opf:metadata>
+    <dc:title>Nested Book</dc:title>
+  </opf:metadata>
+  <opf:manifest>
+    <opf:item id="nav" href="nav/nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <opf:item id="art" href="images/art.jpg" media-type="image/jpeg"/>
+    <opf:item id="a" href="text/ch1.xhtml" media-type="application/xhtml+xml"/>
+    <opf:item id="b" href="text/ch%202.xhtml" media-type="application/xhtml+xml"/>
+    <opf:item id="c" href="./text/../text/ch3.xhtml" media-type="application/xhtml+xml"/>
+  </opf:manifest>
+  <opf:spine>
+    <opf:itemref idref="a"/>
+    <opf:itemref idref="b"/>
+    <opf:itemref idref="c"/>
+  </opf:spine>
+</opf:package>

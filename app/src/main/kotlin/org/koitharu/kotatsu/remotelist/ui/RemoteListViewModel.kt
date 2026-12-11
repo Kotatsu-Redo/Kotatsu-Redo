@@ -265,9 +265,21 @@ open class RemoteListViewModel @Inject constructor(
 		}
 		randomJob = launchLoadingJob(Dispatchers.Default) {
 			isRandomLoading.value = true
-			val manga = exploreRepository.findRandomManga(source, 16)
-			onOpenManga.call(manga)
-			isRandomLoading.value = false
+			try {
+				val filter = filterCoordinator.snapshot().listFilter
+				val manga = if (filter.isNotEmpty()) {
+					exploreRepository.findRandomManga(
+						source = source,
+						filter = filter,
+						fallbackCandidates = mangaList.value.orEmpty(),
+					)
+				} else {
+					exploreRepository.findRandomManga(source, 16)
+				}
+				onOpenManga.call(manga)
+			} finally {
+				isRandomLoading.value = false
+			}
 		}
 	}
 }

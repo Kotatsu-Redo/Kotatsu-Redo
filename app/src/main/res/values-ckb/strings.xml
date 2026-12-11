@@ -6,4 +6,149 @@
     <string name="history">مێژوو</string>
     <string name="error_occurred">ھەڵەیەک ڕوویدا</string>
     <string name="network_error">ھەڵەی تۆڕ</string>
+
+    <string name="manage_downloaded_content">بەڕێوەبردنی ناوەڕۆکی داگیراو</string>
+    <string name="manage_downloaded_content_summary">گەڕان، ڕیزکردن و پاککردنەوەی مانگا، کتێب و ڕۆمانە داگیراوەکان</string>
+    <string name="manage_downloads_scanning">پشکنینی ناوەڕۆکی داگیراو…</string>
+    <string name="manage_downloads_empty_title">هیچ ناوەڕۆکێکی داگیراو نییە</string>
+    <string name="manage_downloads_empty_summary">مانگا، کتێب و ڕۆمانە داگیراوەکان لێرە دەردەکەون تا بزانیت چی بۆشایی داگیرکردووە و بەتاڵی بکەیتەوە.</string>
+    <string name="manage_downloads_hero_label">داگیراوە لەم ئامێرەدا</string>
+    <string name="manage_downloads_type_manga">مانگا</string>
+    <string name="manage_downloads_type_books">کتێب و ڕۆمان</string>
+    <string name="manage_downloads_type_novel">ڕۆمان</string>
+    <string name="manage_downloads_type_book">کتێب</string>
+    <string name="manage_downloads_type_book_format">کتێبی %1$s</string>
+    <string name="manage_downloads_storage_split">بیرگەی بەکارهاتوو بۆ مانگا و کتێب و ڕۆمانەکان</string>
+    <string name="manage_downloads_clean_read">پاککردنەوەی فەسڵە خوێندراوەکان</string>
+    <string name="manage_downloads_clean_read_parts">پاککردنەوەی فەسڵ و بەشە خوێندراوەکان</string>
+    <string name="manage_downloads_delete_all">سڕینەوەی هەمووی</string>
+    <string name="manage_downloads_search_hint">گەڕان لە داگرتنەکاندا</string>
+    <string name="manage_downloads_filter_all">هەمووی</string>
+    <string name="manage_downloads_sort_oldest">کۆنترین لەپێش</string>
+    <string name="manage_downloads_sort_largest">گەورەترین</string>
+    <string name="manage_downloads_sort_title">ئە–ی</string>
+    <string name="manage_downloads_select">دیاریکردن</string>
+    <string name="manage_downloads_select_all">دیاریکردنی هەمووی</string>
+    <string name="manage_downloads_deselect_all">لابردنی هەموو دیاریکردنەکان</string>
+    <string name="manage_downloads_select_item">دیاریکردنی %1$s</string>
+    <string name="manage_downloads_delete_item">سڕینەوەی %1$s</string>
+    <string name="manage_downloads_no_match_title">هیچ داگرتنێکی گونجاو نییە</string>
+    <string name="manage_downloads_no_match_summary">گەڕان یان جۆرێکی تر تاقی بکەرەوە.</string>
+    <string name="manage_downloads_show_everything">پیشاندانی هەموو داگرتنەکان</string>
+    <string name="manage_downloads_full_book_file">فایلی تەواوی کتێب</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d خوێندراوەتەوە</string>
+    <string name="manage_downloads_manage_chapters">بەڕێوەبردنی فەسڵەکان</string>
+    <string name="manage_downloads_manage_parts">بەڕێوەبردنی بەشەکان</string>
+    <string name="manage_downloads_show_book_file">پیشاندانی فایلی کتێب</string>
+    <string name="manage_downloads_to_free">%1$s بەتاڵ دەبێتەوە</string>
+    <string name="manage_downloads_clear_selection">سڕینەوەی دیاریکردن</string>
+    <string name="manage_downloads_delete_manga_title">مانگاکە بسڕدرێتەوە؟</string>
+    <string name="manage_downloads_delete_novel_title">ڕۆمانەکە بسڕدرێتەوە؟</string>
+    <string name="manage_downloads_delete_book_title">کتێبەکە بسڕدرێتەوە؟</string>
+    <string name="manage_downloads_delete_item_message">«%1$s» لەم ئامێرە دەسڕدرێتەوە و %2$s بەتاڵ دەبێتەوە. ئەم کردارە ناگەڕێتەوە.</string>
+    <string name="manage_downloads_delete_all_title">هەموو داگرتنەکان بسڕدرێنەوە؟</string>
+    <string name="manage_downloads_delete_all_manga_title">هەموو مانگا داگیراوەکان بسڕدرێنەوە؟</string>
+    <string name="manage_downloads_delete_all_books_title">هەموو کتێب و ڕۆمانە داگیراوەکان بسڕدرێنەوە؟</string>
+    <string name="manage_downloads_select_read">دیاریکردنی خوێندراوەکان</string>
+    <string name="manage_downloads_oldest_half">کۆنترین نیوە</string>
+    <string name="manage_downloads_selected_of">%1$d لە %2$d دیاریکراوە</string>
+    <string name="manage_downloads_no_chapters">هیچ فەسڵێکی جیاواز لەم داگرتنەدا نەدۆزرایەوە.</string>
+    <string name="manage_downloads_no_parts">هیچ بەشێکی جیاواز لەم داگرتنەدا نەدۆزرایەوە.</string>
+    <string name="manage_downloads_single_file_summary">ئەم کتێبە وەک یەک فایل هەڵگیراوە، بۆیە تەنها بە تەواوی دەسڕدرێتەوە.</string>
+    <string name="manage_downloads_delete_entire_manga">سڕینەوەی هەموو مانگاکە</string>
+    <string name="manage_downloads_delete_entire_novel">سڕینەوەی هەموو ڕۆمانەکە</string>
+    <string name="manage_downloads_pick_chapters">فەسڵەکان هەڵبژێرە بۆ سڕینەوە</string>
+    <string name="manage_downloads_pick_parts">بەشەکان هەڵبژێرە بۆ سڕینەوە</string>
+    <string name="manage_downloads_deleting">دەسڕدرێتەوە…</string>
+    <string name="manage_downloads_delete_failed">نەتوانرا داگرتنە دیاریکراوەکان بسڕدرێنەوە</string>
+    <string name="manage_downloads_deleted_item">«%1$s» سڕایەوە · %2$s بەتاڵ بووەوە</string>
+    <string name="manage_downloads_delete_item_failed">نەتوانرا «%1$s» بسڕدرێتەوە</string>
+    <string name="manage_downloads_nothing_to_clean">هیچ شتێکی خوێندراو نییە بۆ پاککردنەوە</string>
+    <string name="manage_downloads_clean_failed">نەتوانرا فەسڵە خوێندراوەکان پاک بکرێنەوە</string>
+    <string name="manage_downloads_delete_chapters_failed">نەتوانرا فەسڵە دیاریکراوەکان بسڕدرێنەوە</string>
+    <string name="manage_downloads_delete_parts_failed">نەتوانرا بەشە دیاریکراوەکان بسڕدرێنەوە</string>
+    <string name="book_parts">بەشەکان</string>
+    <string name="book_format">کتێب</string>
+    <string name="single_book_file">کتێبی تەواو</string>
+    <string name="part_d_of_d">بەشی %1$d لە %2$d</string>
+    <string name="no_book_parts">هیچ بەشێک نییە</string>
+    <string name="book_parts_all">هەموو بەشەکان</string>
+    <string name="delete_book">سڕینەوەی کتێب</string>
+    <string name="save_book">پاشەکەوتکردنی کتێب / ڕۆمان</string>
+    <string name="saved_book">کتێبی پاشەکەوتکراو</string>
+    <string name="this_book">ئەم کتێبە</string>
+    <string name="download_option_whole_book">تەواوی کتێب / ڕۆمان</string>
+    <string name="download_option_all_parts">هەموو بەشەکان (%s)</string>
+    <string name="book_parts_selection_hint">پەنجە بنێ بە بەشێکدا لە لیستەکەدا بۆ هەڵبژاردنی بەشە دیاریکراوەکان بۆ داگرتن</string>
+    <string name="delete_read_parts">سڕینەوەی بەشە خوێندراوەکان</string>
+    <string name="no_parts_deleted">هیچ بەشێک نەسڕایەوە</string>
+    <string name="parts_will_removed_background">بەشە دیاریکراوەکان لە پاشبنەمادا لادەبرێن</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d داگرتن</item>
+        <item quantity="other">%1$d داگرتن</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d دیاریکراوە</item>
+        <item quantity="other">%1$d دیاریکراون</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">%1$d مانگا بسڕدرێتەوە؟</item>
+        <item quantity="other">%1$d مانگا بسڕدرێنەوە؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">%1$d کتێب یان ڕۆمان بسڕدرێتەوە؟</item>
+        <item quantity="other">%1$d کتێب و ڕۆمان بسڕدرێنەوە؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">%1$d داگرتن بسڕدرێتەوە؟</item>
+        <item quantity="other">%1$d داگرتن بسڕدرێنەوە؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d داگرتن لەم ئامێرە دەسڕدرێتەوە و %2$s بەتاڵ دەبێتەوە. ئەم کردارە ناگەڕێتەوە.</item>
+        <item quantity="other">%1$d داگرتن لەم ئامێرە دەسڕدرێنەوە و %2$s بەتاڵ دەبێتەوە. ئەم کردارە ناگەڕێتەوە.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">سڕینەوەی %1$d فەسڵ</item>
+        <item quantity="other">سڕینەوەی %1$d فەسڵ</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">سڕینەوەی %1$d بەش</item>
+        <item quantity="other">سڕینەوەی %1$d بەش</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d مانگا سڕایەوە · %2$s بەتاڵ بووەوە</item>
+        <item quantity="other">%1$d مانگا سڕانەوە · %2$s بەتاڵ بووەوە</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d کتێب یان ڕۆمان سڕایەوە · %2$s بەتاڵ بووەوە</item>
+        <item quantity="other">%1$d کتێب و ڕۆمان سڕانەوە · %2$s بەتاڵ بووەوە</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d داگرتن سڕایەوە · %2$s بەتاڵ بووەوە</item>
+        <item quantity="other">%1$d داگرتن سڕانەوە · %2$s بەتاڵ بووەوە</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">نەتوانرا %1$d بسڕدرێتەوە</item>
+        <item quantity="other">نەتوانرا %1$d بسڕدرێنەوە</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$d فەسڵی خوێندراو پاک کرایەوە</item>
+        <item quantity="other">%1$d فەسڵی خوێندراو پاک کرانەوە</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$d فەسڵ یان بەشی خوێندراو پاک کرایەوە</item>
+        <item quantity="other">%1$d فەسڵ و بەشی خوێندراو پاک کرانەوە</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d فەسڵ سڕایەوە · %2$s بەتاڵ بووەوە</item>
+        <item quantity="other">%1$d فەسڵ سڕانەوە · %2$s بەتاڵ بووەوە</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d بەش سڕایەوە · %2$s بەتاڵ بووەوە</item>
+        <item quantity="other">%1$d بەش سڕانەوە · %2$s بەتاڵ بووەوە</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d بەش</item>
+        <item quantity="other">%1$d بەش</item>
+    </plurals>
 </resources>

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:paddingBottom="16dp">
+
+	<com.google.android.material.bottomsheet.BottomSheetDragHandleView
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingStart="24dp"
+		android:paddingEnd="12dp">
+
+		<LinearLayout
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:orientation="vertical">
+
+			<TextView
+				android:id="@+id/text_word"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:ellipsize="end"
+				android:maxLines="3"
+				android:textAppearance="?textAppearanceHeadlineSmall"
+				android:textIsSelectable="true"
+				tools:text="ephemeral" />
+
+			<TextView
+				android:id="@+id/text_phonetic"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp"
+				android:background="@drawable/bg_text_pill"
+				android:singleLine="true"
+				android:textAppearance="?textAppearanceLabelLarge"
+				android:textColor="?colorOnSecondaryContainer"
+				android:visibility="gone"
+				tools:text="/əˈfɛm(ə)rəl/"
+				tools:visibility="visible" />
+
+		</LinearLayout>
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_copy"
+			style="?materialIconButtonFilledTonalStyle"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:contentDescription="@android:string/copy"
+			app:icon="@drawable/ic_text_copy" />
+
+	</LinearLayout>
+
+	<com.google.android.material.button.MaterialButtonToggleGroup
+		android:id="@+id/toggle_mode"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="16dp"
+		android:layout_marginTop="16dp"
+		app:selectionRequired="true"
+		app:singleSelection="true">
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_mode_define"
+			style="@style/Widget.Kotatsu.TextReader.Segment"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:text="@string/text_reader_define"
+			app:icon="@drawable/ic_text_define" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_mode_translate"
+			style="@style/Widget.Kotatsu.TextReader.Segment"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:text="@string/text_reader_translate"
+			app:icon="@drawable/ic_text_translate" />
+
+	</com.google.android.material.button.MaterialButtonToggleGroup>
+
+	<!-- Weighted so that a long answer shrinks to fit and scrolls, keeping the button below on the screen -->
+	<FrameLayout
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_marginTop="16dp"
+		android:layout_weight="1"
+		android:minHeight="120dp">
+
+		<!-- Placeholder lines while the answer is on its way -->
+		<LinearLayout
+			android:id="@+id/layout_loading"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingHorizontal="24dp">
+
+			<View
+				android:layout_width="96dp"
+				android:layout_height="20dp"
+				android:background="@drawable/bg_text_skeleton" />
+
+			<View
+				android:layout_width="match_parent"
+				android:layout_height="14dp"
+				android:layout_marginTop="14dp"
+				android:background="@drawable/bg_text_skeleton" />
+
+			<View
+				android:layout_width="match_parent"
+				android:layout_height="14dp"
+				android:layout_marginTop="10dp"
+				android:background="@drawable/bg_text_skeleton" />
+
+			<View
+				android:layout_width="180dp"
+				android:layout_height="14dp"
+				android:layout_marginTop="10dp"
+				android:background="@drawable/bg_text_skeleton" />
+
+		</LinearLayout>
+
+		<androidx.core.widget.NestedScrollView
+			android:id="@+id/scroll_result"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:visibility="gone">
+
+			<LinearLayout
+				android:id="@+id/container_result"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:paddingHorizontal="24dp" />
+
+		</androidx.core.widget.NestedScrollView>
+
+		<TextView
+			android:id="@+id/text_error"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_vertical"
+			android:gravity="center"
+			android:paddingHorizontal="32dp"
+			android:textAppearance="?textAppearanceBodyMedium"
+			android:textColor="?colorOnSurfaceVariant"
+			android:visibility="gone"
+			tools:text="@string/text_reader_lookup_error" />
+
+	</FrameLayout>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/button_external"
+		style="?materialButtonTonalStyle"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="16dp"
+		android:layout_marginTop="16dp"
+		android:text="@string/text_reader_open_external_lookup"
+		app:icon="@drawable/ic_open_external"
+		app:iconGravity="textStart" />
+
+</LinearLayout>

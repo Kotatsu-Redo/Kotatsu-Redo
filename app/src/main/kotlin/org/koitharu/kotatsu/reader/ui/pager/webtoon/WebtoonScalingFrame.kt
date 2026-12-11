@@ -18,6 +18,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.OverScroller
 import androidx.core.animation.doOnEnd
+import androidx.core.animation.doOnStart
 import androidx.core.view.ViewConfigurationCompat
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.ui.widgets.ZoomControl
@@ -55,6 +56,9 @@ class WebtoonScalingFrame @JvmOverloads constructor(
 	private val targetHitRect = Rect()
 	private var animator: ValueAnimator? = null
 	private var pendingScroll = 0
+
+	/** Told when a zoom gesture or animation starts or ends: what moves then is not reading. */
+	var onScalingChanged: ((Boolean) -> Unit)? = null
 
 	var isZoomEnable = false
 		set(value) {
@@ -183,7 +187,12 @@ class WebtoonScalingFrame @JvmOverloads constructor(
 			translationX = transX
 			translationY = transY
 			if (pendingScroll != 0) {
-				nestedScrollBy(0, pendingScroll)
+				isPaceReportingSuppressed = true
+				try {
+					nestedScrollBy(0, pendingScroll)
+				} finally {
+					isPaceReportingSuppressed = false
+				}
 				pendingScroll = 0
 			}
 		}
@@ -260,10 +269,12 @@ class WebtoonScalingFrame @JvmOverloads constructor(
 	override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
 		animator?.cancel()
 		animator = null
+		onScalingChanged?.invoke(true)
 		return true
 	}
 
 	override fun onScaleEnd(p0: ScaleGestureDetector) {
+		onScalingChanged?.invoke(false)
 		onPostScale(invalidateLayout = false)
 	}
 
@@ -284,7 +295,11 @@ class WebtoonScalingFrame @JvmOverloads constructor(
 			setDuration(context.getAnimationDuration(android.R.integer.config_shortAnimTime))
 			interpolator = DecelerateInterpolator()
 			addUpdateListener { scaleChild(it.animatedValue as Float, halfWidth, halfHeight) }
-			doOnEnd { onPostScale(invalidateLayout = false) }
+			doOnStart { onScalingChanged?.invoke(true) }
+			doOnEnd {
+				onScalingChanged?.invoke(false)
+				onPostScale(invalidateLayout = false)
+			}
 			start()
 		}
 	}
@@ -311,6 +326,8 @@ class WebtoonScalingFrame @JvmOverloads constructor(
 			ValueAnimator.ofFloat(scale, newScale).run {
 				interpolator = AccelerateDecelerateInterpolator()
 				duration = context.getAnimationDuration(R.integer.config_defaultAnimTime)
+				doOnStart { onScalingChanged?.invoke(true) }
+				doOnEnd { onScalingChanged?.invoke(false) }
 				addUpdateListener {
 					scaleChild(it.animatedValue as Float, e.x, e.y)
 				}

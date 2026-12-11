@@ -854,4 +854,149 @@
     <string name="pull_bottom_no_next">அடுத்த அத்தியாயம் இல்லை</string>
     <string name="enable_pull_gesture_title">இழுக்கும் சைகையை இயக்கவும்</string>
     <string name="enable_pull_gesture_summary">வெப்டூனில் அத்தியாயங்களை மாற்ற புல் சைகையைப் பயன்படுத்தவும்</string>
+
+    <string name="manage_downloaded_content">பதிவிறக்கிய உள்ளடக்கத்தை நிர்வகிக்கவும்</string>
+    <string name="manage_downloaded_content_summary">பதிவிறக்கிய மங்கா, புத்தகங்கள் மற்றும் நாவல்களைப் பார்க்கவும், வரிசைப்படுத்தவும், சுத்தம் செய்யவும்</string>
+    <string name="manage_downloads_scanning">பதிவிறக்கிய உள்ளடக்கத்தை ஸ்கேன் செய்கிறது…</string>
+    <string name="manage_downloads_empty_title">பதிவிறக்கிய உள்ளடக்கம் இல்லை</string>
+    <string name="manage_downloads_empty_summary">பதிவிறக்கிய மங்கா, புத்தகங்கள் மற்றும் நாவல்கள் இங்கே தோன்றும்; இடத்தை ஆக்கிரமிப்பவற்றைப் பார்த்து நீக்கலாம்.</string>
+    <string name="manage_downloads_hero_label">இந்தச் சாதனத்தில் பதிவிறக்கியவை</string>
+    <string name="manage_downloads_type_manga">மங்கா</string>
+    <string name="manage_downloads_type_books">புத்தகங்கள் மற்றும் நாவல்கள்</string>
+    <string name="manage_downloads_type_novel">நாவல்</string>
+    <string name="manage_downloads_type_book">புத்தகம்</string>
+    <string name="manage_downloads_type_book_format">%1$s புத்தகம்</string>
+    <string name="manage_downloads_storage_split">மங்கா மற்றும் புத்தகங்கள், நாவல்கள் பயன்படுத்தும் சேமிப்பகம்</string>
+    <string name="manage_downloads_clean_read">படித்த அத்தியாயங்களைச் சுத்தம் செய்</string>
+    <string name="manage_downloads_clean_read_parts">படித்த அத்தியாயங்கள் &amp; பகுதிகளைச் சுத்தம் செய்</string>
+    <string name="manage_downloads_delete_all">அனைத்தையும் நீக்கு</string>
+    <string name="manage_downloads_search_hint">பதிவிறக்கங்களில் தேடு</string>
+    <string name="manage_downloads_filter_all">அனைத்தும்</string>
+    <string name="manage_downloads_sort_oldest">பழையவை முதலில்</string>
+    <string name="manage_downloads_sort_largest">மிகப்பெரியவை</string>
+    <string name="manage_downloads_sort_title">அ–ஃ / A–Z</string>
+    <string name="manage_downloads_select">தேர்ந்தெடு</string>
+    <string name="manage_downloads_select_all">அனைத்தையும் தேர்ந்தெடு</string>
+    <string name="manage_downloads_deselect_all">அனைத்துத் தேர்வுகளையும் நீக்கு</string>
+    <string name="manage_downloads_select_item">%1$s தேர்ந்தெடு</string>
+    <string name="manage_downloads_delete_item">%1$s நீக்கு</string>
+    <string name="manage_downloads_no_match_title">பொருந்தும் பதிவிறக்கங்கள் இல்லை</string>
+    <string name="manage_downloads_no_match_summary">வேறொரு தேடல் அல்லது வகையை முயற்சிக்கவும்.</string>
+    <string name="manage_downloads_show_everything">அனைத்து பதிவிறக்கங்களையும் காட்டு</string>
+    <string name="manage_downloads_full_book_file">முழுப் புத்தகக் கோப்பு</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d படித்தவை</string>
+    <string name="manage_downloads_manage_chapters">அத்தியாயங்களை நிர்வகி</string>
+    <string name="manage_downloads_manage_parts">பகுதிகளை நிர்வகி</string>
+    <string name="manage_downloads_show_book_file">புத்தகக் கோப்பைக் காட்டு</string>
+    <string name="manage_downloads_to_free">%1$s விடுவிக்கப்படும்</string>
+    <string name="manage_downloads_clear_selection">தேர்வை அழி</string>
+    <string name="manage_downloads_delete_manga_title">மங்காவை நீக்கவா?</string>
+    <string name="manage_downloads_delete_novel_title">நாவலை நீக்கவா?</string>
+    <string name="manage_downloads_delete_book_title">புத்தகத்தை நீக்கவா?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” இந்தச் சாதனத்திலிருந்து நீக்கப்படும், %2$s இடம் விடுவிக்கப்படும். இதைத் திரும்பப் பெற முடியாது.</string>
+    <string name="manage_downloads_delete_all_title">அனைத்து பதிவிறக்கங்களையும் நீக்கவா?</string>
+    <string name="manage_downloads_delete_all_manga_title">பதிவிறக்கிய அனைத்து மங்காக்களையும் நீக்கவா?</string>
+    <string name="manage_downloads_delete_all_books_title">பதிவிறக்கிய அனைத்துப் புத்தகங்கள் &amp; நாவல்களையும் நீக்கவா?</string>
+    <string name="manage_downloads_select_read">படித்தவற்றைத் தேர்ந்தெடு</string>
+    <string name="manage_downloads_oldest_half">பழைய பாதி</string>
+    <string name="manage_downloads_selected_of">%2$d இல் %1$d தேர்ந்தெடுக்கப்பட்டது</string>
+    <string name="manage_downloads_no_chapters">இந்தப் பதிவிறக்கத்தில் தனி அத்தியாயங்கள் எதுவும் இல்லை.</string>
+    <string name="manage_downloads_no_parts">இந்தப் பதிவிறக்கத்தில் தனிப் பகுதிகள் எதுவும் இல்லை.</string>
+    <string name="manage_downloads_single_file_summary">இந்தப் புத்தகம் ஒரே கோப்பாகச் சேமிக்கப்பட்டுள்ளதால், முழுமையாக மட்டுமே நீக்க முடியும்.</string>
+    <string name="manage_downloads_delete_entire_manga">முழு மங்காவையும் நீக்கு</string>
+    <string name="manage_downloads_delete_entire_novel">முழு நாவலையும் நீக்கு</string>
+    <string name="manage_downloads_pick_chapters">நீக்க வேண்டிய அத்தியாயங்களைத் தேர்ந்தெடு</string>
+    <string name="manage_downloads_pick_parts">நீக்க வேண்டிய பகுதிகளைத் தேர்ந்தெடு</string>
+    <string name="manage_downloads_deleting">நீக்குகிறது…</string>
+    <string name="manage_downloads_delete_failed">தேர்ந்தெடுத்த பதிவிறக்கங்களை நீக்க முடியவில்லை</string>
+    <string name="manage_downloads_deleted_item">“%1$s” நீக்கப்பட்டது · %2$s விடுவிக்கப்பட்டது</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s” ஐ நீக்க முடியவில்லை</string>
+    <string name="manage_downloads_nothing_to_clean">சுத்தம் செய்யப் படித்தவை எதுவுமில்லை</string>
+    <string name="manage_downloads_clean_failed">படித்த அத்தியாயங்களைச் சுத்தம் செய்ய முடியவில்லை</string>
+    <string name="manage_downloads_delete_chapters_failed">தேர்ந்தெடுத்த அத்தியாயங்களை நீக்க முடியவில்லை</string>
+    <string name="manage_downloads_delete_parts_failed">தேர்ந்தெடுத்த பகுதிகளை நீக்க முடியவில்லை</string>
+    <string name="book_parts">பகுதிகள்</string>
+    <string name="book_format">புத்தகம்</string>
+    <string name="single_book_file">முழுப் புத்தகம்</string>
+    <string name="part_d_of_d">பகுதி %1$d / %2$d</string>
+    <string name="no_book_parts">பகுதிகள் இல்லை</string>
+    <string name="book_parts_all">அனைத்துப் பகுதிகளும்</string>
+    <string name="delete_book">புத்தகத்தை நீக்கு</string>
+    <string name="save_book">புத்தகம் / நாவலைச் சேமி</string>
+    <string name="saved_book">சேமித்த புத்தகம்</string>
+    <string name="this_book">இந்தப் புத்தகம்</string>
+    <string name="download_option_whole_book">முழுப் புத்தகம் / நாவல்</string>
+    <string name="download_option_all_parts">அனைத்துப் பகுதிகளும் (%s)</string>
+    <string name="book_parts_selection_hint">பதிவிறக்கக் குறிப்பிட்ட பகுதிகளைத் தேர்ந்தெடுக்கப் பட்டியலில் உள்ள ஒரு பகுதியை அழுத்திப் பிடிக்கவும்</string>
+    <string name="delete_read_parts">படித்த பகுதிகளை நீக்கு</string>
+    <string name="no_parts_deleted">பகுதிகள் எதுவும் நீக்கப்படவில்லை</string>
+    <string name="parts_will_removed_background">தேர்ந்தெடுத்த பகுதிகள் பின்னணியில் அகற்றப்படும்</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d பதிவிறக்கம்</item>
+        <item quantity="other">%1$d பதிவிறக்கங்கள்</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%1$d தேர்ந்தெடுக்கப்பட்டன</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">%1$d மங்காவை நீக்கவா?</item>
+        <item quantity="other">%1$d மங்காக்களை நீக்கவா?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">%1$d புத்தகம் அல்லது நாவலை நீக்கவா?</item>
+        <item quantity="other">%1$d புத்தகங்கள் &amp; நாவல்களை நீக்கவா?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">%1$d பதிவிறக்கத்தை நீக்கவா?</item>
+        <item quantity="other">%1$d பதிவிறக்கங்களை நீக்கவா?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d பதிவிறக்கம் இந்தச் சாதனத்திலிருந்து நீக்கப்பட்டு %2$s இடம் விடுவிக்கப்படும். இதைத் திரும்பப் பெற முடியாது.</item>
+        <item quantity="other">%1$d பதிவிறக்கங்கள் இந்தச் சாதனத்திலிருந்து நீக்கப்பட்டு %2$s இடம் விடுவிக்கப்படும். இதைத் திரும்பப் பெற முடியாது.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$d அத்தியாயத்தை நீக்கு</item>
+        <item quantity="other">%1$d அத்தியாயங்களை நீக்கு</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$d பகுதியை நீக்கு</item>
+        <item quantity="other">%1$d பகுதிகளை நீக்கு</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d மங்கா நீக்கப்பட்டது · %2$s விடுவிக்கப்பட்டது</item>
+        <item quantity="other">%1$d மங்காக்கள் நீக்கப்பட்டன · %2$s விடுவிக்கப்பட்டது</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d புத்தகம் அல்லது நாவல் நீக்கப்பட்டது · %2$s விடுவிக்கப்பட்டது</item>
+        <item quantity="other">%1$d புத்தகங்கள் &amp; நாவல்கள் நீக்கப்பட்டன · %2$s விடுவிக்கப்பட்டது</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d பதிவிறக்கம் நீக்கப்பட்டது · %2$s விடுவிக்கப்பட்டது</item>
+        <item quantity="other">%1$d பதிவிறக்கங்கள் நீக்கப்பட்டன · %2$s விடுவிக்கப்பட்டது</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d ஐ நீக்க முடியவில்லை</item>
+        <item quantity="other">%1$d ஐ நீக்க முடியவில்லை</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">படித்த %1$d அத்தியாயம் சுத்தம் செய்யப்பட்டது</item>
+        <item quantity="other">படித்த %1$d அத்தியாயங்கள் சுத்தம் செய்யப்பட்டன</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">படித்த %1$d அத்தியாயம் அல்லது பகுதி சுத்தம் செய்யப்பட்டது</item>
+        <item quantity="other">படித்த %1$d அத்தியாயங்கள் &amp; பகுதிகள் சுத்தம் செய்யப்பட்டன</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d அத்தியாயம் நீக்கப்பட்டது · %2$s விடுவிக்கப்பட்டது</item>
+        <item quantity="other">%1$d அத்தியாயங்கள் நீக்கப்பட்டன · %2$s விடுவிக்கப்பட்டது</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d பகுதி நீக்கப்பட்டது · %2$s விடுவிக்கப்பட்டது</item>
+        <item quantity="other">%1$d பகுதிகள் நீக்கப்பட்டன · %2$s விடுவிக்கப்பட்டது</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d பகுதி</item>
+        <item quantity="other">%1$d பகுதிகள்</item>
+    </plurals>
 </resources>

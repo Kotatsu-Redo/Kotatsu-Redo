@@ -260,4 +260,149 @@
     <string name="select_range">Valitse alue</string>
     <string name="not_found_404">Sisältöä ei löydy tai se on poistettu</string>
     <string name="retry">Yritä uudelleen</string>
+
+    <string name="manage_downloaded_content">Hallitse ladattua sisältöä</string>
+    <string name="manage_downloaded_content_summary">Selaa, lajittele ja siivoa ladattuja mangoja, kirjoja ja romaaneja</string>
+    <string name="manage_downloads_scanning">Skannataan ladattua sisältöä…</string>
+    <string name="manage_downloads_empty_title">Ei ladattua sisältöä</string>
+    <string name="manage_downloads_empty_summary">Ladatut mangat, kirjat ja romaanit näkyvät täällä, jotta näet mikä vie tilaa ja voit vapauttaa sitä.</string>
+    <string name="manage_downloads_hero_label">Ladattu tälle laitteelle</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Kirjat ja romaanit</string>
+    <string name="manage_downloads_type_novel">Romaani</string>
+    <string name="manage_downloads_type_book">Kirja</string>
+    <string name="manage_downloads_type_book_format">%1$s-kirja</string>
+    <string name="manage_downloads_storage_split">Mangan sekä kirjojen ja romaanien käyttämä tallennustila</string>
+    <string name="manage_downloads_clean_read">Siivoa luetut luvut</string>
+    <string name="manage_downloads_clean_read_parts">Siivoa luetut luvut ja osat</string>
+    <string name="manage_downloads_delete_all">Poista kaikki</string>
+    <string name="manage_downloads_search_hint">Etsi latauksia</string>
+    <string name="manage_downloads_filter_all">Kaikki</string>
+    <string name="manage_downloads_sort_oldest">Vanhimmat ensin</string>
+    <string name="manage_downloads_sort_largest">Suurimmat</string>
+    <string name="manage_downloads_sort_title">A–Ö</string>
+    <string name="manage_downloads_select">Valitse</string>
+    <string name="manage_downloads_select_all">Valitse kaikki</string>
+    <string name="manage_downloads_deselect_all">Poista valinnat</string>
+    <string name="manage_downloads_select_item">Valitse %1$s</string>
+    <string name="manage_downloads_delete_item">Poista %1$s</string>
+    <string name="manage_downloads_no_match_title">Ei vastaavia latauksia</string>
+    <string name="manage_downloads_no_match_summary">Kokeile toista hakua tai tyyppiä.</string>
+    <string name="manage_downloads_show_everything">Näytä kaikki lataukset</string>
+    <string name="manage_downloads_full_book_file">Koko kirjatiedosto</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d luettu</string>
+    <string name="manage_downloads_manage_chapters">Hallitse lukuja</string>
+    <string name="manage_downloads_manage_parts">Hallitse osia</string>
+    <string name="manage_downloads_show_book_file">Näytä kirjatiedosto</string>
+    <string name="manage_downloads_to_free">%1$s vapautettavissa</string>
+    <string name="manage_downloads_clear_selection">Tyhjennä valinta</string>
+    <string name="manage_downloads_delete_manga_title">Poistetaanko manga?</string>
+    <string name="manage_downloads_delete_novel_title">Poistetaanko romaani?</string>
+    <string name="manage_downloads_delete_book_title">Poistetaanko kirja?</string>
+    <string name="manage_downloads_delete_item_message">”%1$s” poistetaan tältä laitteelta ja tilaa vapautuu %2$s. Tätä ei voi kumota.</string>
+    <string name="manage_downloads_delete_all_title">Poistetaanko kaikki lataukset?</string>
+    <string name="manage_downloads_delete_all_manga_title">Poistetaanko kaikki ladatut mangat?</string>
+    <string name="manage_downloads_delete_all_books_title">Poistetaanko kaikki ladatut kirjat ja romaanit?</string>
+    <string name="manage_downloads_select_read">Valitse luetut</string>
+    <string name="manage_downloads_oldest_half">Vanhin puolisko</string>
+    <string name="manage_downloads_selected_of">%1$d / %2$d valittu</string>
+    <string name="manage_downloads_no_chapters">Tästä latauksesta ei löytynyt erillisiä lukuja.</string>
+    <string name="manage_downloads_no_parts">Tästä latauksesta ei löytynyt erillisiä osia.</string>
+    <string name="manage_downloads_single_file_summary">Tämä kirja on tallennettu yhtenä tiedostona, joten sen voi poistaa vain kokonaan.</string>
+    <string name="manage_downloads_delete_entire_manga">Poista koko manga</string>
+    <string name="manage_downloads_delete_entire_novel">Poista koko romaani</string>
+    <string name="manage_downloads_pick_chapters">Valitse poistettavat luvut</string>
+    <string name="manage_downloads_pick_parts">Valitse poistettavat osat</string>
+    <string name="manage_downloads_deleting">Poistetaan…</string>
+    <string name="manage_downloads_delete_failed">Valittuja latauksia ei voitu poistaa</string>
+    <string name="manage_downloads_deleted_item">Poistettu ”%1$s” · %2$s vapautettu</string>
+    <string name="manage_downloads_delete_item_failed">Kohdetta ”%1$s” ei voitu poistaa</string>
+    <string name="manage_downloads_nothing_to_clean">Ei luettua siivottavaa</string>
+    <string name="manage_downloads_clean_failed">Luettuja lukuja ei voitu siivota</string>
+    <string name="manage_downloads_delete_chapters_failed">Valittuja lukuja ei voitu poistaa</string>
+    <string name="manage_downloads_delete_parts_failed">Valittuja osia ei voitu poistaa</string>
+    <string name="book_parts">Osat</string>
+    <string name="book_format">Kirja</string>
+    <string name="single_book_file">Koko kirja</string>
+    <string name="part_d_of_d">Osa %1$d / %2$d</string>
+    <string name="no_book_parts">Ei osia</string>
+    <string name="book_parts_all">Kaikki osat</string>
+    <string name="delete_book">Poista kirja</string>
+    <string name="save_book">Tallenna kirja / romaani</string>
+    <string name="saved_book">Tallennettu kirja</string>
+    <string name="this_book">Tämä kirja</string>
+    <string name="download_option_whole_book">Koko kirja / romaani</string>
+    <string name="download_option_all_parts">Kaikki osat (%s)</string>
+    <string name="book_parts_selection_hint">Valitse tietyt osat ladattavaksi pitämällä osaa painettuna luettelossa</string>
+    <string name="delete_read_parts">Poista luetut osat</string>
+    <string name="no_parts_deleted">Osia ei poistettu</string>
+    <string name="parts_will_removed_background">Valitut osat poistetaan taustalla</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d lataus</item>
+        <item quantity="other">%1$d latausta</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d valittu</item>
+        <item quantity="other">%1$d valittu</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Poistetaanko %1$d manga?</item>
+        <item quantity="other">Poistetaanko %1$d mangaa?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Poistetaanko %1$d kirja tai romaani?</item>
+        <item quantity="other">Poistetaanko %1$d kirjaa ja romaania?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Poistetaanko %1$d lataus?</item>
+        <item quantity="other">Poistetaanko %1$d latausta?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d lataus poistetaan tältä laitteelta ja tilaa vapautuu %2$s. Tätä ei voi kumota.</item>
+        <item quantity="other">%1$d latausta poistetaan tältä laitteelta ja tilaa vapautuu %2$s. Tätä ei voi kumota.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Poista %1$d luku</item>
+        <item quantity="other">Poista %1$d lukua</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Poista %1$d osa</item>
+        <item quantity="other">Poista %1$d osaa</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Poistettu %1$d manga · %2$s vapautettu</item>
+        <item quantity="other">Poistettu %1$d mangaa · %2$s vapautettu</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Poistettu %1$d kirja tai romaani · %2$s vapautettu</item>
+        <item quantity="other">Poistettu %1$d kirjaa ja romaania · %2$s vapautettu</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Poistettu %1$d lataus · %2$s vapautettu</item>
+        <item quantity="other">Poistettu %1$d latausta · %2$s vapautettu</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d ei voitu poistaa</item>
+        <item quantity="other">%1$d ei voitu poistaa</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Siivottu %1$d luettu luku</item>
+        <item quantity="other">Siivottu %1$d luettua lukua</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Siivottu %1$d luettu luku tai osa</item>
+        <item quantity="other">Siivottu %1$d luettua lukua ja osaa</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Poistettu %1$d luku · %2$s vapautettu</item>
+        <item quantity="other">Poistettu %1$d lukua · %2$s vapautettu</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Poistettu %1$d osa · %2$s vapautettu</item>
+        <item quantity="other">Poistettu %1$d osaa · %2$s vapautettu</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d osa</item>
+        <item quantity="other">%1$d osaa</item>
+    </plurals>
 </resources>

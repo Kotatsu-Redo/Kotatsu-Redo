@@ -13,7 +13,9 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.core.nav.router
+import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.util.ext.findActivity
+import org.koitharu.kotatsu.core.util.ext.isNetworkError
 import org.koitharu.kotatsu.core.util.ext.viewLifecycleScope
 
 abstract class ErrorObserver(
@@ -33,6 +35,13 @@ abstract class ErrorObserver(
 
 	protected fun canResolve(error: Throwable): Boolean {
 		return resolver != null && ExceptionResolver.canResolve(error)
+	}
+
+	/**
+	 * Avoid repeatedly interrupting the user with "Network error" popups while the device is offline.
+	 */
+	protected fun shouldSuppressOfflineError(error: Throwable): Boolean {
+		return error.isNetworkError() && !NetworkState.isOnline(host.context)
 	}
 
 	/**

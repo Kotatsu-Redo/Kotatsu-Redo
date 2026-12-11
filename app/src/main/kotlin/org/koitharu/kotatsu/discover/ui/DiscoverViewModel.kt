@@ -19,7 +19,10 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import android.util.Log
+import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.ListMode
@@ -35,6 +38,7 @@ import org.koitharu.kotatsu.discover.domain.DiscoverWindow
 import org.koitharu.kotatsu.discover.domain.MangaDismisser
 import org.koitharu.kotatsu.discover.domain.ReaderCategory
 import org.koitharu.kotatsu.discover.domain.ReaderProfile
+import org.koitharu.kotatsu.discover.domain.TextReading
 import org.koitharu.kotatsu.list.domain.MangaListMapper
 import org.koitharu.kotatsu.list.ui.model.EmptyHint
 import org.koitharu.kotatsu.list.ui.model.ListHeader
@@ -45,7 +49,12 @@ import org.koitharu.kotatsu.list.ui.model.TipModel
 import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
+import org.koitharu.kotatsu.suggestions.data.ShownItem
+import org.koitharu.kotatsu.suggestions.data.SuggestionLog
+import org.koitharu.kotatsu.suggestions.data.SuggestionSurface
+import org.koitharu.kotatsu.suggestions.domain.PassedOver
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
@@ -56,6 +65,7 @@ class DiscoverViewModel @Inject constructor(
 	dismissals: DiscoverDismissals,
 	private val dismisser: MangaDismisser,
 	private val settings: AppSettings,
+	private val suggestionLog: SuggestionLog,
 ) : BaseViewModel() {
 
 	val tab = MutableStateFlow(DiscoverTab.FOR_YOU)
@@ -65,10 +75,20 @@ class DiscoverViewModel @Inject constructor(
 	/** Bumping it asks for everything again. Zero is the first load, which may use the cache. */
 	private val refreshes = MutableStateFlow(0)
 
+	/**
+	 * On how many of the last days each title was shown on the row without being opened. The log can be several
+	 * MB, so it is read here when the screen starts and when it is refreshed, and never when the row is rebuilt.
+	 */
+	private val passedOver = MutableStateFlow<Map<Long, Int>>(emptyMap())
+
 	/** Coming back to this screen: they may have read something, or enabled a source. */
 	private val returns = MutableStateFlow(0)
 	private var hasOpened = false
 	private var hadSources: Boolean? = null
+
+	/** What the "For you" row shows now, to tell a tap on it from a tap on any other row. */
+	@Volatile
+	private var forYouIds: Set<Long> = emptySet()
 
 	/**
 	 * Both screens sit side by side and are always being watched, so this is what keeps the one not yet looked
@@ -174,19 +194,34 @@ class DiscoverViewModel @Inject constructor(
 		}
 		.shared()
 
-	val chips = combine(tab, window, filter, genres) { tab, window, filter, genres ->
-		// A genre still in force has to stay there to be tapped off, wherever the list has moved on to
+	/** Novels and books are only among the types for a reader who reads them, which can change while they use the app. */
+	private val types: Flow<List<ContentType>> = combine(refreshes, returns, ::Pair)
+		.flatMapLatest { flow { emit(repository.getExploreTypes()) } }
+		.onStart { emit(TextReading.COMIC_TYPES) }
+		.distinctUntilChanged()
+		.shared()
+
+	val chips = combine(tab, window, filter, genres, types) { tab, window, filter, genres, types ->
+		// A genre or type still in force has to stay there to be tapped off, wherever the list has moved on to
 		val picked = filter.genre?.takeUnless { it in genres }
-		DiscoverChips(tab, window, filter, if (picked != null) genres + picked else genres)
-	}.stateIn(viewModelScope + Dispatchers.Default, SharingStarted.WhileSubscribed(5000), DiscoverChips(tab.value, window.value, filter.value, emptyList()))
+		val pickedType = filter.type?.takeUnless { it in types }
+		DiscoverChips(
+			tab,
+			window,
+			filter,
+			if (picked != null) genres + picked else genres,
+			if (pickedType != null) types + pickedType else types,
+		)
+	}.stateIn(viewModelScope + Dispatchers.Default, SharingStarted.WhileSubscribed(5000), DiscoverChips(tab.value, window.value, filter.value, emptyList(), TextReading.COMIC_TYPES))
 
 	val forYouContent = combine(
 		combine(filter, hasSources, dismissed, profile, isTipOpen, ::ForYouSetting),
 		forYou,
 		newFinds,
 		combine(categoryRows, likeRows, ::Pair),
-	) { setting, forYou, finds, (rows, likes) ->
-		ForYouSnapshot(setting, forYou, finds, rows, likes)
+		passedOver,
+	) { setting, forYou, finds, (rows, likes), passedOver ->
+		ForYouSnapshot(setting, forYou, finds, rows, likes, passedOver)
 	}
 		// Answers come in bursts, and drawing all of it for each is the slowest thing on this screen
 		.debounce { if (it.isSettled) 0L else REDRAW_DELAY_MS }
@@ -227,10 +262,30 @@ class DiscoverViewModel @Inject constructor(
 		hasOpened = true
 	}
 
+	init {
+		loadPassedOver()
+	}
+
 	fun refresh() {
 		repository.invalidate()
 		models.clear()
 		refreshes.update { it + 1 }
+		loadPassedOver()
+	}
+
+	private fun loadPassedOver() {
+		viewModelScope.launch(Dispatchers.Default) {
+			passedOver.value = PassedOver.daysByTitle(suggestionLog.readAll(), System.currentTimeMillis(), ZoneId.systemDefault())
+		}
+	}
+
+	/** The reader tapped a cover. Only a title from the "For you" row counts as opening a suggestion. */
+	fun onOpened(manga: Manga) {
+		if (manga.id in forYouIds) {
+			viewModelScope.launch(Dispatchers.Default) {
+				suggestionLog.logOpen(SuggestionSurface.FOR_YOU, manga.id, manga.title)
+			}
+		}
 	}
 
 	/** @return what to pass to [undoDismiss] to take it back */
@@ -283,14 +338,28 @@ class DiscoverViewModel @Inject constructor(
 		// are left. The rest of the screen still has a lot to go on: many sources list no tags, so taste alone can
 		// come up short, but the rows are in their genres, and of the type asked for, by asking for them
 		val rowManga = rows.flatMap { (_, section) -> section.manga }
-		val recommended = DiscoverRanking.recommendedRow(
-			stored = forYou.available().toList(),
-			rows = rows.map { (_, section) -> section.manga },
-			others = finds.manga,
-			taste = DiscoverRanking.applyDismissals(readerProfile?.taste.orEmpty(), dismissed.tagLists),
-			size = ROW_SIZE,
-		).notShownYet(ROW_SIZE)
+		// What the row has shown for days without being opened gives way to fresher suggestions
+		val stored = forYou.available().toList()
+		val demoted = DiscoverRanking.demotePassedOver(stored, snapshot.passedOver)
+		if (BuildConfig.DEBUG) {
+			Log.d("SuggestionLog", "For you: ${demoted.count} of ${stored.size} stored titles demoted as passed over")
+		}
+		// The passed-over titles go after whatever fills the row too, not only after the other stored ones
+		val passedOver = demoted.manga.takeLast(demoted.count)
+		val recommended = (
+			DiscoverRanking.recommendedRow(
+				stored = demoted.manga.dropLast(demoted.count),
+				rows = rows.map { (_, section) -> section.manga },
+				others = finds.manga,
+				taste = DiscoverRanking.applyDismissals(readerProfile?.taste.orEmpty(), dismissed.tagLists),
+				size = ROW_SIZE,
+			) + passedOver
+			).notShownYet(ROW_SIZE)
+		forYouIds = recommended.mapTo(HashSet()) { it.id }
 		if (recommended.isNotEmpty()) {
+			// Built again whenever another row answers, so the log keeps one line a day for each title
+			val items = recommended.mapIndexed { pos, manga -> ShownItem(manga.id, manga.title, pos) }
+			viewModelScope.launch(Dispatchers.Default) { suggestionLog.logShown(SuggestionSurface.FOR_YOU, items) }
 			add(
 				DiscoverRowItem(
 					title = R.string.for_you,
@@ -423,6 +492,7 @@ class DiscoverViewModel @Inject constructor(
 		val finds: DiscoverSection,
 		val rows: List<Pair<ReaderCategory, DiscoverSection>>,
 		val likes: List<Pair<Manga, DiscoverSection>>,
+		val passedOver: Map<Long, Int>,
 	) {
 		/** Nothing more is on its way, so this is worth drawing right away. */
 		val isSettled: Boolean

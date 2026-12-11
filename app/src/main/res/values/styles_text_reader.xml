@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+	<!--
+		One choice of a row of choices in the book reader's sheets: a connected, checkable segment. Four of them share a
+		phone's width, so a label may take two lines and then shrinks a little rather than being cut off; there is no
+		ellipsis.
+	-->
+	<style name="Widget.Kotatsu.TextReader.Segment" parent="Widget.Material3.Button.OutlinedButton">
+		<item name="android:checkable">true</item>
+		<item name="android:minHeight">44dp</item>
+		<item name="android:minWidth">0dp</item>
+		<item name="android:insetTop">0dp</item>
+		<item name="android:insetBottom">0dp</item>
+		<item name="android:paddingStart">4dp</item>
+		<item name="android:paddingEnd">4dp</item>
+		<item name="android:paddingTop">4dp</item>
+		<item name="android:paddingBottom">4dp</item>
+		<item name="android:singleLine">false</item>
+		<item name="android:maxLines">2</item>
+		<item name="android:ellipsize">none</item>
+		<item name="android:breakStrategy">balanced</item>
+		<item name="android:hyphenationFrequency">none</item>
+		<item name="android:gravity">center</item>
+		<item name="android:lineSpacingMultiplier">0.9</item>
+		<item name="android:textAppearance">?textAppearanceLabelLarge</item>
+		<item name="autoSizeTextType">uniform</item>
+		<item name="autoSizeMinTextSize">10sp</item>
+		<item name="autoSizeMaxTextSize">14sp</item>
+		<item name="autoSizeStepGranularity">1sp</item>
+		<item name="iconPadding">4dp</item>
+		<item name="iconSize">18dp</item>
+	</style>
+
+	<!-- A group of settings in the book reader's sheets: a quiet tonal block -->
+	<style name="Widget.Kotatsu.TextReader.Group" parent="Widget.Material3.CardView.Filled">
+		<item name="cardBackgroundColor">?colorSurfaceContainerHigh</item>
+		<item name="cardCornerRadius">20dp</item>
+		<item name="contentPadding">0dp</item>
+	</style>
+
+	<!-- The heading above a group -->
+	<style name="TextAppearance.Kotatsu.TextReader.GroupTitle" parent="TextAppearance.Material3.LabelLarge">
+		<item name="android:textColor">?colorPrimary</item>
+	</style>
+
+	<!--
+		The name of a slider, at the start of its row: as wide as it needs between the two bounds, on two lines when a
+		language's word is longer, never cut off
+	-->
+	<style name="Widget.Kotatsu.TextReader.SliderLabel" parent="">
+		<item name="android:minWidth">84dp</item>
+		<item name="android:maxWidth">120dp</item>
+		<item name="android:maxLines">2</item>
+		<item name="android:breakStrategy">balanced</item>
+		<item name="android:layout_marginEnd">4dp</item>
+		<item name="android:textAppearance">?textAppearanceBodyMedium</item>
+	</style>
+
+	<!-- A small value shown beside a slider, such as 1.0× or 100% -->
+	<style name="Widget.Kotatsu.TextReader.ValuePill" parent="">
+		<item name="android:background">@drawable/bg_text_pill</item>
+		<item name="android:gravity">center</item>
+		<item name="android:minWidth">52dp</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:ellipsize">none</item>
+		<item name="android:textAppearance">?textAppearanceLabelLarge</item>
+		<item name="android:textColor">?colorOnSecondaryContainer</item>
+	</style>
+
+</resources>

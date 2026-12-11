@@ -20,6 +20,7 @@ import org.koitharu.kotatsu.parsers.util.findById
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerRepository
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblingEntity
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerLibraryEntry
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerMangaInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
@@ -54,6 +55,10 @@ abstract class Scrobbler(
 	val isEnabled: Boolean
 		get() = repository.isAuthorized
 
+	/** True only when genuinely signed in with real account credentials (not Test Mode sandbox). */
+	val isConnected: Boolean
+		get() = repository.isAuthorized && !repository.isTestSandbox
+
 	suspend fun authorize(authCode: String): ScrobblerUser {
 		repository.authorize(authCode)
 		return repository.loadUser()
@@ -71,7 +76,68 @@ abstract class Scrobbler(
 		repository.createRate(mangaId, targetId)
 	}
 
+	/**
+	 * Links [mangaId] to [targetId] and syncs [localChapter] ONLY if it is strictly greater than
+	 * the remote entry's existing chapter progress. Never downgrades higher progress on the tracker.
+	 * Returns the resulting chapter count on the tracker.
+	 */
+	suspend fun linkAndSyncNonDowngrading(mangaId: Long, targetId: Long, localChapter: Int): Int {
+		repository.createRate(mangaId, targetId)
+		val entity = db.getScrobblingDao().find(scrobblerService.id, mangaId) ?: return localChapter.coerceAtLeast(0)
+		if (localChapter > entity.chapter) {
+			repository.updateRate(entity.id, entity.mangaId, localChapter)
+			return localChapter
+		}
+		return entity.chapter
+	}
+
+	/** Pulls the signed-in user's remote manga list for importing into Kotatsu. */
+	suspend fun fetchUserList(): List<ScrobblerLibraryEntry> {
+		return repository.fetchUserList()
+	}
+
+	/** Persists a link for an entry already present on the user's tracker list (used during Import). */
+	suspend fun saveImportedRate(mangaId: Long, entry: ScrobblerLibraryEntry) {
+		val rateId = if (repository.isTestSandbox) {
+			val raw = entry.rateId.takeIf { it != 0 } ?: entry.targetId.toInt()
+			-kotlin.math.abs(raw).coerceAtLeast(1)
+		} else {
+			entry.rateId
+		}
+		val entity = ScrobblingEntity(
+			scrobbler = scrobblerService.id,
+			id = rateId,
+			mangaId = mangaId,
+			targetId = entry.targetId,
+			status = entry.status?.let { statuses[it] },
+			chapter = entry.chaptersRead,
+			comment = null,
+			rating = entry.rating.coerceIn(0f, 1f),
+		)
+		db.getScrobblingDao().upsert(entity)
+	}
+
 	suspend fun scrobble(manga: Manga, chapterId: Long) {
+		val entity = db.getScrobblingDao().find(scrobblerService.id, manga.id) ?: return
+		if (scrobblerService.isBookTracker) {
+			// EPUB / local books often synthesize chapter IDs that aren't in the parser's download chapter list.
+			val chapters = manga.chapters
+			val chapter = chapters?.findById(chapterId)
+			val number = when {
+				chapter != null && chapter.number > 0f -> chapter.number.toInt()
+				chapter != null && chapters != null -> chapters.filter { it.branch == chapter.branch }.indexOf(chapter) + 1
+				else -> {
+					val history = db.getHistoryDao().find(manga.id)
+					if (history != null && history.percent > 0f) {
+						(history.percent * 100f).toInt().coerceAtLeast(1)
+					} else {
+						1
+					}
+				}
+			}
+			repository.updateRate(entity.id, entity.mangaId, number)
+			return
+		}
 		var chapters = manga.chapters
 		if (chapters.isNullOrEmpty()) {
 			chapters = mangaRepositoryFactory.create(manga.source).getDetails(manga).chapters
@@ -86,7 +152,6 @@ abstract class Scrobbler(
 			chapters = chapters.filter { x -> x.branch == chapter.branch }
 			chapters.indexOf(chapter) + 1
 		}
-		val entity = db.getScrobblingDao().find(scrobblerService.id, manga.id) ?: return
 		repository.updateRate(entity.id, entity.mangaId, number)
 	}
 
@@ -124,7 +189,7 @@ abstract class Scrobbler(
 		repository.unregister(mangaId)
 	}
 
-	protected suspend fun getMangaInfo(id: Long): ScrobblerMangaInfo {
+	suspend fun getMangaInfo(id: Long): ScrobblerMangaInfo {
 		return repository.getMangaInfo(id)
 	}
 

@@ -9,14 +9,18 @@ import androidx.activity.viewModels
 import androidx.appcompat.view.ActionMode
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.exceptions.resolve.SnackbarErrorObserver
+import org.koitharu.kotatsu.core.model.iconResId
+import org.koitharu.kotatsu.core.model.titleResId
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.BaseActivity
 import org.koitharu.kotatsu.core.ui.list.ListSelectionController
 import org.koitharu.kotatsu.core.ui.list.OnListItemClickListener
+import org.koitharu.kotatsu.core.ui.widgets.ChipsView
 import org.koitharu.kotatsu.core.ui.widgets.TipView
 import org.koitharu.kotatsu.core.util.ShareHelper
 import org.koitharu.kotatsu.core.util.ext.consumeAllSystemBarsInsets
@@ -33,6 +37,7 @@ import org.koitharu.kotatsu.list.ui.model.ListHeader
 import org.koitharu.kotatsu.list.ui.model.MangaListModel
 import org.koitharu.kotatsu.list.ui.size.DynamicItemSizeResolver
 import org.koitharu.kotatsu.parsers.model.Manga
+import org.koitharu.kotatsu.parsers.model.MangaState
 import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.search.ui.multi.adapter.SearchAdapter
@@ -42,7 +47,8 @@ import javax.inject.Inject
 class SearchActivity :
 	BaseActivity<ActivitySearchBinding>(),
 	MangaListListener,
-	ListSelectionController.Callback {
+	ListSelectionController.Callback,
+	ChipsView.OnChipClickListener {
 
 	@Inject
 	lateinit var settings: AppSettings
@@ -67,10 +73,16 @@ class SearchActivity :
 		}
 
 		val itemClickListener = OnListItemClickListener<SearchResultsListModel> { item, view ->
+			val states = viewModel.selectedStates.value
 			if (item.listFilter == null) {
 				router.openSearch(item.source, viewModel.query)
 			} else {
-				router.openList(item.source, item.listFilter, item.sortOrder)
+				val filter = if (states.isNotEmpty() && item.listFilter.states.isEmpty()) {
+					item.listFilter.copy(states = states)
+				} else {
+					item.listFilter
+				}
+				router.openList(item.source, filter, item.sortOrder)
 			}
 		}
 		val sizeResolver = DynamicItemSizeResolver(resources, this, settings, adjustWidth = true)
@@ -96,16 +108,43 @@ class SearchActivity :
 
 		addMenuProvider(SearchMenuProvider(this, viewModel))
 
+		viewBinding.chipsStates.onChipClickListener = this
+		viewModel.selectedStates.observe(this) { states ->
+			bindStateChips(states)
+			invalidateMenu()
+		}
 		viewModel.list.observe(this, adapter)
 		viewModel.onError.observeEvent(this, SnackbarErrorObserver(viewBinding.recyclerView, null))
 	}
 
+	private fun bindStateChips(selected: Set<MangaState>) {
+		val chips = SearchViewModel.FILTERABLE_STATES.map { state ->
+			ChipsView.ChipModel(
+				titleResId = state.titleResId,
+				icon = state.iconResId,
+				isChecked = state in selected,
+				data = state,
+			)
+		}
+		viewBinding.chipsStates.setChips(chips)
+	}
+
+	override fun onChipClick(chip: Chip, data: Any?) {
+		val state = data as? MangaState ?: return
+		viewModel.toggleState(state)
+	}
+
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
 		val barsInsets = insets.systemBarsInsets
+		val baseChipPad = (12 * resources.displayMetrics.density).toInt()
 		viewBinding.toolbar.updatePadding(
 			top = barsInsets.top,
 			left = barsInsets.left,
 			right = barsInsets.right,
+		)
+		viewBinding.chipsScrollView.updatePadding(
+			left = baseChipPad + barsInsets.left,
+			right = baseChipPad + barsInsets.right,
 		)
 		viewBinding.recyclerView.setPadding(
 			left = barsInsets.left,

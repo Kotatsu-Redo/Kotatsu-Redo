@@ -34,6 +34,7 @@ import org.koitharu.kotatsu.local.data.LocalStorageChanges
 import org.koitharu.kotatsu.local.data.LocalStorageManager
 import org.koitharu.kotatsu.local.domain.DeleteLocalMangaUseCase
 import org.koitharu.kotatsu.local.domain.model.LocalManga
+import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.remotelist.ui.RemoteListViewModel
 import javax.inject.Inject
@@ -108,17 +109,38 @@ class LocalListViewModel @Inject constructor(
 	}
 
 	override fun setFilterOption(option: ListFilterOption, isApplied: Boolean) {
-		if (option is ListFilterOption.Tag) {
-			filterCoordinator.toggleTag(option.tag, isApplied)
+		when (option) {
+			is ListFilterOption.Tag -> filterCoordinator.toggleTag(option.tag, isApplied)
+			is ListFilterOption.ContentType -> selectKind(option.contentType, isApplied)
+			else -> Unit
 		}
 	}
 
 	override fun toggleFilterOption(option: ListFilterOption) {
-		if (option is ListFilterOption.Tag) {
-			val tag = option.tag
-			val isSelected = tag in filterCoordinator.snapshot().listFilter.tags
-			filterCoordinator.toggleTag(option.tag, !isSelected)
+		when (option) {
+			is ListFilterOption.Tag -> {
+				val tag = option.tag
+				val isSelected = tag in filterCoordinator.snapshot().listFilter.tags
+				filterCoordinator.toggleTag(option.tag, !isSelected)
+			}
+
+			is ListFilterOption.ContentType -> {
+				val isSelected = option.contentType in filterCoordinator.snapshot().listFilter.types
+				selectKind(option.contentType, !isSelected)
+			}
+
+			else -> Unit
 		}
+	}
+
+	/** Books or comics, one at a time: asking for both would be asking for everything, which is no chip at all. */
+	private fun selectKind(type: ContentType, isSelected: Boolean) {
+		if (isSelected) {
+			for (other in filterCoordinator.snapshot().listFilter.types) {
+				if (other != type) filterCoordinator.toggleContentType(other, false)
+			}
+		}
+		filterCoordinator.toggleContentType(type, isSelected)
 	}
 
 	override fun clearFilter() = filterCoordinator.reset()
@@ -159,12 +181,23 @@ class LocalListViewModel @Inject constructor(
 	}
 
 	private suspend fun createFilterHeader(maxCount: Int): QuickFilter? {
-		val appliedTags = filterCoordinator.snapshot().listFilter.tags
-		val availableTags = repository.getFilterOptions().availableTags
-		if (appliedTags.isEmpty() && availableTags.size < 3) {
+		val applied = filterCoordinator.snapshot().listFilter
+		val appliedTags = applied.tags
+		val options = repository.getFilterOptions()
+		val availableTags = options.availableTags
+		// Books and comics are only on offer when the storage has both
+		val kinds = options.availableContentTypes.sortedBy { it.ordinal }
+		val showTags = appliedTags.isNotEmpty() || availableTags.size >= 3
+		if (!showTags && kinds.isEmpty()) {
 			return null
 		}
-		val result = ArrayList<ChipsView.ChipModel>(minOf(availableTags.size, maxCount))
+		val result = ArrayList<ChipsView.ChipModel>(minOf(availableTags.size, maxCount) + kinds.size)
+		kinds.mapTo(result) { type ->
+			ListFilterOption.ContentType(type).toChipModel(isChecked = type in applied.types)
+		}
+		if (!showTags) {
+			return QuickFilter(result)
+		}
 		appliedTags.mapTo(result) { tag ->
 			ListFilterOption.Tag(tag).toChipModel(isChecked = true)
 		}

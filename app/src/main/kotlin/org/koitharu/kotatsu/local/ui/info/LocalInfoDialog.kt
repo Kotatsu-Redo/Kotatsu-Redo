@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.viewModels
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -29,7 +30,8 @@ class LocalInfoDialog : AlertDialogFragment<DialogLocalInfoBinding>(), View.OnCl
 	private val viewModel: LocalInfoViewModel by viewModels()
 
 	override fun onBuildDialog(builder: MaterialAlertDialogBuilder): MaterialAlertDialogBuilder {
-		return super.onBuildDialog(builder).setTitle(R.string.saved_manga).setNegativeButton(R.string.close, null)
+		val titleRes = if (viewModel.isBook) R.string.saved_book else R.string.saved_manga
+		return super.onBuildDialog(builder).setTitle(titleRes).setNegativeButton(R.string.close, null)
 	}
 
 	override fun onCreateViewBinding(inflater: LayoutInflater, container: ViewGroup?): DialogLocalInfoBinding {
@@ -40,6 +42,10 @@ class LocalInfoDialog : AlertDialogFragment<DialogLocalInfoBinding>(), View.OnCl
 		super.onViewBindingCreated(binding, savedInstanceState)
 		viewModel.path.observe(this) {
 			binding.textViewPath.text = it
+		}
+		binding.chipCleanup.isVisible = !viewModel.isSingleFileBook
+		if (viewModel.isBook) {
+			binding.chipCleanup.setText(R.string.delete_read_parts)
 		}
 		binding.chipCleanup.setOnClickListener(this)
 		combine(viewModel.size, viewModel.availableSize, ::Pair).observe(viewLifecycleOwner) {
@@ -70,11 +76,15 @@ class LocalInfoDialog : AlertDialogFragment<DialogLocalInfoBinding>(), View.OnCl
 	private fun onCleanedUp(result: Pair<Int, Long>) {
 		val c = context ?: return
 		val text = if (result.first == 0 && result.second == 0L) {
-			c.getString(R.string.no_chapters_deleted)
+			c.getString(if (viewModel.isBook) R.string.no_parts_deleted else R.string.no_chapters_deleted)
 		} else {
 			c.getString(
 				R.string.chapters_deleted_pattern,
-				c.resources.getQuantityStringSafe(R.plurals.chapters, result.first, result.first),
+				c.resources.getQuantityStringSafe(
+					if (viewModel.isBook) R.plurals.book_parts else R.plurals.chapters,
+					result.first,
+					result.first,
+				),
 				FileSize.BYTES.format(c, result.second),
 			)
 		}
@@ -90,7 +100,7 @@ class LocalInfoDialog : AlertDialogFragment<DialogLocalInfoBinding>(), View.OnCl
 		)
 		requireViewBinding().labelUsed.text = view.context.getString(
 			R.string.memory_usage_pattern,
-			getString(R.string.this_manga),
+			getString(if (viewModel.isBook) R.string.this_book else R.string.this_manga),
 			FileSize.BYTES.format(view.context, size),
 		)
 		requireViewBinding().labelAvailable.text = view.context.getString(

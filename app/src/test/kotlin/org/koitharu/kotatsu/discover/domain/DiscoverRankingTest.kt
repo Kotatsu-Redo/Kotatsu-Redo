@@ -477,4 +477,44 @@ class DiscoverRankingTest {
 		assertEquals("6058", work.workId)
 		assertEquals("/6058", work.sources.single().key)
 	}
+
+	@Test
+	fun `titles passed over on three days go to the end and the rest keep their order`() {
+		val a = manga("a")
+		val b = manga("b")
+		val c = manga("c")
+		val d = manga("d")
+		val e = manga("e")
+		val result = DiscoverRanking.demotePassedOver(
+			listOf(a, b, c, d, e),
+			mapOf(a.id to 3, b.id to 2, c.id to 7, d.id to 1),
+		)
+		assertEquals(listOf(b, d, e, a, c), result.manga)
+		assertEquals(2, result.count)
+	}
+
+	@Test
+	fun `nothing passed over leaves the row as it was`() {
+		val list = listOf(manga("a"), manga("b"))
+		val result = DiscoverRanking.demotePassedOver(list, mapOf(list[0].id to 2))
+		assertEquals(list, result.manga)
+		assertEquals(0, result.count)
+		assertEquals(list, DiscoverRanking.demotePassedOver(list, emptyMap()).manga)
+	}
+
+	@Test
+	fun `passed over titles still fill the row when nothing else is left`() {
+		val list = listOf(manga("a"), manga("b"))
+		val ids = list.associate { it.id to 5 }
+		assertEquals(list, DiscoverRanking.demotePassedOver(list, ids).manga)
+	}
+
+	@Test
+	fun `entryWeight zeroes low-rated titles and boosts five-star titles`() {
+		val unrated = DiscoverRanking.entryWeight(isFavourite = true, percent = 0.8f, isRecent = true, isDropped = false)
+		val oneStar = DiscoverRanking.entryWeight(isFavourite = true, percent = 0.8f, isRecent = true, isDropped = false, userRating = 2)
+		val fiveStar = DiscoverRanking.entryWeight(isFavourite = true, percent = 0.8f, isRecent = true, isDropped = false, userRating = 10)
+		assertEquals(0.0, oneStar, 1e-9)
+		assertEquals(unrated * 1.45, fiveStar, 1e-9)
+	}
 }

@@ -1,13 +1,10 @@
 package org.koitharu.kotatsu.settings
 
-import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.plus
+import kotlinx.coroutines.flow.asStateFlow
 import org.koitharu.kotatsu.core.ui.BaseViewModel
 import org.koitharu.kotatsu.local.data.CacheDir
 import org.koitharu.kotatsu.local.data.LocalStorageManager
@@ -19,13 +16,22 @@ class StorageUsageViewModel @Inject constructor(
     private val storageManager: LocalStorageManager,
 ) : BaseViewModel() {
 
-    val storageUsage: StateFlow<StorageUsage?> = flow {
-        emit(loadStorageUsage())
-    }.withErrorHandling()
-        .stateIn(viewModelScope + Dispatchers.Default, SharingStarted.WhileSubscribed(1000), null)
+    private val _storageUsage = MutableStateFlow<StorageUsage?>(null)
+    val storageUsage: StateFlow<StorageUsage?> = _storageUsage.asStateFlow()
+
+    init {
+        refresh()
+    }
+
+    fun refresh() {
+        launchJob(Dispatchers.Default) {
+            _storageUsage.value = loadStorageUsage()
+        }
+    }
 
     private suspend fun loadStorageUsage(): StorageUsage {
-        val pagesCacheSize = storageManager.computeCacheSize(CacheDir.PAGES)
+        val pagesCacheSize = storageManager.computeCacheSize(CacheDir.PAGES) +
+            storageManager.computeCacheSize(CacheDir.TEXT)
         val otherCacheSize = storageManager.computeCacheSize() - pagesCacheSize
         val storageSize = storageManager.computeStorageSize()
         val availableSpace = storageManager.computeAvailableSize()

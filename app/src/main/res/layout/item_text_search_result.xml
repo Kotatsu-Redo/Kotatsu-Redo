@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	style="@style/Widget.Material3.CardView.Filled"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:layout_marginHorizontal="8dp"
+	android:layout_marginVertical="1dp"
+	android:clickable="true"
+	android:focusable="true"
+	app:cardBackgroundColor="@android:color/transparent"
+	app:cardCornerRadius="16dp">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:paddingHorizontal="12dp"
+		android:paddingVertical="8dp">
+
+		<TextView
+			android:id="@+id/text_chapter"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:ellipsize="end"
+			android:singleLine="true"
+			android:textAppearance="?textAppearanceLabelMedium"
+			android:textColor="?colorPrimary"
+			tools:text="Chapter 3 · The storm" />
+
+		<TextView
+			android:id="@+id/text_snippet"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="2dp"
+			android:ellipsize="end"
+			android:maxLines="2"
+			android:textAppearance="?textAppearanceBodyMedium"
+			tools:text="…and the wind rose over the harbour while the boats…" />
+
+	</LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

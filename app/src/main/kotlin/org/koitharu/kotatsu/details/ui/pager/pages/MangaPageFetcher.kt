@@ -17,6 +17,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Response
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
+import org.koitharu.kotatsu.core.exceptions.TextPageNotSupportedException
+import org.koitharu.kotatsu.core.model.isTextPage
+import org.koitharu.kotatsu.core.model.isTextPageUrl
+import org.koitharu.kotatsu.core.model.isTextSource
 import org.koitharu.kotatsu.core.network.MangaHttpClient
 import org.koitharu.kotatsu.core.network.imageproxy.ImageProxyInterceptor
 import org.koitharu.kotatsu.core.parser.MangaRepository
@@ -51,8 +55,15 @@ class MangaPageFetcher(
 				return it
 			}
 		}
+		// Text has no thumbnail to decode; the list shows its error image
+		if (page.isTextPage() || page.source.isTextSource()) {
+			throw TextPageNotSupportedException("Text page ${page.url} has no thumbnail")
+		}
 		val repo = mangaRepositoryFactory.create(page.source)
 		val pageUrl = repo.getPageUrl(page)
+		if (isTextPageUrl(pageUrl)) {
+			throw TextPageNotSupportedException("Text page $pageUrl has no thumbnail")
+		}
 		if (options.diskCachePolicy.readEnabled) {
 			pagesCache[pageUrl]?.let { file ->
 				return SourceFetchResult(

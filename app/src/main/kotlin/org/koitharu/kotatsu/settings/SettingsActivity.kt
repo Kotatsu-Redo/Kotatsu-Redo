@@ -160,6 +160,7 @@ class SettingsActivity :
 			)
 
 			AppRouter.ACTION_MANAGE_SOURCES -> SourcesManageFragment()
+			AppRouter.ACTION_MANAGE_ACCOUNTS -> AccountsSettingsFragment()
 			Intent.ACTION_VIEW -> {
 				when (intent.data?.host) {
 					HOST_ABOUT -> AboutSettingsFragment()

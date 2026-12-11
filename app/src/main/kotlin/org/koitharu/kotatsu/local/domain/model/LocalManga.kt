@@ -5,6 +5,7 @@ import androidx.core.net.toFile
 import androidx.core.net.toUri
 import org.koitharu.kotatsu.core.util.ext.contains
 import org.koitharu.kotatsu.core.util.ext.creationTime
+import org.koitharu.kotatsu.local.data.LocalKind
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaTag
 import java.io.File
@@ -12,6 +13,8 @@ import java.io.File
 data class LocalManga(
 	val manga: Manga,
 	val file: File = manga.url.toUri().toFile(),
+	/** Told by the parser when it listed the title, so that no archive has to be opened again to know. */
+	val kind: LocalKind = LocalKind.COMIC,
 ) {
 
 	var createdAt: Long = -1L

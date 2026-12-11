@@ -38,6 +38,12 @@ import org.koitharu.kotatsu.parsers.util.mapNotNullToSet
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
+import org.koitharu.kotatsu.reader.text.TextDirection
+import org.koitharu.kotatsu.reader.text.TextFlow
+import org.koitharu.kotatsu.reader.text.TextFont
+import org.koitharu.kotatsu.reader.text.TextPageAnimation
+import org.koitharu.kotatsu.reader.text.TextReaderSettings
+import org.koitharu.kotatsu.reader.text.TextTheme
 import java.io.File
 import java.net.Proxy
 import java.util.EnumSet
@@ -52,6 +58,19 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
 	private val connectivityManager = context.connectivityManager
 	private val mangaListBadgesDefault = ArraySet(context.resources.getStringArray(R.array.values_list_badges))
+
+	init {
+		if (!prefs.contains(KEY_COLOR_THEME)) {
+			// Preserve the previous default for existing installs upgrading to this version,
+			// while defaulting brand-new installs to Expressive (when Dynamic Colors are available).
+			val isExistingInstall = prefs.all.isNotEmpty() || context.getDatabasePath("kotatsu-db").exists()
+			val initialScheme = if (isExistingInstall) ColorScheme.legacyDefault else ColorScheme.default
+			prefs.edit { putEnumValue(KEY_COLOR_THEME, initialScheme) }
+		}
+		if (prefs.contains(KEY_DISCORD_TOKEN_LEGACY)) {
+			prefs.edit { remove(KEY_DISCORD_TOKEN_LEGACY) }
+		}
+	}
 
 	var listMode: ListMode
 		get() = prefs.getEnumValue(KEY_LIST_MODE, ListMode.GRID)
@@ -71,9 +90,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() {
 			val raw = prefs.getString(KEY_NAV_MAIN, null)?.split(',')
 			return if (raw.isNullOrEmpty()) {
-				listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.SOURCES, NavItem.FEED)
+				listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.STATS, NavItem.FEED)
 			} else {
-				withSourcesTab(raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) })
+				withStatsTab(raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) })
 			}
 		}
 		set(value) {
@@ -283,6 +302,18 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getEnumValue(KEY_INCOGNITO_NSFW, TriStateOption.ASK)
 		set(value) = prefs.edit { putEnumValue(KEY_INCOGNITO_NSFW, value) }
 
+	fun isNsfwIncognitoDisabledFor(mangaId: Long): Boolean {
+		val ids = prefs.getStringSet(KEY_INCOGNITO_NSFW_DISABLED_MANGA, null) ?: return false
+		return mangaId.toString() in ids
+	}
+
+	fun disableNsfwIncognitoFor(mangaId: Long) {
+		val updated = HashSet(prefs.getStringSet(KEY_INCOGNITO_NSFW_DISABLED_MANGA, null).orEmpty())
+		if (updated.add(mangaId.toString())) {
+			prefs.edit { putStringSet(KEY_INCOGNITO_NSFW_DISABLED_MANGA, updated) }
+		}
+	}
+
 	var isIncognitoModeEnabled: Boolean
 		get() = prefs.getBoolean(KEY_INCOGNITO_MODE, false)
 		set(value) = prefs.edit { putBoolean(KEY_INCOGNITO_MODE, value) }
@@ -480,6 +511,72 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isReaderKeepScreenOn: Boolean
 		get() = prefs.getBoolean(KEY_READER_SCREEN_ON, true)
 
+	/** How books are shown in the text reader; the sheet that edits them writes through [textReaderSettings]. */
+	var textReaderSettings: TextReaderSettings
+		get() = TextReaderSettings(
+			fontSizePercent = prefs.getInt(KEY_TEXT_READER_FONT_SIZE, TextReaderSettings.DEFAULT_FONT_SIZE),
+			lineHeight = getFloatCompat(KEY_TEXT_READER_LINE_HEIGHT, TextReaderSettings.DEFAULT_LINE_HEIGHT),
+			marginDp = prefs.getInt(KEY_TEXT_READER_MARGIN, TextReaderSettings.DEFAULT_MARGIN),
+			paragraphSpacingDp = prefs.getInt(KEY_TEXT_READER_PARAGRAPH_SPACING, TextReaderSettings.DEFAULT_PARAGRAPH_SPACING),
+			firstLineIndent = prefs.getBoolean(KEY_TEXT_READER_FIRST_LINE_INDENT, false),
+			justify = prefs.getBoolean(KEY_TEXT_READER_JUSTIFY, false),
+			showFooter = prefs.getBoolean(KEY_TEXT_READER_FOOTER, true),
+			showTtsButton = prefs.getBoolean(KEY_TEXT_READER_TTS_BUTTON, true),
+			seamlessChapters = prefs.getBoolean(KEY_TEXT_READER_SEAMLESS, true),
+			pageAnimation = TextPageAnimation.fromName(prefs.getString(KEY_TEXT_READER_PAGE_ANIM, null)),
+			font = prefs.getString(KEY_TEXT_READER_FONT, null)
+				?.let { name -> TextFont.entries.firstOrNull { it.name == name } } ?: TextFont.BOOK,
+			theme = prefs.getString(KEY_TEXT_READER_THEME, null)
+				?.let { name -> TextTheme.entries.firstOrNull { it.name == name } } ?: TextTheme.APP,
+			flow = TextFlow.fromName(prefs.getString(KEY_TEXT_READER_FLOW, null)),
+			direction = TextDirection.fromName(prefs.getString(KEY_TEXT_READER_DIRECTION, null)),
+			autoscrollSpeed = getFloatCompat(KEY_TEXT_READER_AUTOSCROLL, TextReaderSettings.DEFAULT_AUTOSCROLL_SPEED),
+			speechRate = getFloatCompat(KEY_TEXT_READER_SPEECH_RATE, TextReaderSettings.DEFAULT_SPEECH_RATE),
+			customFontName = prefs.getString(KEY_TEXT_READER_CUSTOM_FONT_NAME, null),
+		).coerced()
+		set(value) = prefs.edit {
+			val v = value.coerced()
+			putInt(KEY_TEXT_READER_FONT_SIZE, v.fontSizePercent)
+			putFloat(KEY_TEXT_READER_LINE_HEIGHT, v.lineHeight)
+			putInt(KEY_TEXT_READER_MARGIN, v.marginDp)
+			putInt(KEY_TEXT_READER_PARAGRAPH_SPACING, v.paragraphSpacingDp)
+			putBoolean(KEY_TEXT_READER_FIRST_LINE_INDENT, v.firstLineIndent)
+			putBoolean(KEY_TEXT_READER_JUSTIFY, v.justify)
+			putBoolean(KEY_TEXT_READER_FOOTER, v.showFooter)
+			putBoolean(KEY_TEXT_READER_TTS_BUTTON, v.showTtsButton)
+			putBoolean(KEY_TEXT_READER_SEAMLESS, v.seamlessChapters)
+			putString(KEY_TEXT_READER_PAGE_ANIM, v.pageAnimation.name)
+			putString(KEY_TEXT_READER_FONT, v.font.name)
+			putString(KEY_TEXT_READER_THEME, v.theme.name)
+			putString(KEY_TEXT_READER_FLOW, v.flow.name)
+			putString(KEY_TEXT_READER_DIRECTION, v.direction.name)
+			putFloat(KEY_TEXT_READER_AUTOSCROLL, v.autoscrollSpeed)
+			putFloat(KEY_TEXT_READER_SPEECH_RATE, v.speechRate)
+			putString(KEY_TEXT_READER_CUSTOM_FONT_NAME, v.customFontName)
+		}
+
+	/**
+	 * How fast the reader reads, in characters a minute, as learned from their progress; null until something has been
+	 * learned. Text in Chinese, Japanese and Korean has a speed of its own, as a character holds more there.
+	 */
+	fun getTextReadingSpeed(isCjk: Boolean): Float? {
+		val key = if (isCjk) KEY_TEXT_READER_CPM_CJK else KEY_TEXT_READER_CPM
+		return getFloatCompat(key, 0f).takeIf { it.isFinite() && it > 0f }
+	}
+
+	fun setTextReadingSpeed(isCjk: Boolean, cpm: Float) = prefs.edit {
+		putFloat(if (isCjk) KEY_TEXT_READER_CPM_CJK else KEY_TEXT_READER_CPM, cpm)
+	}
+
+	/** The name of the speech voice the reader chose for a language (see SpeechVoices.languageKey), or null for none. */
+	fun getTextVoice(languageKey: String): String? =
+		prefs.getString(KEY_TEXT_READER_VOICE_PREFIX + languageKey, null)?.takeIf { it.isNotEmpty() }
+
+	fun setTextVoice(languageKey: String, voiceName: String?) = prefs.edit {
+		if (voiceName == null) remove(KEY_TEXT_READER_VOICE_PREFIX + languageKey)
+		else putString(KEY_TEXT_READER_VOICE_PREFIX + languageKey, voiceName)
+	}
+
 	var readerColorFilter: ReaderColorFilter?
 		get() = runCatching {
 			ReaderColorFilter(
@@ -569,21 +666,21 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getBoolean(KEY_READER_ERASE_GESTURE, true)
 
 	/**
-	 * A saved layout's EXPLORE used to be the list of sources, which is now the SOURCES tab, so it gets
-	 * that tab beside the new screen, once. Removing it afterwards has to stick, hence the flag. A bar
-	 * already at the limit is left alone: adding one would push the reader's own last tab off the end, and
-	 * the Explore screen links to the same place.
+	 * Offers the Statistics tab once for existing layouts that still have room (up to 6 tabs).
+	 * Removing it afterwards sticks because of [KEY_NAV_STATS_OFFERED].
 	 */
-	private fun withSourcesTab(items: List<NavItem>): List<NavItem> {
-		if (prefs.getBoolean(KEY_NAV_SOURCES_OFFERED, false)) {
+	private fun withStatsTab(items: List<NavItem>): List<NavItem> {
+		if (prefs.getBoolean(KEY_NAV_STATS_OFFERED, false)) {
 			return items
 		}
-		prefs.edit { putBoolean(KEY_NAV_SOURCES_OFFERED, true) }
-		val index = items.indexOf(NavItem.EXPLORE)
-		if (index < 0 || NavItem.SOURCES in items || items.size >= NAV_ITEMS_ALWAYS_FIT) {
+		prefs.edit { putBoolean(KEY_NAV_STATS_OFFERED, true) }
+		if (NavItem.STATS in items || items.size >= NAV_ITEMS_MAX_WITH_STATS) {
 			return items
 		}
-		val updated = items.toMutableList().apply { add(index + 1, NavItem.SOURCES) }
+		val updated = items.toMutableList().apply {
+			val feedIndex = indexOf(NavItem.FEED)
+			if (feedIndex >= 0) add(feedIndex, NavItem.STATS) else add(NavItem.STATS)
+		}
 		mainNavItems = updated
 		return updated
 	}
@@ -602,9 +699,34 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 			)
 		}
 
+	/** Autoscroll at the pace learned from how the reader reads by hand, once there is enough to go on. */
+	var isReaderAutoscrollPaced: Boolean
+		get() = prefs.getBoolean(KEY_READER_AUTOSCROLL_PACE, false)
+		set(value) = prefs.edit { putBoolean(KEY_READER_AUTOSCROLL_PACE, value) }
+
 	var isReaderAutoscrollFabVisible: Boolean
 		get() = prefs.getBoolean(KEY_READER_AUTOSCROLL_FAB, true)
 		set(value) = prefs.edit { putBoolean(KEY_READER_AUTOSCROLL_FAB, value) }
+
+	/** Learned webtoon reading pace, as text (see PaceCodec): text survives the settings backup unchanged. */
+	var paceWebtoon: String?
+		get() = prefs.getString(KEY_PACE_WEBTOON, null)
+		set(value) = prefs.edit { putString(KEY_PACE_WEBTOON, value) }
+
+	/** Learned paged reading pace, as text (see PaceCodec). */
+	var pacePaged: String?
+		get() = prefs.getString(KEY_PACE_PAGED, null)
+		set(value) = prefs.edit { putString(KEY_PACE_PAGED, value) }
+
+	/** Whether book/novel autoscroll matches the reader's learned book pace (separate from webtoons). */
+	var isTextAutoscrollPaced: Boolean
+		get() = prefs.getBoolean(KEY_TEXT_READER_AUTOSCROLL_PACE, false)
+		set(value) = prefs.edit { putBoolean(KEY_TEXT_READER_AUTOSCROLL_PACE, value) }
+
+	/** Learned book/novel scrolling pace, separate from [paceWebtoon]. */
+	var paceBook: String?
+		get() = prefs.getString(KEY_PACE_BOOK, null)
+		set(value) = prefs.edit { putString(KEY_PACE_BOOK, value) }
 
 	val isPagesPreloadEnabled: Boolean
 		get() {
@@ -626,10 +748,6 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 
 	val isDiscordRpcSkipNsfw: Boolean
 		get() = prefs.getBoolean(KEY_DISCORD_RPC_SKIP_NSFW, false)
-
-	var discordToken: String?
-		get() = prefs.getString(KEY_DISCORD_TOKEN, null)?.trim()?.nullIfEmpty()
-		set(value) = prefs.edit { putString(KEY_DISCORD_TOKEN, value?.nullIfEmpty()) }
 
 	val isPeriodicalBackupEnabled: Boolean
 		get() = prefs.getBoolean(KEY_BACKUP_PERIODICAL_ENABLED, false)
@@ -664,10 +782,18 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getBoolean(KEY_PAGES_SAVE_ASK, true)
 
 	val isStatsEnabled: Boolean
-		get() = prefs.getBoolean(KEY_STATS_ENABLED, false)
+		get() = prefs.getBoolean(KEY_STATS_ENABLED, true)
 
 	val isAutoLocalChaptersCleanupEnabled: Boolean
 		get() = prefs.getBoolean(KEY_CHAPTERS_CLEAR_AUTO, false)
+
+	val textCachePercent: Int
+		get() = (prefs.getString(KEY_TEXT_CACHE_PERCENT, null)?.toIntOrNull()
+			?: org.koitharu.kotatsu.reader.text.RemoteText.DEFAULT_CACHE_PERCENT)
+			.coerceIn(
+				org.koitharu.kotatsu.reader.text.RemoteText.MIN_CACHE_PERCENT,
+				org.koitharu.kotatsu.reader.text.RemoteText.MAX_CACHE_PERCENT,
+			)
 
 	fun isPagesCropEnabled(mode: ReaderMode): Boolean {
 		val rawValue = prefs.getStringSet(KEY_READER_CROP, emptySet())
@@ -677,6 +803,26 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		val needle = if (mode == ReaderMode.WEBTOON) READER_CROP_WEBTOON else READER_CROP_PAGED
 		return needle.toString() in rawValue
 	}
+
+	var wrapPopupSeenYear: Int
+		get() = prefs.getInt(KEY_WRAP_POPUP_SEEN_YEAR, 0)
+		set(value) = prefs.edit { putInt(KEY_WRAP_POPUP_SEEN_YEAR, value) }
+
+	var isAutoTrackEnabled: Boolean
+		get() = prefs.getBoolean(KEY_SCROBBLER_AUTO_TRACK, true)
+		set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_AUTO_TRACK, value) }
+
+	var isBackfillPrompted: Boolean
+		get() = prefs.getBoolean(KEY_SCROBBLER_BACKFILL_PROMPTED, false)
+		set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_BACKFILL_PROMPTED, value) }
+
+	var isTrackerTestMode: Boolean
+		get() = org.koitharu.kotatsu.BuildConfig.DEBUG && prefs.getBoolean(KEY_SCROBBLER_TEST_MODE, false)
+		set(value) = prefs.edit { putBoolean(KEY_SCROBBLER_TEST_MODE, value) }
+
+	var trackerTestScenario: String
+		get() = prefs.getString(KEY_SCROBBLER_TEST_SCENARIO, TRACKER_TEST_SCENARIO_MIXED) ?: TRACKER_TEST_SCENARIO_MIXED
+		set(value) = prefs.edit { putString(KEY_SCROBBLER_TEST_SCENARIO, value) }
 
 	fun isTipEnabled(tip: String): Boolean {
 		return prefs.getStringSet(KEY_TIPS_CLOSED, emptySet())?.contains(tip) != true
@@ -834,6 +980,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_COOKIES_CLEAR = "cookies_clear"
 		const val KEY_CHAPTERS_CLEAR = "chapters_clear"
 		const val KEY_CHAPTERS_CLEAR_AUTO = "chapters_clear_auto"
+		const val KEY_TEXT_CACHE_PERCENT = "text_cache_percent"
 		const val KEY_THUMBS_CACHE_CLEAR = "thumbs_cache_clear"
 		const val KEY_SEARCH_HISTORY_CLEAR = "search_history_clear"
 		const val KEY_UPDATES_FEED_CLEAR = "updates_feed_clear"
@@ -893,6 +1040,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_REVERSE_CHAPTERS = "reverse_chapters"
 		const val KEY_GRID_VIEW_CHAPTERS = "grid_view_chapters"
 		const val KEY_INCOGNITO_NSFW = "incognito_nsfw"
+		const val KEY_INCOGNITO_NSFW_DISABLED_MANGA = "incognito_nsfw_disabled_manga"
 		const val KEY_PAGES_NUMBERS = "pages_numbers"
 		const val KEY_SCREENSHOTS_POLICY = "screenshots_policy"
 		const val KEY_PAGES_PRELOAD = "pages_preload"
@@ -906,6 +1054,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_ANILIST = "anilist"
 		const val KEY_MAL = "mal"
 		const val KEY_KITSU = "kitsu"
+		const val KEY_COMICK = "comick"
+		const val KEY_MANGABAKA = "mangabaka"
+		const val KEY_HARDCOVER = "hardcover"
 		const val KEY_DOWNLOADS_METERED_NETWORK = "downloads_metered_network"
 		const val KEY_DOWNLOADS_FORMAT = "downloads_format"
 		const val KEY_ALL_FAVOURITES_VISIBLE = "all_favourites_visible"
@@ -918,6 +1069,26 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_READER_CHAPTER_TOAST = "reader_chapter_toast"
 		const val KEY_READER_BACKGROUND = "reader_background"
 		const val KEY_READER_SCREEN_ON = "reader_screen_on"
+		const val KEY_TEXT_READER_FONT_SIZE = "text_reader_font_size"
+		const val KEY_TEXT_READER_LINE_HEIGHT = "text_reader_line_height"
+		const val KEY_TEXT_READER_MARGIN = "text_reader_margin"
+		const val KEY_TEXT_READER_PARAGRAPH_SPACING = "text_reader_paragraph_spacing"
+		const val KEY_TEXT_READER_FIRST_LINE_INDENT = "text_reader_first_line_indent"
+		const val KEY_TEXT_READER_JUSTIFY = "text_reader_justify"
+		const val KEY_TEXT_READER_FOOTER = "text_reader_footer"
+		const val KEY_TEXT_READER_TTS_BUTTON = "text_reader_tts_button"
+		const val KEY_TEXT_READER_SEAMLESS = "text_reader_seamless"
+		const val KEY_TEXT_READER_PAGE_ANIM = "text_reader_page_anim"
+		const val KEY_TEXT_READER_FONT = "text_reader_font"
+		const val KEY_TEXT_READER_THEME = "text_reader_theme"
+		const val KEY_TEXT_READER_FLOW = "text_reader_flow"
+		const val KEY_TEXT_READER_DIRECTION = "text_reader_direction"
+		const val KEY_TEXT_READER_CPM = "text_reader_cpm"
+		const val KEY_TEXT_READER_CPM_CJK = "text_reader_cpm_cjk"
+		const val KEY_TEXT_READER_VOICE_PREFIX = "text_reader_voice_"
+		const val KEY_TEXT_READER_AUTOSCROLL = "text_reader_autoscroll"
+		const val KEY_TEXT_READER_SPEECH_RATE = "text_reader_speech_rate"
+		const val KEY_TEXT_READER_CUSTOM_FONT_NAME = "text_reader_custom_font_name"
 		const val KEY_SHORTCUTS = "dynamic_shortcuts"
 		const val KEY_SHORTCUTS_NO_NSFW = "shortcuts_no_nsfw"
 		const val KEY_READER_TAP_ACTIONS = "reader_tap_actions"
@@ -938,7 +1109,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val TIP_ERASE_TUTORIAL = "erase_tutorial"
 		const val TIP_DISCOVER_DISMISS = "discover_dismiss"
 		private const val KEY_NAV_SOURCES_OFFERED = "nav_sources_offered"
+		private const val KEY_NAV_STATS_OFFERED = "nav_stats_offered"
 		private const val NAV_ITEMS_ALWAYS_FIT = 5
+		private const val NAV_ITEMS_MAX_WITH_STATS = 6
 		const val KEY_PREFETCH_CONTENT = "prefetch_content"
 		const val KEY_APP_LOCALE = "app_locale"
 		const val KEY_SOURCES_GRID = "sources_grid"
@@ -946,7 +1119,12 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_TIPS_CLOSED = "tips_closed"
 		const val KEY_SSL_BYPASS = "ssl_bypass"
 		const val KEY_READER_AUTOSCROLL_SPEED = "as_speed"
+		const val KEY_READER_AUTOSCROLL_PACE = "as_pace"
 		const val KEY_READER_AUTOSCROLL_FAB = "as_fab"
+		const val KEY_PACE_WEBTOON = "pace_webtoon"
+		const val KEY_PACE_PAGED = "pace_paged"
+		const val KEY_PACE_BOOK = "pace_book"
+		const val KEY_TEXT_READER_AUTOSCROLL_PACE = "text_as_pace"
 		const val KEY_MIRROR_SWITCHING = "mirror_switching"
 		const val KEY_PROXY = "proxy"
 		const val KEY_PROXY_TYPE = "proxy_type_2"
@@ -979,6 +1157,18 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_PAGES_SAVE_DIR = "pages_dir"
 		const val KEY_PAGES_SAVE_ASK = "pages_dir_ask"
 		const val KEY_STATS_ENABLED = "stats_on"
+		const val KEY_WRAP_POPUP_SEEN_YEAR = "wrap_popup_seen_year"
+		const val KEY_SCROBBLER_AUTO_TRACK = "scrobbler_auto_track"
+		const val KEY_SCROBBLER_BACKFILL_PROMPTED = "scrobbler_backfill_prompted"
+		const val KEY_SCROBBLER_TEST_MODE = "scrobbler_test_mode"
+		const val KEY_SCROBBLER_TEST_SCENARIO = "scrobbler_test_scenario"
+		const val KEY_SCROBBLER_BACKFILL = "scrobbler_backfill"
+		const val KEY_SCROBBLER_IMPORT = "scrobbler_import"
+		const val KEY_SCROBBLER_TEST_RESET = "scrobbler_test_reset"
+		const val TRACKER_TEST_SCENARIO_MIXED = "mixed"
+		const val TRACKER_TEST_SCENARIO_AUTO = "auto"
+		const val TRACKER_TEST_SCENARIO_AMBIGUOUS = "ambiguous"
+		const val TRACKER_TEST_SCENARIO_NO_MATCH = "no_match"
 		const val KEY_FEED_HEADER = "feed_header"
 		const val KEY_SEARCH_SUGGESTION_TYPES = "search_suggest_types"
 		const val KEY_SOURCES_VERSION = "sources_version"
@@ -992,7 +1182,10 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_MANGA_LIST_BADGES = "manga_list_badges"
 		const val KEY_DISCORD_RPC = "discord_rpc"
 		const val KEY_DISCORD_RPC_SKIP_NSFW = "discord_rpc_skip_nsfw"
-		const val KEY_DISCORD_TOKEN = "discord_token"
+
+		// Held a Discord account token in earlier versions; removed so it does not stay on the phone
+		private const val KEY_DISCORD_TOKEN_LEGACY = "discord_token"
+
 		const val KEY_ACTIVE_SOURCE_PRESET = "active_source_preset"
 
 		// keys for non-persistent preferences

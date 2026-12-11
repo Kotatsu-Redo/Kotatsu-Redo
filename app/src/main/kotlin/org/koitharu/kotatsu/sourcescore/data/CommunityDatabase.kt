@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-const val COMMUNITY_DATABASE_VERSION = 2
+const val COMMUNITY_DATABASE_VERSION = 3
 
 /**
  * A **separate** Room database, deliberately not part of [org.koitharu.kotatsu.core.db.MangaDatabase].
@@ -20,7 +20,7 @@ const val COMMUNITY_DATABASE_VERSION = 2
  * with nothing else riding along in it.
  */
 @Database(
-	entities = [SourceStatsEntity::class, SourceScoreEntity::class, WorkRefEntity::class],
+	entities = [SourceStatsEntity::class, SourceScoreEntity::class, WorkRefEntity::class, UserRatingEntity::class],
 	version = COMMUNITY_DATABASE_VERSION,
 )
 abstract class CommunityDatabase : RoomDatabase() {
@@ -30,6 +30,8 @@ abstract class CommunityDatabase : RoomDatabase() {
 	abstract fun getSourceScoreDao(): SourceScoreDao
 
 	abstract fun getWorkRefDao(): WorkRefDao
+
+	abstract fun getUserRatingDao(): UserRatingDao
 }
 
 fun CommunityDatabase(context: Context): CommunityDatabase = Room

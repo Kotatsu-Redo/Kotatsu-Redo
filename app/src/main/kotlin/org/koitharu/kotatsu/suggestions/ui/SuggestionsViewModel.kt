@@ -24,6 +24,8 @@ import org.koitharu.kotatsu.list.ui.MangaListViewModel
 import org.koitharu.kotatsu.list.ui.model.EmptyState
 import org.koitharu.kotatsu.list.ui.model.LoadingState
 import org.koitharu.kotatsu.list.ui.model.toErrorState
+import org.koitharu.kotatsu.suggestions.data.SuggestionLog
+import org.koitharu.kotatsu.suggestions.data.SuggestionSurface
 import org.koitharu.kotatsu.suggestions.domain.SuggestionRepository
 import org.koitharu.kotatsu.suggestions.domain.SuggestionsListQuickFilter
 import javax.inject.Inject
@@ -40,6 +42,7 @@ class SuggestionsViewModel @Inject constructor(
 	private val suggestionsScheduler: SuggestionsWorker.Scheduler,
 	dismissals: DiscoverDismissals,
 	private val dismisser: MangaDismisser,
+	private val suggestionLog: SuggestionLog,
 	mangaDataRepository: MangaDataRepository,
 	@LocalStorageChanges localStorageChanges: SharedFlow<LocalManga?>,
 ) : MangaListViewModel(settings, mangaDataRepository, localStorageChanges), QuickFilterListener by quickFilter {
@@ -98,6 +101,13 @@ class SuggestionsViewModel @Inject constructor(
 	fun dismiss(manga: Collection<Manga>): List<String> = dismisser.dismiss(manga)
 
 	fun undoDismiss(keys: Collection<String>) = dismisser.undo(keys)
+
+	/** The reader tapped a suggestion to open it. */
+	fun onOpened(manga: Manga) {
+		launchJob(Dispatchers.Default) {
+			suggestionLog.logOpen(SuggestionSurface.SUGGESTIONS, manga.id, manga.title)
+		}
+	}
 
 	fun updateSuggestions() {
 		launchJob(Dispatchers.Default) {

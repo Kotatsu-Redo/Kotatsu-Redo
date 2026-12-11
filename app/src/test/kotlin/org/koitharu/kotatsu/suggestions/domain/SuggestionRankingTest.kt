@@ -137,4 +137,84 @@ class SuggestionRankingTest {
 		assertFalse("read far enough", SuggestionRanking.isDropped(0.5f, longAgo, now))
 		assertFalse("progress unknown", SuggestionRanking.isDropped(-1f, longAgo, now))
 	}
+
+	@Test
+	fun calibratedConfidenceRanksStrongSeedAboveWeakSeedAndTracksConsensus() {
+		fun dto(id: String, score: Double) = SimilarWorkDto(
+			workId = id,
+			title = id,
+			score = score,
+			sources = listOf(org.koitharu.kotatsu.sourcescore.data.WorkSourceDto("src", id)),
+		)
+		val combined = SuggestionRanking.combineAnswers(
+			answers = listOf(
+				SuggestionRanking.SeedAnswer(seedWeight = 1.0, similar = listOf(dto("weakTop", 0.45), dto("both", 0.35)), seedId = 10L),
+				SuggestionRanking.SeedAnswer(seedWeight = 1.0, similar = listOf(dto("strongTop", 3.1), dto("both", 2.8)), seedId = 20L),
+				SuggestionRanking.SeedAnswer(seedWeight = 1.0, similar = listOf(dto("badNaN", Double.NaN), dto("zero", 0.0)), seedId = 30L),
+			),
+			seeds = emptySet(),
+			excludeNsfw = false,
+		)
+		assertTrue(combined.getValue("strongTop").score > combined.getValue("weakTop").score)
+		assertTrue(combined.getValue("both").score > combined.getValue("strongTop").score)
+		assertEquals(2, combined.getValue("both").hits)
+		assertEquals(20L, combined.getValue("both").topSeedId)
+		assertTrue(combined.values.all { it.score.isFinite() })
+	}
+
+	@Test
+	fun ratingAwareSeedWeightExcludesLowRatedAndBoostsFiveStar() {
+		val unrated = SuggestionRanking.seedWeight(recency = 0, percent = 0.8f, isFavourite = false)
+		val oneStar = SuggestionRanking.seedWeight(recency = 0, percent = 0.8f, isFavourite = true, userRating = 2)
+		val twoHalfStar = SuggestionRanking.seedWeight(recency = 0, percent = 0.8f, isFavourite = false, userRating = 5)
+		val threeStar = SuggestionRanking.seedWeight(recency = 0, percent = 0.8f, isFavourite = false, userRating = 6)
+		val fourStar = SuggestionRanking.seedWeight(recency = 0, percent = 0.8f, isFavourite = false, userRating = 8)
+		val fiveStar = SuggestionRanking.seedWeight(recency = 0, percent = 0.8f, isFavourite = false, userRating = 10)
+		assertEquals(0.0, oneStar, 1e-9)
+		assertEquals(0.0, twoHalfStar, 1e-9)
+		assertEquals(unrated * 0.75, threeStar, 1e-9)
+		assertEquals(unrated * 1.2, fourStar, 1e-9)
+		assertEquals(unrated * 1.45, fiveStar, 1e-9)
+	}
+
+	@Test
+	fun unreadFavouriteRecencyOffsetKeepsActiveReadsAhead() {
+		val activeRead = SuggestionRanking.seedWeight(recency = 0, percent = 0.5f, isFavourite = false, chapters = 40)
+		val unreadFav = SuggestionRanking.seedWeight(recency = 12, percent = -1f, isFavourite = true)
+		assertTrue(activeRead > unreadFav)
+	}
+
+	@Test
+	fun diversifySoftCapsCreatorsAndRelationsInTopFifteen() {
+		fun dto(id: String, score: Double, creator: String? = null, relation: String? = null) = RankedWork(
+			dto = SimilarWorkDto(
+				workId = id,
+				title = id,
+				creators = listOfNotNull(creator),
+				relation = relation,
+			),
+			score = score,
+		)
+		val candidates = listOf(
+			dto("c1", 10.0, creator = "authA"),
+			dto("c2", 9.9, creator = "authA"),
+			dto("c3", 9.8, creator = "authA"),
+			dto("r1", 9.7, relation = "sequel"),
+			dto("r2", 9.6, relation = "side_story"),
+			dto("r3", 9.5, relation = "prequel"),
+		) + (1..12).map { dto("other$it", 5.0 - it * 0.1) }
+
+		val globalTop = SuggestionRanking.diversify(candidates, count = 18, enforceTopCaps = true)
+		val first15 = globalTop.take(15)
+		assertEquals(2, first15.count { "authA" in it.dto.creators })
+		assertEquals(2, first15.count { it.dto.relation != null })
+		// Deferred extras are kept lower rather than dropped
+		assertTrue(globalTop.any { it.dto.workId == "c3" })
+		assertTrue(globalTop.any { it.dto.workId == "r3" })
+		assertEquals(globalTop.map { it.score }.sortedDescending(), globalTop.map { it.score })
+
+		// Details-screen Related row keeps relations eligible for top slots when enforceTopCaps = false
+		val related = SuggestionRanking.diversify(candidates, count = 6, enforceTopCaps = false)
+		assertEquals(3, related.count { it.dto.relation != null })
+	}
 }

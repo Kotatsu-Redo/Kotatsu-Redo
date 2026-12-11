@@ -445,4 +445,149 @@
     <string name="dont_allow">ไม่อนุญาต</string>
     <string name="pages_saved">บันทึกแล้ว</string>
     <string name="clear_thumbs_cache">ล้างแคชรูปย่อ</string>
+
+    <string name="manage_downloaded_content">จัดการเนื้อหาที่ดาวน์โหลด</string>
+    <string name="manage_downloaded_content_summary">เรียกดู จัดเรียง และล้างข้อมูลมังงะ หนังสือ และนิยายที่ดาวน์โหลดไว้</string>
+    <string name="manage_downloads_scanning">กำลังสแกนเนื้อหาที่ดาวน์โหลด…</string>
+    <string name="manage_downloads_empty_title">ไม่มีเนื้อหาที่ดาวน์โหลด</string>
+    <string name="manage_downloads_empty_summary">มังงะ หนังสือ และนิยายที่ดาวน์โหลดไว้จะแสดงที่นี่ เพื่อให้คุณดูได้ว่าอะไรใช้พื้นที่และสามารถเพิ่มพื้นที่ว่างได้</string>
+    <string name="manage_downloads_hero_label">ดาวน์โหลดไว้ในอุปกรณ์นี้</string>
+    <string name="manage_downloads_type_manga">มังงะ</string>
+    <string name="manage_downloads_type_books">หนังสือและนิยาย</string>
+    <string name="manage_downloads_type_novel">นิยาย</string>
+    <string name="manage_downloads_type_book">หนังสือ</string>
+    <string name="manage_downloads_type_book_format">หนังสือ %1$s</string>
+    <string name="manage_downloads_storage_split">พื้นที่จัดเก็บที่ใช้โดยมังงะและหนังสือกับนิยาย</string>
+    <string name="manage_downloads_clean_read">ล้างตอนที่อ่านแล้ว</string>
+    <string name="manage_downloads_clean_read_parts">ล้างตอนและส่วนที่อ่านแล้ว</string>
+    <string name="manage_downloads_delete_all">ลบทั้งหมด</string>
+    <string name="manage_downloads_search_hint">ค้นหาการดาวน์โหลด</string>
+    <string name="manage_downloads_filter_all">ทั้งหมด</string>
+    <string name="manage_downloads_sort_oldest">เก่าสุดก่อน</string>
+    <string name="manage_downloads_sort_largest">ขนาดใหญ่สุด</string>
+    <string name="manage_downloads_sort_title">ก–ฮ / A–Z</string>
+    <string name="manage_downloads_select">เลือก</string>
+    <string name="manage_downloads_select_all">เลือกทั้งหมด</string>
+    <string name="manage_downloads_deselect_all">ยกเลิกการเลือกทั้งหมด</string>
+    <string name="manage_downloads_select_item">เลือก %1$s</string>
+    <string name="manage_downloads_delete_item">ลบ %1$s</string>
+    <string name="manage_downloads_no_match_title">ไม่พบรายการดาวน์โหลดที่ตรงกัน</string>
+    <string name="manage_downloads_no_match_summary">ลองค้นหาด้วยคำอื่นหรือเลือกประเภทอื่น</string>
+    <string name="manage_downloads_show_everything">แสดงรายการดาวน์โหลดทั้งหมด</string>
+    <string name="manage_downloads_full_book_file">ไฟล์หนังสือฉบับเต็ม</string>
+    <string name="manage_downloads_read_suffix">%1$s · อ่านแล้ว %2$d</string>
+    <string name="manage_downloads_manage_chapters">จัดการตอน</string>
+    <string name="manage_downloads_manage_parts">จัดการส่วน</string>
+    <string name="manage_downloads_show_book_file">แสดงไฟล์หนังสือ</string>
+    <string name="manage_downloads_to_free">เพิ่มพื้นที่ %1$s</string>
+    <string name="manage_downloads_clear_selection">ล้างการเลือก</string>
+    <string name="manage_downloads_delete_manga_title">ลบมังงะหรือไม่</string>
+    <string name="manage_downloads_delete_novel_title">ลบนิยายหรือไม่</string>
+    <string name="manage_downloads_delete_book_title">ลบหนังสือหรือไม่</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” จะถูกลบออกจากอุปกรณ์นี้ ซึ่งจะเพิ่มพื้นที่ว่าง %2$s การดำเนินการนี้ไม่สามารถย้อนกลับได้</string>
+    <string name="manage_downloads_delete_all_title">ลบรายการดาวน์โหลดทั้งหมดหรือไม่</string>
+    <string name="manage_downloads_delete_all_manga_title">ลบมังงะที่ดาวน์โหลดทั้งหมดหรือไม่</string>
+    <string name="manage_downloads_delete_all_books_title">ลบหนังสือและนิยายที่ดาวน์โหลดทั้งหมดหรือไม่</string>
+    <string name="manage_downloads_select_read">เลือกที่อ่านแล้ว</string>
+    <string name="manage_downloads_oldest_half">ครึ่งที่เก่าที่สุด</string>
+    <string name="manage_downloads_selected_of">เลือกแล้ว %1$d จาก %2$d รายการ</string>
+    <string name="manage_downloads_no_chapters">ไม่พบตอนที่แยกกันในรายการดาวน์โหลดนี้</string>
+    <string name="manage_downloads_no_parts">ไม่พบส่วนที่แยกกันในรายการดาวน์โหลดนี้</string>
+    <string name="manage_downloads_single_file_summary">หนังสือเล่มนี้จัดเก็บเป็นไฟล์เดียว จึงสามารถลบได้ทั้งเล่มเท่านั้น</string>
+    <string name="manage_downloads_delete_entire_manga">ลบมังงะทั้งเรื่อง</string>
+    <string name="manage_downloads_delete_entire_novel">ลบนิยายทั้งเรื่อง</string>
+    <string name="manage_downloads_pick_chapters">เลือกตอนที่จะลบ</string>
+    <string name="manage_downloads_pick_parts">เลือกส่วนที่จะลบ</string>
+    <string name="manage_downloads_deleting">กำลังลบ…</string>
+    <string name="manage_downloads_delete_failed">ไม่สามารถลบรายการดาวน์โหลดที่เลือกได้</string>
+    <string name="manage_downloads_deleted_item">ลบ “%1$s” แล้ว · เพิ่มพื้นที่ %2$s</string>
+    <string name="manage_downloads_delete_item_failed">ไม่สามารถลบ “%1$s” ได้</string>
+    <string name="manage_downloads_nothing_to_clean">ไม่มีรายการที่อ่านแล้วให้ล้าง</string>
+    <string name="manage_downloads_clean_failed">ไม่สามารถล้างตอนที่อ่านแล้วได้</string>
+    <string name="manage_downloads_delete_chapters_failed">ไม่สามารถลบตอนที่เลือกได้</string>
+    <string name="manage_downloads_delete_parts_failed">ไม่สามารถลบส่วนที่เลือกได้</string>
+    <string name="book_parts">ส่วน</string>
+    <string name="book_format">หนังสือ</string>
+    <string name="single_book_file">หนังสือฉบับเต็ม</string>
+    <string name="part_d_of_d">ส่วนที่ %1$d จาก %2$d</string>
+    <string name="no_book_parts">ไม่มีส่วน</string>
+    <string name="book_parts_all">ทุกส่วน</string>
+    <string name="delete_book">ลบหนังสือ</string>
+    <string name="save_book">บันทึกหนังสือ / นิยาย</string>
+    <string name="saved_book">หนังสือที่บันทึกไว้</string>
+    <string name="this_book">หนังสือเล่มนี้</string>
+    <string name="download_option_whole_book">ทั้งเล่ม / ทั้งเรื่อง</string>
+    <string name="download_option_all_parts">ทุกส่วน (%s)</string>
+    <string name="book_parts_selection_hint">กดค้างที่ส่วนในรายการเพื่อเลือกบางส่วนสำหรับการดาวน์โหลด</string>
+    <string name="delete_read_parts">ลบส่วนที่อ่านแล้ว</string>
+    <string name="no_parts_deleted">ไม่มีส่วนใดถูกลบ</string>
+    <string name="parts_will_removed_background">ส่วนที่เลือกจะถูกลบในเบื้องหลัง</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d รายการดาวน์โหลด</item>
+        <item quantity="other">%1$d รายการดาวน์โหลด</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">เลือก %1$d รายการ</item>
+        <item quantity="other">เลือก %1$d รายการ</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">ลบมังงะ %1$d เรื่องหรือไม่</item>
+        <item quantity="other">ลบมังงะ %1$d เรื่องหรือไม่</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">ลบหนังสือหรือนิยาย %1$d เรื่องหรือไม่</item>
+        <item quantity="other">ลบหนังสือและนิยาย %1$d เรื่องหรือไม่</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">ลบ %1$d รายการดาวน์โหลดหรือไม่</item>
+        <item quantity="other">ลบ %1$d รายการดาวน์โหลดหรือไม่</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d รายการดาวน์โหลดจะถูกลบออกจากอุปกรณ์นี้ ซึ่งจะเพิ่มพื้นที่ว่าง %2$s การดำเนินการนี้ไม่สามารถย้อนกลับได้</item>
+        <item quantity="other">%1$d รายการดาวน์โหลดจะถูกลบออกจากอุปกรณ์นี้ ซึ่งจะเพิ่มพื้นที่ว่าง %2$s การดำเนินการนี้ไม่สามารถย้อนกลับได้</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">ลบ %1$d ตอน</item>
+        <item quantity="other">ลบ %1$d ตอน</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">ลบ %1$d ส่วน</item>
+        <item quantity="other">ลบ %1$d ส่วน</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">ลบมังงะ %1$d เรื่องแล้ว · เพิ่มพื้นที่ %2$s</item>
+        <item quantity="other">ลบมังงะ %1$d เรื่องแล้ว · เพิ่มพื้นที่ %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">ลบหนังสือหรือนิยาย %1$d เรื่องแล้ว · เพิ่มพื้นที่ %2$s</item>
+        <item quantity="other">ลบหนังสือและนิยาย %1$d เรื่องแล้ว · เพิ่มพื้นที่ %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">ลบ %1$d รายการดาวน์โหลดแล้ว · เพิ่มพื้นที่ %2$s</item>
+        <item quantity="other">ลบ %1$d รายการดาวน์โหลดแล้ว · เพิ่มพื้นที่ %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">ไม่สามารถลบ %1$d รายการได้</item>
+        <item quantity="other">ไม่สามารถลบ %1$d รายการได้</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">ล้างตอนที่อ่านแล้ว %1$d ตอน</item>
+        <item quantity="other">ล้างตอนที่อ่านแล้ว %1$d ตอน</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">ล้างตอนหรือส่วนที่อ่านแล้ว %1$d รายการ</item>
+        <item quantity="other">ล้างตอนและส่วนที่อ่านแล้ว %1$d รายการ</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">ลบ %1$d ตอนแล้ว · เพิ่มพื้นที่ %2$s</item>
+        <item quantity="other">ลบ %1$d ตอนแล้ว · เพิ่มพื้นที่ %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">ลบ %1$d ส่วนแล้ว · เพิ่มพื้นที่ %2$s</item>
+        <item quantity="other">ลบ %1$d ส่วนแล้ว · เพิ่มพื้นที่ %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d ส่วน</item>
+        <item quantity="other">%1$d ส่วน</item>
+    </plurals>
 </resources>

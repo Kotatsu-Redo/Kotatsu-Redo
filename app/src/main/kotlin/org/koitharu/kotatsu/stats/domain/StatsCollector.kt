@@ -5,11 +5,14 @@ import androidx.collection.set
 import dagger.hilt.android.ViewModelLifecycle
 import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.util.RetainedLifecycleCoroutineScope
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
+import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.reader.ui.ReaderState
 import org.koitharu.kotatsu.stats.data.StatsEntity
@@ -45,7 +48,8 @@ class StatsCollector @Inject constructor(
 			return
 		}
 		val pagesDelta = if (entry.state.page != state.page || entry.state.chapterId != state.chapterId) 1 else 0
-		val newEntry = entry.copy(
+		val newEntry = Entry(
+			state = state,
 			stats = StatsEntity(
 				mangaId = mangaId,
 				startedAt = entry.stats.startedAt,
@@ -59,13 +63,29 @@ class StatsCollector @Inject constructor(
 
 	@Synchronized
 	fun onPause(mangaId: Long) {
+		val entry = stats[mangaId] ?: return
 		stats.remove(mangaId)
+		val elapsed = System.currentTimeMillis() - entry.stats.startedAt
+		if (elapsed >= MIN_COMMIT_DURATION_MS) {
+			commit(
+				entry.stats.copy(
+					duration = elapsed,
+					pages = entry.stats.pages.coerceAtLeast(1),
+				),
+			)
+		}
+	}
+
+	private companion object {
+		const val MIN_COMMIT_DURATION_MS = 1_000L
 	}
 
 	private fun commit(entity: StatsEntity) {
-		viewModelScope.launch(Dispatchers.Default) {
+		processLifecycleScope.launch(Dispatchers.Default) {
 			runCatchingCancellable {
-				db.getStatsDao().upsert(entity)
+				withContext(NonCancellable) {
+					db.getStatsDao().upsert(entity)
+				}
 			}.onFailure { e ->
 				e.printStackTraceDebug()
 			}

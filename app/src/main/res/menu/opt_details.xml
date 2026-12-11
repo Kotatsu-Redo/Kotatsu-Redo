@@ -32,6 +32,20 @@
 		app:showAsAction="never" />
 
 	<item
+		android:id="@+id/action_export_epub"
+		android:orderInCategory="41"
+		android:title="@string/export_epub"
+		android:visible="false"
+		app:showAsAction="never" />
+
+	<item
+		android:id="@+id/action_text_copy"
+		android:orderInCategory="41"
+		android:title="@string/text_copy_make"
+		android:visible="false"
+		app:showAsAction="never" />
+
+	<item
 		android:id="@+id/action_scrobbling"
 		android:orderInCategory="50"
 		android:title="@string/tracking"

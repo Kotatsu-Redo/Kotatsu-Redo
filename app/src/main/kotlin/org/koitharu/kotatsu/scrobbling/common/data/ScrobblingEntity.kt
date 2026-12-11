@@ -19,9 +19,10 @@ class ScrobblingEntity(
 ) {
 
 	fun copy(
-		status: String?,
-		comment: String?,
-		rating: Float,
+		status: String? = this.status,
+		comment: String? = this.comment,
+		rating: Float = this.rating,
+		chapter: Int = this.chapter,
 	) = ScrobblingEntity(
 		scrobbler = scrobbler,
 		id = id,

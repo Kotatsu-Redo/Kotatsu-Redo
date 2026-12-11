@@ -25,4 +25,149 @@
 	<string name="check_for_new_chapters">ନୂଆ ଅଧ୍ୟାୟ ପାଇଁ ଯାଞ୍ଚ କରିବା</string>
 	<string name="file_not_found">ଫାଇଲ ମିଳୁନାହିଁ</string>
 	<string name="backup_restore">ବ୍ୟାକଅପ୍ ଓ ପୁନରୁଦ୍ଧାର</string>
+
+    <string name="manage_downloaded_content">ଡାଉନଲୋଡ୍ ହୋଇଥିବା ବିଷୟବସ୍ତୁ ପରିଚାଳନା କରନ୍ତୁ</string>
+    <string name="manage_downloaded_content_summary">ଡାଉନଲୋଡ୍ ହୋଇଥିବା ମାଙ୍ଗା, ବହି ଏବଂ ଉପନ୍ୟାସଗୁଡ଼ିକୁ ବ୍ରାଉଜ୍, ସଜାଡ଼ ଏବଂ ସଫା କରନ୍ତୁ</string>
+    <string name="manage_downloads_scanning">ଡାଉନଲୋଡ୍ ହୋଇଥିବା ବିଷୟବସ୍ତୁ ସ୍କାନ୍ ହେଉଛି…</string>
+    <string name="manage_downloads_empty_title">କୌଣସି ଡାଉନଲୋଡ୍ ହୋଇଥିବା ବିଷୟବସ୍ତୁ ନାହିଁ</string>
+    <string name="manage_downloads_empty_summary">ଡାଉନଲୋଡ୍ ହୋଇଥିବା ମାଙ୍ଗା, ବହି ଏବଂ ଉପନ୍ୟାସଗୁଡ଼ିକ ଏଠାରେ ଦେଖାଯାଏ, ଯାହାଦ୍ୱାରା ଆପଣ କଣ ଜାଗା ନେଉଛି ଦେଖିପାରିବେ ଏବଂ ତାହାକୁ ଖାଲି କରିପାରିବେ।</string>
+    <string name="manage_downloads_hero_label">ଏହି ଡିଭାଇସ୍‌ରେ ଡାଉନଲୋଡ୍ ହୋଇଛି</string>
+    <string name="manage_downloads_type_manga">ମାଙ୍ଗା</string>
+    <string name="manage_downloads_type_books">ବହି ଓ ଉପନ୍ୟାସ</string>
+    <string name="manage_downloads_type_novel">ଉପନ୍ୟାସ</string>
+    <string name="manage_downloads_type_book">ବହି</string>
+    <string name="manage_downloads_type_book_format">%1$s ବହି</string>
+    <string name="manage_downloads_storage_split">ମାଙ୍ଗା ଏବଂ ବହି ଓ ଉପନ୍ୟାସ ଦ୍ୱାରା ବ୍ୟବହୃତ ଷ୍ଟୋରେଜ୍</string>
+    <string name="manage_downloads_clean_read">ପଢ଼ା ସରିଥିବା ଅଧ୍ୟାୟ ସଫା କରନ୍ତୁ</string>
+    <string name="manage_downloads_clean_read_parts">ପଢ଼ା ସରିଥିବା ଅଧ୍ୟାୟ ଓ ଭାଗ ସଫା କରନ୍ତୁ</string>
+    <string name="manage_downloads_delete_all">ସବୁ ଡିଲିଟ୍ କରନ୍ତୁ</string>
+    <string name="manage_downloads_search_hint">ଡାଉନଲୋଡ୍ ଖୋଜନ୍ତୁ</string>
+    <string name="manage_downloads_filter_all">ସମସ୍ତ</string>
+    <string name="manage_downloads_sort_oldest">ସବୁଠୁ ପୁରୁଣା ପ୍ରଥମେ</string>
+    <string name="manage_downloads_sort_largest">ସବୁଠୁ ବଡ଼</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">ଚୟନ କରନ୍ତୁ</string>
+    <string name="manage_downloads_select_all">ସବୁ ଚୟନ କରନ୍ତୁ</string>
+    <string name="manage_downloads_deselect_all">ସବୁ ଚୟନ ହଟାନ୍ତୁ</string>
+    <string name="manage_downloads_select_item">%1$s ଚୟନ କରନ୍ତୁ</string>
+    <string name="manage_downloads_delete_item">%1$s ଡିଲିଟ୍ କରନ୍ତୁ</string>
+    <string name="manage_downloads_no_match_title">କୌଣସି ମେଳ ଖାଉଥିବା ଡାଉନଲୋଡ୍ ନାହିଁ</string>
+    <string name="manage_downloads_no_match_summary">ଅନ୍ୟ କୌଣସି ସନ୍ଧାନ କିମ୍ବା ପ୍ରକାର ଚେଷ୍ଟା କରନ୍ତୁ।</string>
+    <string name="manage_downloads_show_everything">ସମସ୍ତ ଡାଉନଲୋଡ୍ ଦେଖାନ୍ତୁ</string>
+    <string name="manage_downloads_full_book_file">ସମ୍ପୂର୍ଣ୍ଣ ବହି ଫାଇଲ୍</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d ପଢ଼ା ସରିଛି</string>
+    <string name="manage_downloads_manage_chapters">ଅଧ୍ୟାୟ ପରିଚାଳନା କରନ୍ତୁ</string>
+    <string name="manage_downloads_manage_parts">ଭାଗ ପରିଚାଳନା କରନ୍ତୁ</string>
+    <string name="manage_downloads_show_book_file">ବହି ଫାଇଲ୍ ଦେଖାନ୍ତୁ</string>
+    <string name="manage_downloads_to_free">%1$s ଖାଲି ହେବ</string>
+    <string name="manage_downloads_clear_selection">ଚୟନ ସଫା କରନ୍ତୁ</string>
+    <string name="manage_downloads_delete_manga_title">ମାଙ୍ଗା ଡିଲିଟ୍ କରିବେ କି?</string>
+    <string name="manage_downloads_delete_novel_title">ଉପନ୍ୟାସ ଡିଲିଟ୍ କରିବେ କି?</string>
+    <string name="manage_downloads_delete_book_title">ବହି ଡିଲିଟ୍ କରିବେ କି?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” ଏହି ଡିଭାଇସ୍‌ରୁ ହଟାଯିବ, ଯାହାଦ୍ୱାରା %2$s ଖାଲି ହେବ। ଏହାକୁ ପୂର୍ବବତ୍ କରାଯାଇପାରିବ ନାହିଁ।</string>
+    <string name="manage_downloads_delete_all_title">ସମସ୍ତ ଡାଉନଲୋଡ୍ ଡିଲିଟ୍ କରିବେ କି?</string>
+    <string name="manage_downloads_delete_all_manga_title">ଡାଉନଲୋଡ୍ ହୋଇଥିବା ସମସ୍ତ ମାଙ୍ଗା ଡିଲିଟ୍ କରିବେ କି?</string>
+    <string name="manage_downloads_delete_all_books_title">ଡାଉନଲୋଡ୍ ହୋଇଥିବା ସମସ୍ତ ବହି ଓ ଉପନ୍ୟାସ ଡିଲିଟ୍ କରିବେ କି?</string>
+    <string name="manage_downloads_select_read">ପଢ଼ା ସରିଥିବା ଚୟନ କରନ୍ତୁ</string>
+    <string name="manage_downloads_oldest_half">ସବୁଠୁ ପୁରୁଣା ଅଧା</string>
+    <string name="manage_downloads_selected_of">%2$d ମଧ୍ୟରୁ %1$d ଚୟନିତ</string>
+    <string name="manage_downloads_no_chapters">ଏହି ଡାଉନଲୋଡ୍‌ରେ କୌଣସି ଅଲଗା ଅଧ୍ୟାୟ ମିଳିଲା ନାହିଁ।</string>
+    <string name="manage_downloads_no_parts">ଏହି ଡାଉନଲୋଡ୍‌ରେ କୌଣସି ଅଲଗା ଭାଗ ମିଳିଲା ନାହିଁ।</string>
+    <string name="manage_downloads_single_file_summary">ଏହି ବହିଟି ଗୋଟିଏ ଫାଇଲ୍ ଭାବରେ ସଂରକ୍ଷିତ ଅଛି, ତେଣୁ ଏହାକୁ କେବଳ ସମ୍ପୂର୍ଣ୍ଣ ଭାବରେ ଡିଲିଟ୍ କରାଯାଇପାରିବ।</string>
+    <string name="manage_downloads_delete_entire_manga">ସମ୍ପୂର୍ଣ୍ଣ ମାଙ୍ଗା ଡିଲିଟ୍ କରନ୍ତୁ</string>
+    <string name="manage_downloads_delete_entire_novel">ସମ୍ପୂର୍ଣ୍ଣ ଉପନ୍ୟାସ ଡିଲିଟ୍ କରନ୍ତୁ</string>
+    <string name="manage_downloads_pick_chapters">ଡିଲିଟ୍ କରିବାକୁ ଅଧ୍ୟାୟ ଚୟନ କରନ୍ତୁ</string>
+    <string name="manage_downloads_pick_parts">ଡିଲିଟ୍ କରିବାକୁ ଭାଗ ଚୟନ କରନ୍ତୁ</string>
+    <string name="manage_downloads_deleting">ଡିଲିଟ୍ ହେଉଛି…</string>
+    <string name="manage_downloads_delete_failed">ଚୟନିତ ଡାଉନଲୋଡ୍‌ଗୁଡ଼ିକୁ ଡିଲିଟ୍ କରିପାରିଲା ନାହିଁ</string>
+    <string name="manage_downloads_deleted_item">“%1$s” ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s” କୁ ଡିଲିଟ୍ କରିପାରିଲା ନାହିଁ</string>
+    <string name="manage_downloads_nothing_to_clean">ସଫା କରିବା ପାଇଁ ପଢ଼ା ସରିଥିବା କିଛି ନାହିଁ</string>
+    <string name="manage_downloads_clean_failed">ପଢ଼ା ସରିଥିବା ଅଧ୍ୟାୟ ସଫା କରିପାରିଲା ନାହିଁ</string>
+    <string name="manage_downloads_delete_chapters_failed">ଚୟନିତ ଅଧ୍ୟାୟଗୁଡ଼ିକୁ ଡିଲିଟ୍ କରିପାରିଲା ନାହିଁ</string>
+    <string name="manage_downloads_delete_parts_failed">ଚୟନିତ ଭାଗଗୁଡ଼ିକୁ ଡିଲିଟ୍ କରିପାରିଲା ନାହିଁ</string>
+    <string name="book_parts">ଭାଗଗୁଡ଼ିକ</string>
+    <string name="book_format">ବହି</string>
+    <string name="single_book_file">ସମ୍ପୂର୍ଣ୍ଣ ବହି</string>
+    <string name="part_d_of_d">%2$d ମଧ୍ୟରୁ ଭାଗ %1$d</string>
+    <string name="no_book_parts">କୌଣସି ଭାଗ ନାହିଁ</string>
+    <string name="book_parts_all">ସମସ୍ତ ଭାଗ</string>
+    <string name="delete_book">ବହି ଡିଲିଟ୍ କରନ୍ତୁ</string>
+    <string name="save_book">ବହି / ଉପନ୍ୟାସ ସେଭ୍ କରନ୍ତୁ</string>
+    <string name="saved_book">ସେଭ୍ ହୋଇଥିବା ବହି</string>
+    <string name="this_book">ଏହି ବହି</string>
+    <string name="download_option_whole_book">ସମ୍ପୂର୍ଣ୍ଣ ବହି / ଉପନ୍ୟାସ</string>
+    <string name="download_option_all_parts">ସମସ୍ତ ଭାଗ (%s)</string>
+    <string name="book_parts_selection_hint">ଡାଉନଲୋଡ୍ ପାଇଁ ନିର୍ଦ୍ଦିଷ୍ଟ ଭାଗ ଚୟନ କରିବାକୁ ତାଲିକାରେ ଥିବା ଏକ ଭାଗକୁ ଦବାଇ ରଖନ୍ତୁ</string>
+    <string name="delete_read_parts">ପଢ଼ା ସରିଥିବା ଭାଗ ଡିଲିଟ୍ କରନ୍ତୁ</string>
+    <string name="no_parts_deleted">କୌଣସି ଭାଗ ଡିଲିଟ୍ ହୋଇନାହିଁ</string>
+    <string name="parts_will_removed_background">ଚୟନିତ ଭାଗଗୁଡ଼ିକ ପୃଷ୍ଠଭୂମିରେ ହଟାଯିବ</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d ଡାଉନଲୋଡ୍</item>
+        <item quantity="other">%1$d ଡାଉନଲୋଡ୍</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d ଚୟନିତ</item>
+        <item quantity="other">%1$d ଚୟନିତ</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">%1$d ମାଙ୍ଗା ଡିଲିଟ୍ କରିବେ କି?</item>
+        <item quantity="other">%1$d ମାଙ୍ଗା ଡିଲିଟ୍ କରିବେ କି?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">%1$d ବହି କିମ୍ବା ଉପନ୍ୟାସ ଡିଲିଟ୍ କରିବେ କି?</item>
+        <item quantity="other">%1$d ବହି ଓ ଉପନ୍ୟାସ ଡିଲିଟ୍ କରିବେ କି?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">%1$d ଡାଉନଲୋଡ୍ ଡିଲିଟ୍ କରିବେ କି?</item>
+        <item quantity="other">%1$d ଡାଉନଲୋଡ୍ ଡିଲିଟ୍ କରିବେ କି?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d ଡାଉନଲୋଡ୍ ଏହି ଡିଭାଇସ୍‌ରୁ ହଟାଯିବ, ଯାହାଦ୍ୱାରା %2$s ଖାଲି ହେବ। ଏହାକୁ ପୂର୍ବବତ୍ କରାଯାଇପାରିବ ନାହିଁ।</item>
+        <item quantity="other">%1$d ଡାଉନଲୋଡ୍ ଏହି ଡିଭାଇସ୍‌ରୁ ହଟାଯିବ, ଯାହାଦ୍ୱାରା %2$s ଖାଲି ହେବ। ଏହାକୁ ପୂର୍ବବତ୍ କରାଯାଇପାରିବ ନାହିଁ।</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$d ଅଧ୍ୟାୟ ଡିଲିଟ୍ କରନ୍ତୁ</item>
+        <item quantity="other">%1$d ଅଧ୍ୟାୟ ଡିଲିଟ୍ କରନ୍ତୁ</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$d ଭାଗ ଡିଲିଟ୍ କରନ୍ତୁ</item>
+        <item quantity="other">%1$d ଭାଗ ଡିଲିଟ୍ କରନ୍ତୁ</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d ମାଙ୍ଗା ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</item>
+        <item quantity="other">%1$d ମାଙ୍ଗା ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d ବହି କିମ୍ବା ଉପନ୍ୟାସ ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</item>
+        <item quantity="other">%1$d ବହି ଓ ଉପନ୍ୟାସ ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d ଡାଉନଲୋଡ୍ ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</item>
+        <item quantity="other">%1$d ଡାଉନଲୋଡ୍ ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d କୁ ଡିଲିଟ୍ କରିପାରିଲା ନାହିଁ</item>
+        <item quantity="other">%1$d କୁ ଡିଲିଟ୍ କରିପାରିଲା ନାହିଁ</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">ପଢ଼ା ସରିଥିବା %1$d ଅଧ୍ୟାୟ ସଫା ହେଲା</item>
+        <item quantity="other">ପଢ଼ା ସରିଥିବା %1$d ଅଧ୍ୟାୟ ସଫା ହେଲା</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">ପଢ଼ା ସରିଥିବା %1$d ଅଧ୍ୟାୟ କିମ୍ବା ଭାଗ ସଫା ହେଲା</item>
+        <item quantity="other">ପଢ଼ା ସରିଥିବା %1$d ଅଧ୍ୟାୟ ଓ ଭାଗ ସଫା ହେଲା</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d ଅଧ୍ୟାୟ ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</item>
+        <item quantity="other">%1$d ଅଧ୍ୟାୟ ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d ଭାଗ ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</item>
+        <item quantity="other">%1$d ଭାଗ ଡିଲିଟ୍ ହେଲା · %2$s ଖାଲି ହେଲା</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d ଭାଗ</item>
+        <item quantity="other">%1$d ଭାଗ</item>
+    </plurals>
 </resources>

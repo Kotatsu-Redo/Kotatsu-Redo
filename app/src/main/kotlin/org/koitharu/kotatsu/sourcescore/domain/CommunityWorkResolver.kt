@@ -122,10 +122,11 @@ class CommunityWorkResolver @Inject constructor(
 					title = title,
 					// Every rendering this source knows, because an exact key hit is what makes
 					// resolution cheap - and the alt title is often the one another source uses.
-					altTitles = listOfNotNull(manga.altTitle)
+					altTitles = manga.altTitles.asSequence()
 						.mapNotNull { it.toWireTitle() }
 						.distinct()
-						.take(MAX_ALT_TITLES),
+						.take(MAX_ALT_TITLES)
+						.toList(),
 					contentType = parserSource.contentType.name.lowercase(),
 					nsfw = manga.isNsfw,
 					// What this source calls the work's genres. Sent with the fingerprint that was
@@ -138,6 +139,12 @@ class CommunityWorkResolver @Inject constructor(
 						.take(MAX_GENRES)
 						.toList(),
 					coverUrl = manga.wireCoverUrl(),
+					authors = manga.authors.asSequence()
+						.map { it.trim() }
+						.filter { it.length in 1..MAX_AUTHOR_NAME && it.none(Char::isISOControl) }
+						.distinct()
+						.take(MAX_AUTHORS)
+						.toList(),
 				),
 			)
 		}.onFailure { Log.w(TAG, "Work resolution failed for ${manga.title}", it) }.getOrNull()
@@ -156,11 +163,12 @@ class CommunityWorkResolver @Inject constructor(
 		return resolved.workId
 	}
 
-	/** Repoints every cached source entry after the server reports that a work was merged. */
+	/** Repoints every cached source entry and local rating after the server reports that a work was merged. */
 	suspend fun repoint(oldWorkId: String, newWorkId: String) {
 		if (oldWorkId == newWorkId) return
 		withContext(Dispatchers.Default) {
 			database.getWorkRefDao().repoint(oldWorkId, newWorkId)
+			database.getUserRatingDao().repoint(oldWorkId, newWorkId)
 		}
 	}
 
@@ -207,6 +215,8 @@ class CommunityWorkResolver @Inject constructor(
 		/** Bounded well under the server's own cap: a work with fifty labels has ten real genres. */
 		private const val MAX_GENRES = 20
 		private const val MAX_GENRE_LABEL = 60
+		private const val MAX_AUTHORS = 5
+		private const val MAX_AUTHOR_NAME = 120
 		private const val MAX_COVER_URL = 1024
 		private val SOURCE_PATTERN = Regex("[A-Za-z0-9_.-]+")
 	}

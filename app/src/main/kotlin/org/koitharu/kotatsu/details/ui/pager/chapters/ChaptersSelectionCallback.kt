@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.model.LocalMangaSource
+import org.koitharu.kotatsu.core.model.isBookOrNovel
 import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.ui.list.BaseListSelectionCallback
 import org.koitharu.kotatsu.core.ui.list.ListSelectionController
@@ -80,17 +81,22 @@ class ChaptersSelectionCallback(
 					ids.size == manga.chapters?.size -> viewModel.deleteLocal()
 					else -> {
 						LocalChaptersRemoveService.start(recyclerView.context, manga, ids.toSet())
+						val msgRes = if (manga.isBookOrNovel()) {
+							R.string.parts_will_removed_background
+						} else {
+							R.string.chapters_will_removed_background
+						}
 						try {
 							Snackbar.make(
 								recyclerView,
-								R.string.chapters_will_removed_background,
+								msgRes,
 								Snackbar.LENGTH_LONG,
 							).show()
 						} catch (e: IllegalArgumentException) {
 							e.printStackTraceDebug()
 							Toast.makeText(
 								recyclerView.context,
-								R.string.chapters_will_removed_background,
+								msgRes,
 								Toast.LENGTH_SHORT,
 							).show()
 						}

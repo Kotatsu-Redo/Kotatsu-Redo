@@ -1,3 +1,148 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <string name="manage_downloaded_content">إدارة المحتوى المتنزّل</string>
+    <string name="manage_downloaded_content_summary">استعرض ورتّب ونضّف المانجا والكتب والروايات المتنزّلة</string>
+    <string name="manage_downloads_scanning">بيتم فحص المحتوى المتنزّل…</string>
+    <string name="manage_downloads_empty_title">مافيش محتوى متنزّل</string>
+    <string name="manage_downloads_empty_summary">المانجا والكتب والروايات المتنزّلة بتظهر هنا، عشان تشوف إيه اللي واخد مساحة وتفضّيها.</string>
+    <string name="manage_downloads_hero_label">متنزّل على الجهاز ده</string>
+    <string name="manage_downloads_type_manga">مانجا</string>
+    <string name="manage_downloads_type_books">كتب وروايات</string>
+    <string name="manage_downloads_type_novel">رواية</string>
+    <string name="manage_downloads_type_book">كتاب</string>
+    <string name="manage_downloads_type_book_format">كتاب %1$s</string>
+    <string name="manage_downloads_storage_split">المساحة المستهلكة للمانجا وللكتب والروايات</string>
+    <string name="manage_downloads_clean_read">تنضيف الفصول المقروءة</string>
+    <string name="manage_downloads_clean_read_parts">تنضيف الفصول والأجزاء المقروءة</string>
+    <string name="manage_downloads_delete_all">مسح الكل</string>
+    <string name="manage_downloads_search_hint">دوّر في التنزيلات</string>
+    <string name="manage_downloads_filter_all">الكل</string>
+    <string name="manage_downloads_sort_oldest">الأقدم الأول</string>
+    <string name="manage_downloads_sort_largest">الأكبر</string>
+    <string name="manage_downloads_sort_title">أ–ي</string>
+    <string name="manage_downloads_select">تحديد</string>
+    <string name="manage_downloads_select_all">تحديد الكل</string>
+    <string name="manage_downloads_deselect_all">إلغاء تحديد الكل</string>
+    <string name="manage_downloads_select_item">تحديد %1$s</string>
+    <string name="manage_downloads_delete_item">مسح %1$s</string>
+    <string name="manage_downloads_no_match_title">مافيش تنزيلات مطابقة</string>
+    <string name="manage_downloads_no_match_summary">جرّب بحث تاني أو نوع تاني.</string>
+    <string name="manage_downloads_show_everything">عرض كل التنزيلات</string>
+    <string name="manage_downloads_full_book_file">ملف كتاب كامل</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d مقروء</string>
+    <string name="manage_downloads_manage_chapters">إدارة الفصول</string>
+    <string name="manage_downloads_manage_parts">إدارة الأجزاء</string>
+    <string name="manage_downloads_show_book_file">عرض ملف الكتاب</string>
+    <string name="manage_downloads_to_free">%1$s هتتفضى</string>
+    <string name="manage_downloads_clear_selection">مسح التحديد</string>
+    <string name="manage_downloads_delete_manga_title">تمسح المانجا؟</string>
+    <string name="manage_downloads_delete_novel_title">تمسح الرواية؟</string>
+    <string name="manage_downloads_delete_book_title">تمسح الكتاب؟</string>
+    <string name="manage_downloads_delete_item_message">«%1$s» هتتمسح من الجهاز ده، وهتفضّي %2$s. ده ما ينفعش يرجع.</string>
+    <string name="manage_downloads_delete_all_title">تمسح كل التنزيلات؟</string>
+    <string name="manage_downloads_delete_all_manga_title">تمسح كل المانجا المتنزّلة؟</string>
+    <string name="manage_downloads_delete_all_books_title">تمسح كل الكتب والروايات المتنزّلة؟</string>
+    <string name="manage_downloads_select_read">تحديد المقروء</string>
+    <string name="manage_downloads_oldest_half">النص الأقدم</string>
+    <string name="manage_downloads_selected_of">متحدد %1$d من %2$d</string>
+    <string name="manage_downloads_no_chapters">ما لقيناش فصول منفصلة في التنزيل ده.</string>
+    <string name="manage_downloads_no_parts">ما لقيناش أجزاء منفصلة في التنزيل ده.</string>
+    <string name="manage_downloads_single_file_summary">الكتاب ده محفوظ في ملف واحد، عشان كده ما ينفعش يتمسح غير كله على بعضه.</string>
+    <string name="manage_downloads_delete_entire_manga">مسح المانجا كلها</string>
+    <string name="manage_downloads_delete_entire_novel">مسح الرواية كلها</string>
+    <string name="manage_downloads_pick_chapters">اختار الفصول للمسح</string>
+    <string name="manage_downloads_pick_parts">اختار الأجزاء للمسح</string>
+    <string name="manage_downloads_deleting">بيتمسح…</string>
+    <string name="manage_downloads_delete_failed">ما قدرناش نمسح التنزيلات المحددة</string>
+    <string name="manage_downloads_deleted_item">اتمسح «%1$s» · اتفضّت %2$s</string>
+    <string name="manage_downloads_delete_item_failed">ما قدرناش نمسح «%1$s»</string>
+    <string name="manage_downloads_nothing_to_clean">مافيش حاجة مقروءة تتنضّف</string>
+    <string name="manage_downloads_clean_failed">ما قدرناش ننضّف الفصول المقروءة</string>
+    <string name="manage_downloads_delete_chapters_failed">ما قدرناش نمسح الفصول المحددة</string>
+    <string name="manage_downloads_delete_parts_failed">ما قدرناش نمسح الأجزاء المحددة</string>
+    <string name="book_parts">الأجزاء</string>
+    <string name="book_format">كتاب</string>
+    <string name="single_book_file">كتاب كامل</string>
+    <string name="part_d_of_d">الجزء %1$d من %2$d</string>
+    <string name="no_book_parts">مافيش أجزاء</string>
+    <string name="book_parts_all">كل الأجزاء</string>
+    <string name="delete_book">مسح الكتاب</string>
+    <string name="save_book">حفظ الكتاب / الرواية</string>
+    <string name="saved_book">كتاب محفوظ</string>
+    <string name="this_book">الكتاب ده</string>
+    <string name="download_option_whole_book">الكتاب / الرواية كلها</string>
+    <string name="download_option_all_parts">كل الأجزاء (%s)</string>
+    <string name="book_parts_selection_hint">دوس مطوّل على جزء في القايمة عشان تحدد أجزاء معينة للتنزيل</string>
+    <string name="delete_read_parts">مسح الأجزاء المقروءة</string>
+    <string name="no_parts_deleted">مافيش أجزاء اتمسحت</string>
+    <string name="parts_will_removed_background">الأجزاء المحددة هتتمسح في الخلفية</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">تنزيل واحد (%1$d)</item>
+        <item quantity="other">%1$d تنزيل</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">متحدد %1$d</item>
+        <item quantity="other">متحدد %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">تمسح %1$d مانجا؟</item>
+        <item quantity="other">تمسح %1$d مانجا؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">تمسح %1$d كتاب أو رواية؟</item>
+        <item quantity="other">تمسح %1$d كتاب ورواية؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">تمسح %1$d تنزيل؟</item>
+        <item quantity="other">تمسح %1$d تنزيل؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d تنزيل هيتمسح من الجهاز ده، وهيفضّي %2$s. ده ما ينفعش يرجع.</item>
+        <item quantity="other">%1$d تنزيلات هتتمسح من الجهاز ده، وهتفضّي %2$s. ده ما ينفعش يرجع.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">مسح فصل واحد (%1$d)</item>
+        <item quantity="other">مسح %1$d فصول</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">مسح جزء واحد (%1$d)</item>
+        <item quantity="other">مسح %1$d أجزاء</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">اتمسح %1$d مانجا · اتفضّت %2$s</item>
+        <item quantity="other">اتمسح %1$d مانجا · اتفضّت %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">اتمسح %1$d كتاب أو رواية · اتفضّت %2$s</item>
+        <item quantity="other">اتمسح %1$d كتاب ورواية · اتفضّت %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">اتمسح %1$d تنزيل · اتفضّت %2$s</item>
+        <item quantity="other">اتمسح %1$d تنزيل · اتفضّت %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">ما قدرناش نمسح %1$d</item>
+        <item quantity="other">ما قدرناش نمسح %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">اتنضّف فصل مقروء واحد (%1$d)</item>
+        <item quantity="other">اتنضّف %1$d فصول مقروءة</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">اتنضّف %1$d فصل أو جزء مقروء</item>
+        <item quantity="other">اتنضّف %1$d فصول وأجزاء مقروءة</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">اتمسح فصل واحد (%1$d) · اتفضّت %2$s</item>
+        <item quantity="other">اتمسح %1$d فصول · اتفضّت %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">اتمسح جزء واحد (%1$d) · اتفضّت %2$s</item>
+        <item quantity="other">اتمسح %1$d أجزاء · اتفضّت %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">جزء واحد (%1$d)</item>
+        <item quantity="other">%1$d أجزاء</item>
+    </plurals>
 </resources>

@@ -7,4 +7,149 @@
     <string name="error_occurred">දෝෂයක් සිදුවී ඇත</string>
     <string name="history">ඉතිහාසය</string>
     <string name="favourites">ප්‍රියතමයන්</string>
+
+    <string name="manage_downloaded_content">බාගත් අන්තර්ගතය කළමනාකරණය කරන්න</string>
+    <string name="manage_downloaded_content_summary">බාගත් මංගා, පොත් සහ නවකතා බලන්න, වර්ග කරන්න සහ පිරිසිදු කරන්න</string>
+    <string name="manage_downloads_scanning">බාගත් අන්තර්ගතය පරිලෝකනය කරමින්…</string>
+    <string name="manage_downloads_empty_title">බාගත් අන්තර්ගතය නැත</string>
+    <string name="manage_downloads_empty_summary">බාගත් මංගා, පොත් සහ නවකතා මෙහි දිස්වේ, එබැවින් ඉඩ ගන්නේ මොනවාදැයි බලා එය නිදහස් කළ හැක.</string>
+    <string name="manage_downloads_hero_label">මෙම උපාංගයේ බාගෙන ඇත</string>
+    <string name="manage_downloads_type_manga">මංගා</string>
+    <string name="manage_downloads_type_books">පොත් සහ නවකතා</string>
+    <string name="manage_downloads_type_novel">නවකතාව</string>
+    <string name="manage_downloads_type_book">පොත</string>
+    <string name="manage_downloads_type_book_format">%1$s පොත</string>
+    <string name="manage_downloads_storage_split">මංගා සහ පොත් හා නවකතා මඟින් භාවිතා කරන ගබඩා ඉඩ</string>
+    <string name="manage_downloads_clean_read">කියවූ පරිච්ඡේද පිරිසිදු කරන්න</string>
+    <string name="manage_downloads_clean_read_parts">කියවූ පරිච්ඡේද සහ කොටස් පිරිසිදු කරන්න</string>
+    <string name="manage_downloads_delete_all">සියල්ල මකන්න</string>
+    <string name="manage_downloads_search_hint">බාගැනීම් සොයන්න</string>
+    <string name="manage_downloads_filter_all">සියල්ල</string>
+    <string name="manage_downloads_sort_oldest">පැරණිතම ඒවා පළමුව</string>
+    <string name="manage_downloads_sort_largest">විශාලතම</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">තෝරන්න</string>
+    <string name="manage_downloads_select_all">සියල්ල තෝරන්න</string>
+    <string name="manage_downloads_deselect_all">සියල්ල තේරීම ඉවත් කරන්න</string>
+    <string name="manage_downloads_select_item">%1$s තෝරන්න</string>
+    <string name="manage_downloads_delete_item">%1$s මකන්න</string>
+    <string name="manage_downloads_no_match_title">ගැලපෙන බාගැනීම් නැත</string>
+    <string name="manage_downloads_no_match_summary">වෙනත් සෙවුමක් හෝ වර්ගයක් උත්සාහ කරන්න.</string>
+    <string name="manage_downloads_show_everything">සියලුම බාගැනීම් පෙන්වන්න</string>
+    <string name="manage_downloads_full_book_file">සම්පූර්ණ පොත් ගොනුව</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d කියවා ඇත</string>
+    <string name="manage_downloads_manage_chapters">පරිච්ඡේද කළමනාකරණය</string>
+    <string name="manage_downloads_manage_parts">කොටස් කළමනාකරණය</string>
+    <string name="manage_downloads_show_book_file">පොත් ගොනුව පෙන්වන්න</string>
+    <string name="manage_downloads_to_free">%1$s නිදහස් කෙරේ</string>
+    <string name="manage_downloads_clear_selection">තේරීම හිස් කරන්න</string>
+    <string name="manage_downloads_delete_manga_title">මංගා මකන්නද?</string>
+    <string name="manage_downloads_delete_novel_title">නවකතාව මකන්නද?</string>
+    <string name="manage_downloads_delete_book_title">පොත මකන්නද?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” මෙම උපාංගයෙන් ඉවත් කරනු ඇත, එයින් %2$s නිදහස් වේ. මෙය ආපසු හැරවිය නොහැක.</string>
+    <string name="manage_downloads_delete_all_title">සියලුම බාගැනීම් මකන්නද?</string>
+    <string name="manage_downloads_delete_all_manga_title">බාගත් සියලුම මංගා මකන්නද?</string>
+    <string name="manage_downloads_delete_all_books_title">බාගත් සියලුම පොත් සහ නවකතා මකන්නද?</string>
+    <string name="manage_downloads_select_read">කියවූ ඒවා තෝරන්න</string>
+    <string name="manage_downloads_oldest_half">පැරණිතම අඩ</string>
+    <string name="manage_downloads_selected_of">%2$d න් %1$d ක් තෝරා ඇත</string>
+    <string name="manage_downloads_no_chapters">මෙම බාගැනීමේ වෙනම පරිච්ඡේද හමු නොවීය.</string>
+    <string name="manage_downloads_no_parts">මෙම බාගැනීමේ වෙනම කොටස් හමු නොවීය.</string>
+    <string name="manage_downloads_single_file_summary">මෙම පොත තනි ගොනුවක් ලෙස ගබඩා කර ඇති බැවින් එය සම්පූර්ණයෙන්ම පමණක් මකා දැමිය හැක.</string>
+    <string name="manage_downloads_delete_entire_manga">සම්පූර්ණ මංගා මකන්න</string>
+    <string name="manage_downloads_delete_entire_novel">සම්පූර්ණ නවකතාව මකන්න</string>
+    <string name="manage_downloads_pick_chapters">මැකීමට පරිච්ඡේද තෝරන්න</string>
+    <string name="manage_downloads_pick_parts">මැකීමට කොටස් තෝරන්න</string>
+    <string name="manage_downloads_deleting">මකමින්…</string>
+    <string name="manage_downloads_delete_failed">තෝරාගත් බාගැනීම් මැකීමට නොහැකි විය</string>
+    <string name="manage_downloads_deleted_item">“%1$s” මකන ලදී · %2$s නිදහස් විය</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s” මැකීමට නොහැකි විය</string>
+    <string name="manage_downloads_nothing_to_clean">පිරිසිදු කිරීමට කියවූ කිසිවක් නැත</string>
+    <string name="manage_downloads_clean_failed">කියවූ පරිච්ඡේද පිරිසිදු කිරීමට නොහැකි විය</string>
+    <string name="manage_downloads_delete_chapters_failed">තෝරාගත් පරිච්ඡේද මැකීමට නොහැකි විය</string>
+    <string name="manage_downloads_delete_parts_failed">තෝරාගත් කොටස් මැකීමට නොහැකි විය</string>
+    <string name="book_parts">කොටස්</string>
+    <string name="book_format">පොත</string>
+    <string name="single_book_file">සම්පූර්ණ පොත</string>
+    <string name="part_d_of_d">%2$d න් %1$d වන කොටස</string>
+    <string name="no_book_parts">කොටස් නැත</string>
+    <string name="book_parts_all">සියලුම කොටස්</string>
+    <string name="delete_book">පොත මකන්න</string>
+    <string name="save_book">පොත / නවකතාව සුරකින්න</string>
+    <string name="saved_book">සුරකින ලද පොත</string>
+    <string name="this_book">මෙම පොත</string>
+    <string name="download_option_whole_book">සම්පූර්ණ පොත / නවකතාව</string>
+    <string name="download_option_all_parts">සියලුම කොටස් (%s)</string>
+    <string name="book_parts_selection_hint">බාගැනීම සඳහා නිශ්චිත කොටස් තේරීමට ලැයිස්තුවේ කොටසක් ඔබාගෙන සිටින්න</string>
+    <string name="delete_read_parts">කියවූ කොටස් මකන්න</string>
+    <string name="no_parts_deleted">කොටස් කිසිවක් මකා නැත</string>
+    <string name="parts_will_removed_background">තෝරාගත් කොටස් පසුබිමෙන් ඉවත් කරනු ඇත</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">බාගැනීම් %1$d ක්</item>
+        <item quantity="other">බාගැනීම් %1$d ක්</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d ක් තෝරා ඇත</item>
+        <item quantity="other">%1$d ක් තෝරා ඇත</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">මංගා %1$d ක් මකන්නද?</item>
+        <item quantity="other">මංගා %1$d ක් මකන්නද?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">පොතක් හෝ නවකතාවක් %1$d ක් මකන්නද?</item>
+        <item quantity="other">පොත් සහ නවකතා %1$d ක් මකන්නද?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">බාගැනීම් %1$d ක් මකන්නද?</item>
+        <item quantity="other">බාගැනීම් %1$d ක් මකන්නද?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">බාගැනීම් %1$d ක් මෙම උපාංගයෙන් ඉවත් කරනු ඇත, එයින් %2$s නිදහස් වේ. මෙය ආපසු හැරවිය නොහැක.</item>
+        <item quantity="other">බාගැනීම් %1$d ක් මෙම උපාංගයෙන් ඉවත් කරනු ඇත, එයින් %2$s නිදහස් වේ. මෙය ආපසු හැරවිය නොහැක.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">පරිච්ඡේද %1$d ක් මකන්න</item>
+        <item quantity="other">පරිච්ඡේද %1$d ක් මකන්න</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">කොටස් %1$d ක් මකන්න</item>
+        <item quantity="other">කොටස් %1$d ක් මකන්න</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">මංගා %1$d ක් මකන ලදී · %2$s නිදහස් විය</item>
+        <item quantity="other">මංගා %1$d ක් මකන ලදී · %2$s නිදහස් විය</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">පොතක් හෝ නවකතාවක් %1$d ක් මකන ලදී · %2$s නිදහස් විය</item>
+        <item quantity="other">පොත් සහ නවකතා %1$d ක් මකන ලදී · %2$s නිදහස් විය</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">බාගැනීම් %1$d ක් මකන ලදී · %2$s නිදහස් විය</item>
+        <item quantity="other">බාගැනීම් %1$d ක් මකන ලදී · %2$s නිදහස් විය</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d ක් මැකීමට නොහැකි විය</item>
+        <item quantity="other">%1$d ක් මැකීමට නොහැකි විය</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">කියවූ පරිච්ඡේද %1$d ක් පිරිසිදු කරන ලදී</item>
+        <item quantity="other">කියවූ පරිච්ඡේද %1$d ක් පිරිසිදු කරන ලදී</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">කියවූ පරිච්ඡේදයක් හෝ කොටසක් %1$d ක් පිරිසිදු කරන ලදී</item>
+        <item quantity="other">කියවූ පරිච්ඡේද සහ කොටස් %1$d ක් පිරිසිදු කරන ලදී</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">පරිච්ඡේද %1$d ක් මකන ලදී · %2$s නිදහස් විය</item>
+        <item quantity="other">පරිච්ඡේද %1$d ක් මකන ලදී · %2$s නිදහස් විය</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">කොටස් %1$d ක් මකන ලදී · %2$s නිදහස් විය</item>
+        <item quantity="other">කොටස් %1$d ක් මකන ලදී · %2$s නිදහස් විය</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">කොටස් %1$d ක්</item>
+        <item quantity="other">කොටස් %1$d ක්</item>
+    </plurals>
 </resources>

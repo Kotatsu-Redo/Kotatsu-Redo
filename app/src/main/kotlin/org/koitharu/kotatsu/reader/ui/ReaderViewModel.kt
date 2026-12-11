@@ -32,6 +32,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.plus
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.model.LocalMangaSource
 import org.koitharu.kotatsu.core.model.MangaHistory
 import org.koitharu.kotatsu.bookmarks.domain.Bookmark
 import org.koitharu.kotatsu.bookmarks.domain.BookmarksRepository
@@ -39,6 +40,7 @@ import org.koitharu.kotatsu.core.exceptions.EmptyMangaException
 import org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException
 import org.koitharu.kotatsu.core.exceptions.resolve.CaptchaAutoResolveCoordinator
 import org.koitharu.kotatsu.core.model.getPreferredBranch
+import org.koitharu.kotatsu.core.model.isTextChapter
 import org.koitharu.kotatsu.core.nav.MangaIntent
 import org.koitharu.kotatsu.core.nav.ReaderIntent
 import org.koitharu.kotatsu.core.os.AppShortcutManager
@@ -77,6 +79,7 @@ import org.koitharu.kotatsu.parsers.util.sizeOrZero
 import org.koitharu.kotatsu.reader.domain.ChaptersLoader
 import org.koitharu.kotatsu.reader.domain.DetectReaderModeUseCase
 import org.koitharu.kotatsu.reader.domain.PageLoader
+import org.koitharu.kotatsu.reader.text.isTextBook
 import org.koitharu.kotatsu.reader.ui.config.ReaderSettings
 import org.koitharu.kotatsu.reader.ui.pager.ReaderPage
 import org.koitharu.kotatsu.reader.ui.pager.ReaderUiState
@@ -138,6 +141,10 @@ class ReaderViewModel @Inject constructor(
     val onLoadingError = MutableEventFlow<Throwable>()
     val onShowToast = MutableEventFlow<Int>()
     val onAskNsfwIncognito = MutableEventFlow<Unit>()
+
+    /** Fired once the title is known to be a book, which the text reader shows and this one cannot. */
+    val onOpenTextReader = MutableEventFlow<Unit>()
+    private var isBookHandOff = false
     val uiState = MutableStateFlow<ReaderUiState?>(null)
 
     val isIncognitoMode = MutableStateFlow(savedStateHandle.get<Boolean>(ReaderIntent.EXTRA_INCOGNITO))
@@ -267,10 +274,6 @@ class ReaderViewModel @Inject constructor(
 
     fun onStop() {
         discordRpc.clearRpc()
-    }
-
-    fun onIdle() {
-        discordRpc.setIdle()
     }
 
     fun switchMode(newMode: ReaderMode) {
@@ -426,6 +429,10 @@ class ReaderViewModel @Inject constructor(
             if (pageLoader.isPrefetchApplicable()) {
                 pageLoader.prefetch(pages.trySublist(upperPos + 1, upperPos + PREFETCH_LIMIT))
             }
+            pageLoader.predecodeAhead(
+                pages = pages.trySublist(upperPos + 1, upperPos + 3),
+                config = readerSettingsProducer.value.bitmapConfig,
+            )
         }
     }
 
@@ -462,6 +469,11 @@ class ReaderViewModel @Inject constructor(
         isIncognitoMode.value = value
         if (dontAskAgain) {
             settings.incognitoModeForNsfw = if (value) TriStateOption.ENABLED else TriStateOption.DISABLED
+        } else if (!value) {
+            val mangaId = getMangaOrNull()?.id ?: intent.mangaId
+            if (mangaId != 0L) {
+                settings.disableNsfwIncognitoFor(mangaId)
+            }
         }
     }
 
@@ -479,6 +491,13 @@ class ReaderViewModel @Inject constructor(
                     }
                     .collect { details ->
                         loadedDetails = details
+                        if (details.toManga().isTextBook()) {
+                            if (!isBookHandOff) {
+                                isBookHandOff = true
+                                onOpenTextReader.call(Unit)
+                            }
+                            return@collect
+                        }
                         if (mangaDetails.value == null) {
                             mangaDetails.value = details
                         }
@@ -504,6 +523,17 @@ class ReaderViewModel @Inject constructor(
                                 exception = e.mergeWith(exception)
                                 return@collect
                             }
+                            // A novel downloaded from a site is a local title whose chapter files hold text; only the
+                            // pages tell, so this is the earliest it can be known. Nothing is published or saved here
+                            val isLocalChapter = chaptersLoader.peekChapter(newState.chapterId)?.source == LocalMangaSource
+                            if (isLocalChapter && chaptersLoader.getPages(newState.chapterId).isTextChapter()) {
+                                isBookHandOff = true
+                                onOpenTextReader.call(Unit)
+                                return@collect
+                            }
+                        }
+                        if (isBookHandOff) {
+                            return@collect
                         }
                         mangaDetails.value = details.filterChapters(selectedBranch.value)
                         notifyStateChanged()
@@ -521,6 +551,9 @@ class ReaderViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 exception = e.mergeWith(exception)
+            }
+            if (isBookHandOff) {
+                return@launchLoadingJob
             }
             if (readingState.value == null) {
                 val loadedManga = loadedDetails // for smart cast
@@ -546,8 +579,15 @@ class ReaderViewModel @Inject constructor(
                 } ?: IllegalStateException("Unable to load manga. This should never happen. Please report")
                 onLoadingError.call(loadingError)
             } else exception?.let { e ->
-                // manga has been loaded but error occurred
-                errorEvent.call(e)
+                // manga has been loaded but error occurred; don't interrupt local reading with remote refresh errors
+                val activeChapterId = readingState.value?.chapterId
+                val isReadingLocal = activeChapterId != null &&
+                    chaptersLoader.peekChapter(activeChapterId)?.source == LocalMangaSource
+                if (!isReadingLocal) {
+                    errorEvent.call(e)
+                } else {
+                    e.printStackTraceDebug()
+                }
             }
         }
     }

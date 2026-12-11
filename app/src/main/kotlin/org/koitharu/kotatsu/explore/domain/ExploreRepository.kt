@@ -63,6 +63,81 @@ class ExploreRepository @Inject constructor(
 		throw NoSuchElementException()
 	}
 
+	/**
+	 * Picks a random manga from [source] matching the user's active [filter].
+	 * Samples across shuffled sort orders (and [fallbackCandidates] already loaded on screen)
+	 * so repeated taps vary while always honoring the selected filters.
+	 */
+	suspend fun findRandomManga(
+		source: MangaSource,
+		filter: MangaListFilter,
+		fallbackCandidates: List<Manga> = emptyList(),
+	): Manga {
+		val repository = mangaRepositoryFactory.create(source)
+		return findRandomMangaFromRepository(repository, filter, fallbackCandidates)
+	}
+
+	internal companion object {
+
+		private const val MAX_FILTERED_RANDOM_ORDERS = 5
+		private const val MAX_DETAILS_ATTEMPTS_PER_LIST = 3
+
+		internal suspend fun findRandomMangaFromRepository(
+			repository: MangaRepository,
+			filter: MangaListFilter,
+			fallbackCandidates: List<Manga> = emptyList(),
+		): Manga {
+			val orders = repository.sortOrders.ifEmpty { setOf(repository.defaultSortOrder) }
+				.shuffled()
+				.take(MAX_FILTERED_RANDOM_ORDERS)
+			val triedIds = HashSet<Long>()
+			for (order in orders) {
+				val fetched = runCatchingCancellable {
+					repository.getList(
+						offset = 0,
+						order = order,
+						filter = filter,
+					)
+				}.onFailure {
+					it.printStackTraceDebug()
+				}.getOrDefault(emptyList())
+				val candidates = if (orders.size == 1 && fallbackCandidates.size > fetched.size) {
+					(fetched + fallbackCandidates).distinctBy { it.id }
+				} else {
+					fetched
+				}
+				pickFirstWithDetails(repository, candidates, triedIds)?.let { return it }
+			}
+			if (fallbackCandidates.isNotEmpty()) {
+				pickFirstWithDetails(repository, fallbackCandidates, triedIds)?.let { return it }
+			}
+			throw NoSuchElementException()
+		}
+
+		private suspend fun pickFirstWithDetails(
+			repository: MangaRepository,
+			candidates: List<Manga>,
+			triedIds: MutableSet<Long>,
+		): Manga? {
+			if (candidates.isEmpty()) return null
+			var failedDetails = 0
+			for (manga in candidates.shuffled()) {
+				if (!triedIds.add(manga.id)) continue
+				val details = runCatchingCancellable {
+					repository.getDetails(manga)
+				}.getOrNull()
+				if (details != null) {
+					return details
+				}
+				failedDetails++
+				if (failedDetails >= MAX_DETAILS_ATTEMPTS_PER_LIST) {
+					break
+				}
+			}
+			return null
+		}
+	}
+
 	private suspend fun getList(
 		source: MangaSource,
 		tags: List<String>,

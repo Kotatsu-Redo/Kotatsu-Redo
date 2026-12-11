@@ -49,6 +49,7 @@ class ScrollTimerControlView @JvmOverloads constructor(
 
 	init {
 		binding.switchScrollTimer.setOnCheckedChangeListener(this)
+		binding.switchPace.setOnCheckedChangeListener(this)
 		binding.sliderTimer.addOnChangeListener(this)
 		binding.buttonFab.setOnClickListener(this)
 		binding.sliderTimer.setLabelFormatter(this)
@@ -75,6 +76,16 @@ class ScrollTimerControlView @JvmOverloads constructor(
 					binding.sliderTimer.valueTo,
 				)
 			}
+		}
+		settings.observeAsStateFlow(
+			scope = lifecycleOwner.lifecycleScope + Dispatchers.Default,
+			key = AppSettings.KEY_READER_AUTOSCROLL_PACE,
+			valueProducer = { isReaderAutoscrollPaced },
+		).observe(lifecycleOwner) {
+			binding.switchPace.setOnCheckedChangeListener(null)
+			binding.switchPace.isChecked = it
+			binding.switchPace.setOnCheckedChangeListener(this)
+			updateDescription()
 		}
 		settings.observeAsStateFlow(
 			scope = lifecycleOwner.lifecycleScope + Dispatchers.Default,
@@ -117,7 +128,11 @@ class ScrollTimerControlView @JvmOverloads constructor(
 	}
 
 	override fun onCheckedChanged(buttonView: CompoundButton, isChecked: Boolean) {
-		scrollTimer?.setActive(isChecked)
+		if (buttonView.id == R.id.switch_pace) {
+			settings.isReaderAutoscrollPaced = isChecked
+		} else {
+			scrollTimer?.setActive(isChecked)
+		}
 	}
 
 	override fun setVisibility(visibility: Int) {
@@ -128,6 +143,8 @@ class ScrollTimerControlView @JvmOverloads constructor(
 	fun show() {
 		setupVisibilityTransition()
 		isVisible = true
+		// Reading by hand since it was last open may have finished the learning
+		updateDescription()
 	}
 
 	fun hide() {
@@ -150,8 +167,33 @@ class ScrollTimerControlView @JvmOverloads constructor(
 	}
 
 	private fun updateDescription() {
-		val timePerPage = scrollTimer?.pageSwitchDelay ?: 0L
-		if (timePerPage <= 0L || readerMode == ReaderMode.WEBTOON) {
+		val isWebtoon = readerMode == ReaderMode.WEBTOON
+		val timer = scrollTimer
+		val pace = if (binding.switchPace.isChecked && timer != null) {
+			if (isWebtoon) timer.webtoonPace() else timer.pagedPace()
+		} else {
+			null
+		}
+		// The learned pace takes the place of the slider once there is one
+		binding.sliderTimer.isEnabled = pace?.isReady != true
+		binding.labelTimer.isEnabled = pace?.isReady != true
+		if (pace != null) {
+			val value = pace.value
+			binding.textViewDescription.text = when {
+				value == null -> context.getString(
+					if (isWebtoon) R.string.autoscroll_pace_learning_webtoon else R.string.autoscroll_pace_learning_paged,
+					pace.have,
+					pace.need,
+				)
+
+				isWebtoon -> context.getString(R.string.autoscroll_pace_following_webtoon)
+				else -> context.getString(R.string.autoscroll_pace_following_paged, value)
+			}
+			binding.textViewDescription.isVisible = true
+			return
+		}
+		val timePerPage = timer?.pageSwitchDelay ?: 0L
+		if (timePerPage <= 0L || isWebtoon) {
 			binding.textViewDescription.isVisible = false
 		} else {
 			binding.textViewDescription.text = context.getString(

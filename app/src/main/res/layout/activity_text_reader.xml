@@ -1,0 +1,522 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
+
+	<androidx.recyclerview.widget.RecyclerView
+		android:id="@+id/recycler_view"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:clipToPadding="false"
+		android:scrollbars="none" />
+
+	<androidx.viewpager2.widget.ViewPager2
+		android:id="@+id/pager_view"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:visibility="gone" />
+
+	<ProgressBar
+		android:id="@+id/progressBar"
+		style="?android:attr/progressBarStyle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="center"
+		android:visibility="gone"
+		tools:visibility="visible" />
+
+	<!--
+		Starts reading aloud, and a long press picks the voice and tone first; with the player folded away, a tap unfolds
+		it and a long press pauses or resumes
+	-->
+	<com.google.android.material.floatingactionbutton.FloatingActionButton
+		android:id="@+id/button_tts"
+		style="?floatingActionButtonSurfaceStyle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="bottom|end"
+		android:layout_margin="16dp"
+		android:contentDescription="@string/text_reader_read_aloud"
+		android:visibility="gone"
+		app:srcCompat="@drawable/ic_text_tts"
+		tools:visibility="visible" />
+
+	<!-- The player of reading aloud, or the controls of autoscroll: one at a time -->
+	<com.google.android.material.card.MaterialCardView
+		android:id="@+id/card_tools"
+		style="@style/Widget.Material3.CardView.Elevated"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_gravity="bottom|center_horizontal"
+		android:layout_marginHorizontal="12dp"
+		android:layout_marginBottom="12dp"
+		android:visibility="gone"
+		app:cardBackgroundColor="?colorSurfaceContainerHigh"
+		app:cardCornerRadius="28dp"
+		app:cardElevation="3dp"
+		tools:visibility="visible">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingTop="8dp"
+			android:paddingBottom="6dp">
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:gravity="center_vertical"
+				android:orientation="horizontal"
+				android:paddingStart="8dp"
+				android:paddingEnd="4dp">
+
+				<FrameLayout
+					android:layout_width="48dp"
+					android:layout_height="48dp">
+
+					<com.google.android.material.button.MaterialButton
+						android:id="@+id/button_tool_toggle"
+						style="?materialIconButtonFilledStyle"
+						android:layout_width="48dp"
+						android:layout_height="48dp"
+						android:layout_gravity="center"
+						android:contentDescription="@string/text_reader_speech_paused"
+						app:icon="@drawable/ic_text_pause" />
+
+					<com.google.android.material.progressindicator.CircularProgressIndicator
+						android:id="@+id/progress_tool_toggle"
+						android:layout_width="wrap_content"
+						android:layout_height="wrap_content"
+						android:layout_gravity="center"
+						android:clickable="false"
+						android:focusable="false"
+						android:indeterminate="true"
+						android:visibility="gone"
+						app:indicatorColor="?colorOnPrimary"
+						app:indicatorSize="20dp"
+						app:trackColor="@android:color/transparent"
+						app:trackThickness="2.5dp" />
+
+				</FrameLayout>
+
+				<LinearLayout
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="12dp"
+					android:layout_weight="1"
+					android:orientation="vertical">
+
+					<TextView
+						android:id="@+id/label_tool_title"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:singleLine="true"
+						android:textAppearance="?textAppearanceTitleSmall"
+						tools:text="@string/text_reader_read_aloud" />
+
+					<TextView
+						android:id="@+id/label_sleep"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:ellipsize="end"
+						android:singleLine="true"
+						android:textAppearance="?textAppearanceBodySmall"
+						android:textColor="?colorOnSurfaceVariant"
+						android:visibility="gone"
+						tools:text="Stops in 12:30"
+						tools:visibility="visible" />
+
+				</LinearLayout>
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/button_tool_sleep"
+					style="?materialIconButtonStyle"
+					android:layout_width="44dp"
+					android:layout_height="44dp"
+					android:contentDescription="@string/text_reader_sleep_timer"
+					app:icon="@drawable/ic_timer" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/button_tool_stop"
+					style="?materialIconButtonStyle"
+					android:layout_width="44dp"
+					android:layout_height="44dp"
+					android:contentDescription="@string/text_reader_stop"
+					app:icon="@drawable/ic_text_stop" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/button_tool_collapse"
+					style="?materialIconButtonStyle"
+					android:layout_width="44dp"
+					android:layout_height="44dp"
+					android:contentDescription="@string/text_reader_player_collapse"
+					app:icon="@drawable/ic_expand_more" />
+
+			</LinearLayout>
+
+			<!--
+				Reading aloud only: the voice and the tone being used (such as "Daniel · Auto"); a tap opens the sheet that
+				changes them, and the words follow what is picked there. Lined up under the title
+			-->
+			<com.google.android.material.chip.Chip
+				android:id="@+id/chip_tool_voice"
+				style="@style/Widget.Material3.Chip.Assist"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="64dp"
+				android:layout_marginEnd="16dp"
+				android:ellipsize="end"
+				android:singleLine="true"
+				android:textAppearance="?textAppearanceLabelLarge"
+				android:textColor="?colorOnSecondaryContainer"
+				android:visibility="gone"
+				app:chipBackgroundColor="?colorSecondaryContainer"
+				app:chipIcon="@drawable/ic_text_tts"
+				app:chipIconSize="18dp"
+				app:chipIconTint="?colorOnSecondaryContainer"
+				app:chipIconVisible="true"
+				app:chipStrokeWidth="0dp"
+				app:closeIcon="@drawable/ic_expand_more"
+				app:closeIconTint="?colorOnSecondaryContainer"
+				app:closeIconVisible="true"
+				tools:text="Daniel · Auto"
+				tools:visibility="visible" />
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:gravity="center_vertical"
+				android:orientation="horizontal"
+				android:paddingStart="20dp"
+				android:paddingEnd="16dp">
+
+				<ImageView
+					android:layout_width="20dp"
+					android:layout_height="20dp"
+					android:importantForAccessibility="no"
+					android:src="@drawable/ic_text_speed"
+					app:tint="?colorOnSurfaceVariant" />
+
+				<com.google.android.material.slider.Slider
+					android:id="@+id/slider_speed"
+					style="@style/Widget.Material3Expressive.Slider.Xsmall"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginHorizontal="4dp"
+					android:layout_weight="1"
+					android:contentDescription="@string/text_reader_autoscroll_speed"
+					android:stepSize="1"
+					android:valueFrom="0"
+					android:valueTo="100"
+					android:visibility="gone"
+					app:labelBehavior="gone" />
+
+				<com.google.android.material.slider.Slider
+					android:id="@+id/slider_rate"
+					style="@style/Widget.Material3Expressive.Slider.Xsmall"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginHorizontal="4dp"
+					android:layout_weight="1"
+					android:contentDescription="@string/text_reader_speech_rate_title"
+					android:stepSize="1"
+					android:valueFrom="5"
+					android:valueTo="20"
+					android:visibility="gone"
+					app:labelBehavior="gone" />
+
+				<TextView
+					android:id="@+id/label_tool"
+					style="@style/Widget.Kotatsu.TextReader.ValuePill"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					tools:text="1.0×" />
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/layout_autoscroll_pace"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:paddingHorizontal="20dp"
+				android:paddingBottom="6dp"
+				android:visibility="gone"
+				tools:visibility="visible">
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/switch_autoscroll_pace"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/autoscroll_match_pace"
+					android:textAppearance="?textAppearanceBodyMedium" />
+
+				<TextView
+					android:id="@+id/label_autoscroll_pace"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:textAppearance="?textAppearanceBodySmall"
+					android:textColor="?colorOnSurfaceVariant"
+					android:visibility="gone"
+					tools:text="Following your book reading pace."
+					tools:visibility="visible" />
+
+			</LinearLayout>
+
+		</LinearLayout>
+
+	</com.google.android.material.card.MaterialCardView>
+
+	<!-- Top transparent reader info bar (reuses manga ReaderInfoBarView) -->
+	<org.koitharu.kotatsu.reader.ui.ReaderInfoBarView
+		android:id="@+id/infoBar"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_gravity="top"
+		android:padding="6dp"
+		android:textSize="12sp"
+		android:visibility="gone"
+		tools:visibility="visible" />
+
+	<!-- Bottom docked navigation & page scrubber bar (reuses manga DockedToolbarLayout) -->
+	<com.google.android.material.dockedtoolbar.DockedToolbarLayout
+		android:id="@+id/toolbar_docked"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_gravity="bottom"
+		android:fitsSystemWindows="false"
+		android:visibility="gone"
+		app:cardBackgroundColor="?colorSurfaceContainer"
+		tools:visibility="visible">
+
+		<LinearLayout
+			android:id="@+id/scrubber_bar"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center_vertical"
+			android:minHeight="?actionBarSize"
+			android:orientation="horizontal"
+			android:paddingHorizontal="4dp">
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/button_prev_chapter"
+				style="?materialIconButtonStyle"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:contentDescription="@string/prev_chapter"
+				app:icon="@drawable/ic_prev" />
+
+			<com.google.android.material.slider.Slider
+				android:id="@+id/slider_scrubber"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:stepSize="1.0"
+				android:valueFrom="0"
+				android:valueTo="100"
+				app:labelBehavior="floating" />
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/button_next_chapter"
+				style="?materialIconButtonStyle"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:contentDescription="@string/next_chapter"
+				app:icon="@drawable/ic_next" />
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/button_options"
+				style="?materialIconButtonFilledTonalStyle"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:layout_marginStart="4dp"
+				android:contentDescription="@string/reader_settings"
+				app:icon="@drawable/ic_text_format" />
+
+		</LinearLayout>
+
+	</com.google.android.material.dockedtoolbar.DockedToolbarLayout>
+
+	<!-- Transient toast indicator (reuses manga ReaderToastView) -->
+	<org.koitharu.kotatsu.reader.ui.ReaderToastView
+		android:id="@+id/toastView"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="bottom|center_horizontal"
+		android:layout_marginBottom="20dp"
+		android:background="@drawable/bg_reader_indicator"
+		android:drawablePadding="6dp"
+		android:elevation="1000dp"
+		android:singleLine="true"
+		android:textAppearance="?attr/textAppearanceBodySmall"
+		android:theme="@style/ThemeOverlay.Material3.Dark"
+		android:visibility="gone"
+		tools:text="Brightness: 65%"
+		tools:visibility="visible" />
+
+	<com.google.android.material.appbar.AppBarLayout
+		android:id="@+id/appbar_top"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:elevation="@dimen/m3_card_elevated_elevation"
+		android:visibility="gone"
+		app:elevation="@dimen/m3_card_elevated_elevation"
+		app:liftOnScroll="false"
+		tools:visibility="visible">
+
+		<com.google.android.material.appbar.MaterialToolbar
+			android:id="@id/toolbar"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			app:popupTheme="@style/ThemeOverlay.Kotatsu"
+			tools:menu="@menu/opt_text_reader" />
+
+		<!-- Searching the book, in place of the toolbar while it is open -->
+		<LinearLayout
+			android:id="@+id/search_bar"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center_vertical"
+			android:minHeight="?actionBarSize"
+			android:orientation="horizontal"
+			android:paddingHorizontal="4dp"
+			android:visibility="gone"
+			tools:visibility="visible">
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/button_search_close"
+				style="?materialIconButtonStyle"
+				android:layout_width="48dp"
+				android:layout_height="48dp"
+				android:contentDescription="@string/close"
+				app:icon="@drawable/ic_text_back" />
+
+			<LinearLayout
+				android:layout_width="0dp"
+				android:layout_height="48dp"
+				android:layout_weight="1"
+				android:background="@drawable/bg_text_search_field"
+				android:gravity="center_vertical"
+				android:orientation="horizontal"
+				android:paddingStart="16dp"
+				android:paddingEnd="4dp">
+
+				<EditText
+					android:id="@+id/edit_search"
+					android:layout_width="0dp"
+					android:layout_height="match_parent"
+					android:layout_weight="1"
+					android:background="@null"
+					android:hint="@string/text_reader_search"
+					android:imeOptions="actionSearch|flagNoExtractUi"
+					android:importantForAutofill="no"
+					android:inputType="text"
+					android:singleLine="true"
+					android:textAppearance="?textAppearanceBodyLarge" />
+
+				<com.google.android.material.progressindicator.CircularProgressIndicator
+					android:id="@+id/progress_search"
+					style="@style/Widget.Material3.CircularProgressIndicator.ExtraSmall"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginHorizontal="6dp"
+					android:indeterminate="true"
+					android:visibility="gone"
+					tools:visibility="visible" />
+
+				<TextView
+					android:id="@+id/label_search_count"
+					style="@style/Widget.Kotatsu.TextReader.ValuePill"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginHorizontal="4dp"
+					android:minWidth="0dp"
+					android:visibility="gone"
+					tools:text="3 / 14"
+					tools:visibility="visible" />
+
+				<com.google.android.material.button.MaterialButton
+					android:id="@+id/button_search_clear"
+					style="?materialIconButtonStyle"
+					android:layout_width="40dp"
+					android:layout_height="40dp"
+					android:contentDescription="@string/clear"
+					android:visibility="gone"
+					app:icon="@drawable/ic_text_close"
+					tools:visibility="visible" />
+
+			</LinearLayout>
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/button_search_prev"
+				style="?materialIconButtonStyle"
+				android:layout_width="44dp"
+				android:layout_height="48dp"
+				android:contentDescription="@string/text_reader_search_prev"
+				android:enabled="false"
+				app:icon="@drawable/ic_text_up" />
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/button_search_next"
+				style="?materialIconButtonStyle"
+				android:layout_width="44dp"
+				android:layout_height="48dp"
+				android:contentDescription="@string/text_reader_search_next"
+				android:enabled="false"
+				app:icon="@drawable/ic_text_down" />
+
+		</LinearLayout>
+
+		<!-- The places found, below the search bar; folded away while reading one of them -->
+		<LinearLayout
+			android:id="@+id/search_results"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:visibility="gone"
+			tools:visibility="visible">
+
+			<TextView
+				android:id="@+id/label_search_header"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:paddingHorizontal="20dp"
+				android:paddingTop="4dp"
+				android:paddingBottom="4dp"
+				android:textAppearance="?textAppearanceLabelMedium"
+				android:textColor="?colorOnSurfaceVariant"
+				tools:text="Results: 14" />
+
+			<androidx.recyclerview.widget.RecyclerView
+				android:id="@+id/list_search_results"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:clipToPadding="false"
+				android:paddingBottom="8dp"
+				android:scrollbars="vertical"
+				tools:itemCount="4"
+				tools:listitem="@layout/item_text_search_result" />
+
+		</LinearLayout>
+
+		<!-- What is left to read; only there while the bars are -->
+		<TextView
+			android:id="@+id/label_time"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:paddingHorizontal="@dimen/margin_normal"
+			android:paddingBottom="@dimen/margin_small"
+			android:singleLine="true"
+			android:textAppearance="?textAppearanceBodySmall"
+			android:textColor="?colorOnSurfaceVariant"
+			android:visibility="gone"
+			tools:text="12 min left in chapter · 3 h 40 min in book"
+			tools:visibility="visible" />
+
+	</com.google.android.material.appbar.AppBarLayout>
+
+</FrameLayout>

@@ -211,7 +211,10 @@ object BitmapDecoderCompat {
 	private fun checkBitmapNotNull(bitmap: Bitmap?, format: String?): Bitmap =
 		bitmap ?: throw ImageDecodeException(null, format)
 
-	private fun decodeAvif(bytes: ByteBuffer): Bitmap {
+	private fun decodeAvif(bytes: ByteBuffer): Bitmap = decodeAvif(bytes, null)
+
+	@Blocking
+	fun decodeAvif(bytes: ByteBuffer, preferredConfig: Bitmap.Config?): Bitmap {
 		val info = Info()
 		if (!AvifDecoder.getInfo(bytes, bytes.remaining(), info)) {
 			throw ImageDecodeException(
@@ -220,13 +223,72 @@ object BitmapDecoderCompat {
 				"Requested to decode byte buffer which cannot be handled by AvifDecoder",
 			)
 		}
-		val config = if (info.depth == 8 || info.alphaPresent) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565
+		val config = when {
+			info.alphaPresent -> Bitmap.Config.ARGB_8888
+			preferredConfig == Bitmap.Config.RGB_565 -> Bitmap.Config.RGB_565
+			preferredConfig == Bitmap.Config.ARGB_8888 -> Bitmap.Config.ARGB_8888
+			info.depth == 8 -> Bitmap.Config.ARGB_8888
+			else -> Bitmap.Config.RGB_565
+		}
 		val bitmap = createBitmap(info.width, info.height, config)
-		if (!AvifDecoder.decode(bytes, bytes.remaining(), bitmap)) {
+		val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
+		if (!AvifDecoder.decode(bytes, bytes.remaining(), bitmap, threads)) {
 			bitmap.recycle()
 			throw ImageDecodeException(null, FORMAT_AVIF)
 		}
 		return bitmap
+	}
+
+	fun isPngHeader(header: ByteArray, length: Int): Boolean {
+		return length >= 8 &&
+			header[0] == 0x89.toByte() && header[1] == 0x50.toByte() &&
+			header[2] == 0x4E.toByte() && header[3] == 0x47.toByte() &&
+			header[4] == 0x0D.toByte() && header[5] == 0x0A.toByte() &&
+			header[6] == 0x1A.toByte() && header[7] == 0x0A.toByte()
+	}
+
+	@Blocking
+	fun decodeJxlBytes(bytes: ByteArray, isMutable: Boolean = false): Bitmap = decodeJxl(bytes, isMutable)
+
+	fun isWebpHeader(header: ByteArray, length: Int): Boolean {
+		return length >= 12 &&
+			header[0] == 'R'.code.toByte() && header[1] == 'I'.code.toByte() &&
+			header[2] == 'F'.code.toByte() && header[3] == 'F'.code.toByte() &&
+			header[8] == 'W'.code.toByte() && header[9] == 'E'.code.toByte() &&
+			header[10] == 'B'.code.toByte() && header[11] == 'P'.code.toByte()
+	}
+
+	fun isAvifHeader(header: ByteArray, length: Int): Boolean {
+		if (length < 16) return false
+		val size = ((header[0].toInt() and 0xFF) shl 24) or
+			((header[1].toInt() and 0xFF) shl 16) or
+			((header[2].toInt() and 0xFF) shl 8) or
+			(header[3].toInt() and 0xFF)
+		if (size < FTYP_MIN_SIZE || size > FTYP_MAX_SIZE) return false
+		if (header[4] != 'f'.code.toByte() || header[5] != 't'.code.toByte() ||
+			header[6] != 'y'.code.toByte() || header[7] != 'p'.code.toByte()
+		) {
+			return false
+		}
+		fun matchesBrand(offset: Int): Boolean {
+			if (offset + 4 > length) return false
+			return header[offset] == 'a'.code.toByte() &&
+				header[offset + 1] == 'v'.code.toByte() &&
+				header[offset + 2] == 'i'.code.toByte() &&
+				(header[offset + 3] == 'f'.code.toByte() || header[offset + 3] == 's'.code.toByte())
+		}
+		if (matchesBrand(8)) return true
+		val end = minOf(size, length)
+		var offset = 16
+		while (offset + 4 <= end) {
+			if (matchesBrand(offset)) return true
+			offset += 4
+		}
+		return false
+	}
+
+	fun isJxlHeader(header: ByteArray, length: Int): Boolean {
+		return isJxl(header.toByteString(0, minOf(length, JXL_HEADER_SIZE)))
 	}
 
 	private fun decodeJxl(bytes: ByteArray, isMutable: Boolean = false): Bitmap {

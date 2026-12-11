@@ -5,9 +5,6 @@ import android.view.View
 import androidx.annotation.CheckResult
 import androidx.collection.scatterSetOf
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
-import com.davemorrissey.labs.subscaleview.decoder.SkiaImageDecoder
-import com.davemorrissey.labs.subscaleview.decoder.SkiaImageRegionDecoder
-import com.davemorrissey.labs.subscaleview.decoder.SkiaPooledImageRegionDecoder
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -25,9 +22,10 @@ import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.ReaderBackground
 import org.koitharu.kotatsu.core.prefs.ReaderMode
 import org.koitharu.kotatsu.core.util.MediatorStateFlow
-import org.koitharu.kotatsu.core.util.ext.isLowRamDevice
 import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
+import org.koitharu.kotatsu.reader.ui.FastImageDecoder
+import org.koitharu.kotatsu.reader.ui.FastImageRegionDecoder
 
 data class ReaderSettings(
 	val zoomMode: ZoomMode,
@@ -73,13 +71,12 @@ data class ReaderSettings(
 	@CheckResult
 	fun applyBitmapConfig(ssiv: SubsamplingScaleImageView): Boolean {
 		val config = bitmapConfig
-		return if (ssiv.regionDecoderFactory.bitmapConfig != config) {
-			ssiv.regionDecoderFactory = if (ssiv.context.isLowRamDevice()) {
-				SkiaImageRegionDecoder.Factory(config)
-			} else {
-				SkiaPooledImageRegionDecoder.Factory(config)
-			}
-			ssiv.bitmapDecoderFactory = SkiaImageDecoder.Factory(config)
+		val current = ssiv.regionDecoderFactory
+		val needsFactoryUpgrade = current !is FastImageRegionDecoder.Factory &&
+			(current as? org.koitharu.kotatsu.reader.ui.erase.MaskedRegionDecoder.Factory)?.delegate !is FastImageRegionDecoder.Factory
+		return if (needsFactoryUpgrade || current.bitmapConfig != config) {
+			ssiv.regionDecoderFactory = FastImageRegionDecoder.Factory(config)
+			ssiv.bitmapDecoderFactory = FastImageDecoder.Factory(config)
 			true
 		} else {
 			false

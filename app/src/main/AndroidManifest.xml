@@ -3,6 +3,8 @@
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:tools="http://schemas.android.com/tools">
 
+	<uses-sdk tools:overrideLibrary="ai.onnxruntime" />
+
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission
@@ -21,6 +23,7 @@
 	<uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 	<uses-permission
 		android:name="android.permission.REQUEST_INSTALL_PACKAGES"
 		tools:ignore="RequestInstallPackagesPolicy" />
@@ -42,6 +45,11 @@
 		</intent>
 		<intent>
 			<action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+		</intent>
+		<!-- The Discord app must be visible to bind to its Rich Presence service (Android 11+) -->
+		<package android:name="com.discord" />
+		<intent>
+			<action android:name="com.discord.socialsdk.rpc.IDiscordRpcService" />
 		</intent>
 	</queries>
 
@@ -158,6 +166,16 @@
 				android:name="com.samsung.android.support.REMOTE_ACTION"
 				android:resource="@xml/remote_action" />
 		</activity>
+		<!-- Not exported: books reach it through the image reader, which hands them over -->
+		<activity
+			android:name="org.koitharu.kotatsu.reader.text.TextReaderActivity"
+			android:exported="false"
+			android:launchMode="singleTop" />
+
+		<service
+			android:name="org.koitharu.kotatsu.reader.text.TextSpeechService"
+			android:exported="false"
+			android:foregroundServiceType="mediaPlayback" />
 		<activity
 			android:name="org.koitharu.kotatsu.search.ui.MangaListActivity"
 			android:exported="true"
@@ -262,6 +280,12 @@
 			android:label="@string/downloads"
 			android:launchMode="singleTop" />
 		<activity android:name="org.koitharu.kotatsu.image.ui.ImageActivity" />
+		<activity
+			android:name="org.koitharu.kotatsu.opds.ui.OpdsCataloguesActivity"
+			android:label="@string/opds_catalogues" />
+		<activity
+			android:name="org.koitharu.kotatsu.opds.ui.OpdsBrowseActivity"
+			android:label="@string/opds_catalogues" />
 		<activity android:name="org.koitharu.kotatsu.favourites.ui.categories.edit.FavouritesCategoryEditActivity" />
 		<activity android:name="org.koitharu.kotatsu.explore.ui.preset.SourcePresetEditActivity" />
 		<activity
@@ -314,6 +338,16 @@
 				<data android:host="anilist-auth" />
 				<data android:host="mal-auth" />
 				<data android:host="kitsu-auth" />
+				<data android:host="mangabaka-auth" />
+				<data android:host="hardcover-auth" />
+			</intent-filter>
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+
+				<data android:scheme="app.kotatsuredo" />
 			</intent-filter>
 
 		</activity>
@@ -332,8 +366,29 @@
 			</intent-filter>
 		</activity>
 		<activity
+			android:name="org.koitharu.kotatsu.scrobbling.hardcover.ui.HardcoverAuthActivity"
+			android:exported="false"
+			android:label="@string/hardcover" />
+		<activity
 			android:name="org.koitharu.kotatsu.stats.ui.StatsActivity"
 			android:label="@string/reading_stats" />
+		<activity
+			android:name="org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillActivity"
+			android:exported="false"
+			android:label="@string/tracker_backfill" />
+		<activity
+			android:name="org.koitharu.kotatsu.scrobbling.common.ui.importer.TrackerImportActivity"
+			android:exported="false"
+			android:label="@string/tracker_import" />
+		<activity
+			android:name="org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsActivity"
+			android:exported="false"
+			android:label="@string/manage_downloaded_content" />
+		<activity
+			android:name="org.koitharu.kotatsu.wrap.ui.WrapActivity"
+			android:exported="false"
+			android:label="@string/wrap"
+			android:theme="@style/Theme.Kotatsu.Wrap" />
 		<activity
 			android:name="org.koitharu.kotatsu.alternatives.ui.AlternativesActivity"
 			android:label="@string/alternatives" />
@@ -364,10 +419,6 @@
 				<data android:mimeType="image/*" />
 			</intent-filter>
 		</activity>
-		<activity
-			android:name="org.koitharu.kotatsu.scrobbling.discord.ui.DiscordAuthActivity"
-			android:label="@string/discord" />
-
 		<service
 			android:name="androidx.work.impl.foreground.SystemForegroundService"
 			android:foregroundServiceType="dataSync"

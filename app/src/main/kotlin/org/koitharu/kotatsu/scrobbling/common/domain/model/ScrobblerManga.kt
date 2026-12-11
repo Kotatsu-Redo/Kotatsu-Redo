@@ -9,6 +9,10 @@ data class ScrobblerManga(
 	val cover: String?,
 	val url: String,
 	val isBestMatch: Boolean,
+	val extraTitles: List<String> = emptyList(),
+	val isNovel: Boolean = false,
+	val popularity: Int = 0,
+	val externalIds: Map<ScrobblerService, Long> = emptyMap(),
 ) : ListModel {
 
 	override fun areItemsTheSame(other: ListModel): Boolean {

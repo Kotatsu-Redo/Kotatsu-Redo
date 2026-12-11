@@ -38,6 +38,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.internal.closeQuietly
 import okio.IOException
 import okio.buffer
@@ -46,7 +47,9 @@ import okio.use
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.image.BitmapDecoderCompat
 import org.koitharu.kotatsu.core.model.ids
+import org.koitharu.kotatsu.core.exceptions.NotTextChapterException
 import org.koitharu.kotatsu.core.model.isLocal
+import org.koitharu.kotatsu.core.model.isTextContent
 import org.koitharu.kotatsu.core.network.MangaHttpClient
 import org.koitharu.kotatsu.core.network.imageproxy.ImageProxyInterceptor
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
@@ -81,6 +84,7 @@ import org.koitharu.kotatsu.local.data.LocalStorageChanges
 import org.koitharu.kotatsu.local.data.PageCache
 import org.koitharu.kotatsu.local.data.TempFileFilter
 import org.koitharu.kotatsu.local.data.input.LocalMangaParser
+import org.koitharu.kotatsu.local.data.output.DownloadIntegrity
 import org.koitharu.kotatsu.local.data.output.LocalMangaOutput
 import org.koitharu.kotatsu.local.domain.MangaLock
 import org.koitharu.kotatsu.local.domain.model.LocalManga
@@ -93,6 +97,9 @@ import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.requireBody
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.reader.domain.PageLoader
+import org.koitharu.kotatsu.reader.text.ChapterAddress
+import org.koitharu.kotatsu.reader.text.OfflineChapterHtml
+import org.koitharu.kotatsu.reader.text.RemoteText
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -133,14 +140,13 @@ class DownloadWorker @AssistedInject constructor(
 		setForeground(getForegroundInfo())
 		val manga = mangaDataRepository.findMangaById(task.mangaId, withChapters = true) ?: return Result.failure()
 		publishState(DownloadState(manga = manga, isIndeterminate = true).also { lastPublishedState = it })
-		val downloadedIds = getDoneChapters(manga)
 		return try {
 			val pausingHandle = PausingHandle()
 			if (task.isPaused) {
 				pausingHandle.pause()
 			}
 			withContext(pausingHandle) {
-				downloadMangaImpl(manga, task, downloadedIds)
+				downloadMangaImpl(manga, task)
 			}
 			Result.success(currentState.toWorkData())
 		} catch (_: CancellationException) {
@@ -182,12 +188,11 @@ class DownloadWorker @AssistedInject constructor(
 	private suspend fun downloadMangaImpl(
 		subject: Manga,
 		task: DownloadTask,
-		excludedIds: Set<Long>,
 	) {
 		var manga = subject
-		val chaptersToSkip = excludedIds.toMutableSet()
 		val pausingReceiver = PausingReceiver(id, PausingHandle.current())
 		mangaLock.withLock(manga) {
+			val chaptersToSkip = getDoneChapters(manga).toMutableSet()
 			ContextCompat.registerReceiver(
 				applicationContext,
 				pausingReceiver,
@@ -212,65 +217,117 @@ class DownloadWorker @AssistedInject constructor(
 				)
 				val coverUrl = mangaDetails.largeCoverUrl.ifNullOrEmpty { mangaDetails.coverUrl }
 				if (!coverUrl.isNullOrEmpty()) {
-					downloadFile(coverUrl, destination, repo.source, tempFiles).let { file ->
-						output.addCover(file, getMediaType(coverUrl, file))
-						file.deleteAwait()
-					}
+					runCatchingCancellable {
+						runFailsafe {
+							downloadFile(coverUrl, destination, repo.source, tempFiles).let { file ->
+								try {
+									output.addCover(file, getMediaType(coverUrl, file))
+								} finally {
+									tempFiles.remove(file)
+									file.deleteAwait()
+								}
+							}
+						}
+					}.onFailure(Throwable::printStackTraceDebug)
 				}
 				val chapters = getChapters(mangaDetails, task)
+				// Novels and books are stored as one HTML document per chapter instead of pages of images
+				val isText = manga.isTextContent()
 				for ((chapterIndex, chapter) in chapters.withIndex()) {
 					checkIsPaused()
 					if (chaptersToSkip.remove(chapter.value.id)) {
 						publishState(currentState.copy(downloadedChapters = currentState.downloadedChapters + 1))
 						continue
 					}
-					val pages = runFailsafe {
-						repo.getPages(chapter.value)
-					} ?: continue
-					val pageCounter = AtomicInteger(0)
-					channelFlow {
-						val semaphore = Semaphore(MAX_PAGES_PARALLELISM)
-						for ((pageIndex, page) in pages.withIndex()) {
-							checkIsPaused()
-							launch {
-								semaphore.withPermit {
-									runFailsafe {
-										val url = repo.getPageUrl(page)
-										val file = cache[url]
-											?: downloadFile(url, destination, repo.source, tempFiles)
-										output.addPage(
-											chapter = chapter,
-											file = file,
-											pageNumber = pageIndex,
-											type = getMediaType(url, file),
-										)
-										if (file.extension == "tmp") {
-											file.deleteAwait()
+					if (isText) {
+						if (!downloadTextChapter(repo, mangaDetails, chapter, output, destination, tempFiles, chapters.size, chapterIndex)) {
+							output.discardChapter(chapter.value)
+							continue
+						}
+					} else {
+						val pages = runFailsafe {
+							repo.getPages(chapter.value).also {
+								if (it.isEmpty()) {
+									throw IOException("Chapter ${chapter.value.id} has no pages")
+								}
+							}
+						} ?: continue
+						val pageCounter = AtomicInteger(0)
+						val stagedPages = arrayOfNulls<StagedPage>(pages.size)
+						try {
+							channelFlow {
+								val semaphore = Semaphore(MAX_PAGES_PARALLELISM)
+								for ((pageIndex, page) in pages.withIndex()) {
+									checkIsPaused()
+									launch {
+										semaphore.withPermit {
+											val staged = runFailsafe {
+												val url = repo.getPageUrl(page)
+												val cached = cache[url]?.takeIf { candidate ->
+													runCatching {
+														withContext(Dispatchers.IO) {
+															DownloadIntegrity.verifyImageFile(candidate)
+														}
+													}.isSuccess
+												}
+												val file = cached ?: downloadFile(url, destination, repo.source, tempFiles)
+												StagedPage(
+													file = file,
+													type = getMediaType(url, file),
+													isTemp = cached == null,
+												)
+											}
+											if (staged != null) {
+												stagedPages[pageIndex] = staged
+											}
+											send(pageIndex)
 										}
 									}
-									send(pageIndex)
+								}
+							}.map {
+								DownloadProgress(
+									totalChapters = chapters.size,
+									currentChapter = chapterIndex,
+									totalPages = pages.size,
+									currentPage = pageCounter.getAndIncrement(),
+								)
+							}.withTicker(2L, TimeUnit.SECONDS).collect { progress ->
+								publishState(
+									currentState.copy(
+										totalChapters = progress.totalChapters,
+										currentChapter = progress.currentChapter,
+										totalPages = progress.totalPages,
+										currentPage = progress.currentPage,
+										isIndeterminate = false,
+										eta = etaEstimator.getEta(),
+										isStuck = etaEstimator.isStuck(),
+									),
+								)
+							}
+							// Never save or index an incomplete chapter if any page was skipped or failed
+							if (stagedPages.any { it == null }) {
+								output.discardChapter(chapter.value)
+								continue
+							}
+							for (pageIndex in stagedPages.indices) {
+								val staged = checkNotNull(stagedPages[pageIndex])
+								output.addPage(
+									chapter = chapter,
+									file = staged.file,
+									pageNumber = pageIndex,
+									type = staged.type,
+								)
+							}
+						} finally {
+							withContext(NonCancellable) {
+								for (staged in stagedPages) {
+									if (staged != null && staged.isTemp) {
+										tempFiles.remove(staged.file)
+										staged.file.deleteAwait()
+									}
 								}
 							}
 						}
-					}.map {
-						DownloadProgress(
-							totalChapters = chapters.size,
-							currentChapter = chapterIndex,
-							totalPages = pages.size,
-							currentPage = pageCounter.getAndIncrement(),
-						)
-					}.withTicker(2L, TimeUnit.SECONDS).collect { progress ->
-						publishState(
-							currentState.copy(
-								totalChapters = progress.totalChapters,
-								currentChapter = progress.currentChapter,
-								totalPages = progress.totalPages,
-								currentPage = progress.currentPage,
-								isIndeterminate = false,
-								eta = etaEstimator.getEta(),
-								isStuck = etaEstimator.isStuck(),
-							),
-						)
 					}
 					if (output.flushChapter(chapter.value)) {
 						runCatchingCancellable {
@@ -306,11 +363,110 @@ class DownloadWorker @AssistedInject constructor(
 		}
 	}
 
+	/**
+	 * Stores a chapter of a novel or book as one HTML page, with its pictures inside. A network error is handled by
+	 * [runFailsafe] for the whole chapter, so that a chapter is never kept with some of its pictures missing for that
+	 * reason.
+	 *
+	 * @return false if the chapter was skipped
+	 */
+	private suspend fun downloadTextChapter(
+		repo: MangaRepository,
+		manga: Manga,
+		chapter: IndexedValue<MangaChapter>,
+		output: LocalMangaOutput,
+		destination: File,
+		tempFiles: MutableCollection<File>,
+		totalChapters: Int,
+		chapterIndex: Int,
+	): Boolean {
+		runFailsafe {
+			val page = repo.getPages(chapter.value).firstOrNull()
+				?: throw NotTextChapterException("Chapter ${chapter.value.url} has no pages")
+			val address = repo.getPageUrl(page)
+			val raw = RemoteText.decodeDataUrl(address)
+				?: throw NotTextChapterException("Chapter ${chapter.value.url} is not text: ${address.take(80)}")
+			val publicUrl = ChapterAddress.publicUrl(manga, repo, page, chapter.value)
+			val html = OfflineChapterHtml.build(raw, publicUrl) { url -> fetchChapterImage(url, repo.source) }
+			val file = destination.createTempFile("html")
+			tempFiles += file
+			withContext(Dispatchers.IO) {
+				file.writeText(html, Charsets.UTF_8)
+			}
+			output.addPage(
+				chapter = chapter,
+				file = file,
+				pageNumber = 0,
+				type = MimeTypes.HTML,
+			)
+			file.deleteAwait()
+		} ?: return false
+		publishState(
+			currentState.copy(
+				totalChapters = totalChapters,
+				currentChapter = chapterIndex,
+				totalPages = 1,
+				currentPage = 0,
+				isIndeterminate = false,
+				eta = etaEstimator.getEta(),
+				isStuck = etaEstimator.isStuck(),
+			),
+		)
+		return true
+	}
+
+	/**
+	 * A picture of a chapter, or null when the site has none to give (an error status, a file that is not a picture or
+	 * is too large). A network failure is thrown.
+	 */
+	private suspend fun fetchChapterImage(url: String, source: MangaSource): OfflineChapterHtml.Image? {
+		val request = try {
+			PageLoader.createPageRequest(url, source)
+		} catch (e: IllegalArgumentException) {
+			return null
+		}
+		// The chapter's text came through just before, so the network is up: a picture that keeps failing is that
+		// picture's own problem (a dead image host, or an error status the image proxy throws), and the chapter is
+		// kept without it rather than held back, which would leave skipping the whole chapter as the only way on
+		for (attempt in 1..MAX_IMAGE_ATTEMPTS) {
+			try {
+				return fetchChapterImageOnce(request, source)
+			} catch (e: IOException) {
+				e.printStackTraceDebug()
+				if (attempt < MAX_IMAGE_ATTEMPTS) {
+					delay(DOWNLOAD_ERROR_DELAY)
+				}
+			}
+		}
+		return null
+	}
+
+	private suspend fun fetchChapterImageOnce(request: Request, source: MangaSource): OfflineChapterHtml.Image? {
+		slowdownDispatcher.delay(source)
+		return imageProxyInterceptor.interceptPageRequest(request, okHttp).use { response ->
+			val body = response.body
+			val type = response.header("Content-Type")
+			if (!response.isSuccessful || body == null || !RemoteText.isImageContentType(type)) {
+				return@use null
+			}
+			if (body.contentLength() > OfflineChapterHtml.MAX_IMAGE_BYTES) {
+				return@use null
+			}
+			// Without a length the body is read only as far as the limit, and one byte more says it is too large
+			val bytes = withContext(Dispatchers.IO) {
+				val bodySource = body.source()
+				bodySource.request(OfflineChapterHtml.MAX_IMAGE_BYTES + 1)
+				if (bodySource.buffer.size > OfflineChapterHtml.MAX_IMAGE_BYTES) null else bodySource.readByteArray()
+			}
+			bytes?.let { OfflineChapterHtml.Image(type, it) }
+		}
+	}
+
 	private suspend fun <R> runFailsafe(
 		block: suspend () -> R,
 	): R? {
 		checkIsPaused()
-		var countDown = MAX_FAILSAFE_ATTEMPTS
+		var attempt = 0
 		failsafe@ while (true) {
 			try {
 				return block()
@@ -318,9 +474,9 @@ class DownloadWorker @AssistedInject constructor(
 				val retryDelay = if (e is TooManyRequestExceptions) {
 					e.getRetryDelay()
 				} else {
-					DOWNLOAD_ERROR_DELAY
+					retryDelayMs(attempt)
 				}
-				if (countDown <= 0 || retryDelay < 0 || retryDelay > MAX_RETRY_DELAY) {
+				if (attempt >= MAX_FAILSAFE_ATTEMPTS || retryDelay < 0 || retryDelay > MAX_RETRY_DELAY) {
 					val pausingHandle = PausingHandle.current()
 					if (pausingHandle.skipAllErrors()) {
 						return null
@@ -334,7 +490,7 @@ class DownloadWorker @AssistedInject constructor(
 							isStuck = false,
 						),
 					)
-					countDown = MAX_FAILSAFE_ATTEMPTS
+					attempt = 0
 					pausingHandle.pause()
 					try {
 						pausingHandle.awaitResumed()
@@ -345,7 +501,7 @@ class DownloadWorker @AssistedInject constructor(
 						publishState(currentState.copy(isPaused = false, error = null, errorMessage = null))
 					}
 				} else {
-					countDown--
+					attempt++
 					delay(retryDelay)
 				}
 			}
@@ -391,7 +547,11 @@ class DownloadWorker @AssistedInject constructor(
 						it.writeAllCancellable(input)
 					}
 				}
+				withContext(Dispatchers.IO) {
+					DownloadIntegrity.verifyImageFile(file)
+				}
 			} catch (e: Exception) {
+				tempFiles.remove(file)
 				file.delete()
 				throw e
 			}
@@ -405,15 +565,30 @@ class DownloadWorker @AssistedInject constructor(
 				var file: File? = null
 				try {
 					response.requireBody().use { body ->
-						file = destination.createTempFile(
+						val expectedLength = body.contentLength()
+						val tmp = destination.createTempFile(
 							ext = MimeTypes.getExtension(body.contentType()?.toMimeType())
-						).also { tempFiles += it }
-						file.sink(append = false).buffer().use {
+						).also {
+							file = it
+							tempFiles += it
+						}
+						val written = tmp.sink(append = false).buffer().use {
 							it.writeAllCancellable(body.source())
+						}
+						withContext(Dispatchers.IO) {
+							if (expectedLength >= 0L && written != expectedLength) {
+								throw IOException(
+									"Incomplete download: expected $expectedLength bytes, got $written",
+								)
+							}
+							DownloadIntegrity.verifyImageFile(tmp, expectedLength)
 						}
 					}
 				} catch (e: Exception) {
-					file?.delete()
+					file?.let {
+						tempFiles.remove(it)
+						it.delete()
+					}
 					throw e
 				}
 				checkNotNull(file)
@@ -585,12 +760,23 @@ class DownloadWorker @AssistedInject constructor(
 			.build()
 	}
 
-	private companion object {
+	private data class StagedPage(
+		val file: File,
+		val type: MimeType?,
+		val isTemp: Boolean,
+	)
 
-		const val MAX_FAILSAFE_ATTEMPTS = 2
+	internal companion object {
+
+		const val MAX_FAILSAFE_ATTEMPTS = 5
+		const val MAX_IMAGE_ATTEMPTS = 3
 		const val MAX_PAGES_PARALLELISM = 4
-		const val DOWNLOAD_ERROR_DELAY = 2_000L
+		const val DOWNLOAD_ERROR_DELAY = 1_500L
+		const val MAX_BACKOFF_DELAY = 30_000L
 		const val MAX_RETRY_DELAY = 7_200_000L // 2 hours
 		const val TAG = "download"
+
+		internal fun retryDelayMs(attempt: Int): Long =
+			(DOWNLOAD_ERROR_DELAY * (1L shl attempt.coerceIn(0, 4))).coerceAtMost(MAX_BACKOFF_DELAY)
 	}
 }

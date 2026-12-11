@@ -27,6 +27,8 @@ sealed class LocalMangaOutput(
 
 	abstract suspend fun flushChapter(chapter: MangaChapter): Boolean
 
+	abstract suspend fun discardChapter(chapter: MangaChapter)
+
 	abstract suspend fun finish()
 
 	abstract suspend fun cleanup()
@@ -90,7 +92,10 @@ sealed class LocalMangaOutput(
 						!onlyIfExists -> when (format) {
 							DownloadFormat.AUTOMATIC -> null
 							DownloadFormat.SINGLE_CBZ -> LocalMangaZipOutput(zip, manga)
-							DownloadFormat.MULTIPLE_CBZ -> LocalMangaDirOutput(dir, manga)
+							DownloadFormat.MULTIPLE_CBZ -> {
+								dir.mkdirs()
+								LocalMangaDirOutput(dir, manga)
+							}
 						}
 
 						else -> null

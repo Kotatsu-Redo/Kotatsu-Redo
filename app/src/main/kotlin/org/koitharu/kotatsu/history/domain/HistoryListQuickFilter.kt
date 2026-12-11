@@ -28,8 +28,12 @@ class HistoryListQuickFilter @Inject constructor(
 		if (!settings.isNsfwContentDisabled) {
 			add(ListFilterOption.Macro.NSFW)
 		}
-		repository.getPopularTags(3).mapTo(this) {
-			ListFilterOption.Tag(it)
+		val popularTags = repository.findPopularTagTitles(3)
+		if (popularTags.isNotEmpty()) {
+			add(ListFilterOption.Genres)
+			popularTags.mapTo(this) {
+				ListFilterOption.TagTitle(it)
+			}
 		}
 		repository.getPopularSources(3).mapTo(this) {
 			ListFilterOption.Source(it)

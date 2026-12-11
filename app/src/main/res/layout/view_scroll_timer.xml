@@ -73,6 +73,19 @@
 		app:layout_constraintStart_toEndOf="@id/label_timer"
 		app:layout_constraintTop_toBottomOf="@id/switch_scroll_timer" />
 
+	<com.google.android.material.materialswitch.MaterialSwitch
+		android:id="@+id/switch_pace"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/margin_normal"
+		android:ellipsize="end"
+		android:singleLine="true"
+		android:text="@string/autoscroll_match_pace"
+		android:textAppearance="?attr/textAppearanceTitleSmall"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/slider_timer" />
+
 	<TextView
 		android:id="@+id/textView_description"
 		android:layout_width="0dp"
@@ -82,7 +95,7 @@
 		android:textAppearance="?textAppearanceBodySmall"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@id/slider_timer"
+		app:layout_constraintTop_toBottomOf="@id/switch_pace"
 		tools:text="@string/page_switch_timer" />
 
 	<CheckedTextView

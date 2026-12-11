@@ -534,4 +534,149 @@
     <string name="appwidget_recent_description">Τα πρόσφατα διαβασμένα manga σου</string>
     <string name="clear_cookies_summary">Μπορεί να βοηθήσει σε περίπτωση κάποιων προβλημάτων. Όλες οι εξουσιοδοτήσεις θα ανακληθούν</string>
     <string name="category_hidden_done">Αυτή η κατηγορία αποκρύφτηκε από την αρχική οθόνη και είναι προσβάσιμη μέσω του Μενού → Διαχείριση κατηγοριών</string>
+
+    <string name="manage_downloaded_content">Διαχείριση ληφθέντος περιεχομένου</string>
+    <string name="manage_downloaded_content_summary">Περιηγηθείτε, ταξινομήστε και καθαρίστε ληφθέντα manga, βιβλία και μυθιστορήματα</string>
+    <string name="manage_downloads_scanning">Σάρωση ληφθέντος περιεχομένου…</string>
+    <string name="manage_downloads_empty_title">Δεν υπάρχει ληφθέν περιεχόμενο</string>
+    <string name="manage_downloads_empty_summary">Τα ληφθέντα manga, βιβλία και μυθιστορήματα εμφανίζονται εδώ, ώστε να βλέπετε τι καταλαμβάνει χώρο και να τον ελευθερώνετε.</string>
+    <string name="manage_downloads_hero_label">Ληφθέντα σε αυτή τη συσκευή</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Βιβλία &amp; μυθιστορήματα</string>
+    <string name="manage_downloads_type_novel">Μυθιστόρημα</string>
+    <string name="manage_downloads_type_book">Βιβλίο</string>
+    <string name="manage_downloads_type_book_format">Βιβλίο %1$s</string>
+    <string name="manage_downloads_storage_split">Αποθηκευτικός χώρος που χρησιμοποιείται από manga και από βιβλία &amp; μυθιστορήματα</string>
+    <string name="manage_downloads_clean_read">Καθαρισμός αναγνωσμένων κεφαλαίων</string>
+    <string name="manage_downloads_clean_read_parts">Καθαρισμός αναγνωσμένων κεφαλαίων &amp; μερών</string>
+    <string name="manage_downloads_delete_all">Διαγραφή όλων</string>
+    <string name="manage_downloads_search_hint">Αναζήτηση λήψεων</string>
+    <string name="manage_downloads_filter_all">Όλα</string>
+    <string name="manage_downloads_sort_oldest">Παλαιότερα πρώτα</string>
+    <string name="manage_downloads_sort_largest">Μεγαλύτερα</string>
+    <string name="manage_downloads_sort_title">Α–Ω</string>
+    <string name="manage_downloads_select">Επιλογή</string>
+    <string name="manage_downloads_select_all">Επιλογή όλων</string>
+    <string name="manage_downloads_deselect_all">Αποεπιλογή όλων</string>
+    <string name="manage_downloads_select_item">Επιλογή %1$s</string>
+    <string name="manage_downloads_delete_item">Διαγραφή %1$s</string>
+    <string name="manage_downloads_no_match_title">Δεν υπάρχουν αντίστοιχες λήψεις</string>
+    <string name="manage_downloads_no_match_summary">Δοκιμάστε άλλη αναζήτηση ή τύπο.</string>
+    <string name="manage_downloads_show_everything">Εμφάνιση όλων των λήψεων</string>
+    <string name="manage_downloads_full_book_file">Πλήρες αρχείο βιβλίου</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d αναγνωσμένα</string>
+    <string name="manage_downloads_manage_chapters">Διαχείριση κεφαλαίων</string>
+    <string name="manage_downloads_manage_parts">Διαχείριση μερών</string>
+    <string name="manage_downloads_show_book_file">Εμφάνιση αρχείου βιβλίου</string>
+    <string name="manage_downloads_to_free">%1$s προς αποδέσμευση</string>
+    <string name="manage_downloads_clear_selection">Εκκαθάριση επιλογής</string>
+    <string name="manage_downloads_delete_manga_title">Διαγραφή manga;</string>
+    <string name="manage_downloads_delete_novel_title">Διαγραφή μυθιστορήματος;</string>
+    <string name="manage_downloads_delete_book_title">Διαγραφή βιβλίου;</string>
+    <string name="manage_downloads_delete_item_message">Το «%1$s» θα αφαιρεθεί από αυτή τη συσκευή, ελευθερώνοντας %2$s. Αυτή η ενέργεια δεν αναιρείται.</string>
+    <string name="manage_downloads_delete_all_title">Διαγραφή όλων των λήψεων;</string>
+    <string name="manage_downloads_delete_all_manga_title">Διαγραφή όλων των ληφθέντων manga;</string>
+    <string name="manage_downloads_delete_all_books_title">Διαγραφή όλων των ληφθέντων βιβλίων &amp; μυθιστορημάτων;</string>
+    <string name="manage_downloads_select_read">Επιλογή αναγνωσμένων</string>
+    <string name="manage_downloads_oldest_half">Παλαιότερο μισό</string>
+    <string name="manage_downloads_selected_of">Επιλέχθηκαν %1$d από %2$d</string>
+    <string name="manage_downloads_no_chapters">Δεν βρέθηκαν ξεχωριστά κεφάλαια σε αυτή τη λήψη.</string>
+    <string name="manage_downloads_no_parts">Δεν βρέθηκαν ξεχωριστά μέρη σε αυτή τη λήψη.</string>
+    <string name="manage_downloads_single_file_summary">Αυτό το βιβλίο είναι αποθηκευμένο ως ένα αρχείο, οπότε μπορεί να διαγραφεί μόνο ολόκληρο.</string>
+    <string name="manage_downloads_delete_entire_manga">Διαγραφή ολόκληρου του manga</string>
+    <string name="manage_downloads_delete_entire_novel">Διαγραφή ολόκληρου του μυθιστορήματος</string>
+    <string name="manage_downloads_pick_chapters">Επιλέξτε κεφάλαια για διαγραφή</string>
+    <string name="manage_downloads_pick_parts">Επιλέξτε μέρη για διαγραφή</string>
+    <string name="manage_downloads_deleting">Διαγραφή…</string>
+    <string name="manage_downloads_delete_failed">Δεν ήταν δυνατή η διαγραφή των επιλεγμένων λήψεων</string>
+    <string name="manage_downloads_deleted_item">Διαγράφηκε το «%1$s» · ελευθερώθηκαν %2$s</string>
+    <string name="manage_downloads_delete_item_failed">Δεν ήταν δυνατή η διαγραφή του «%1$s»</string>
+    <string name="manage_downloads_nothing_to_clean">Δεν υπάρχει αναγνωσμένο περιεχόμενο για καθαρισμό</string>
+    <string name="manage_downloads_clean_failed">Δεν ήταν δυνατός ο καθαρισμός των αναγνωσμένων κεφαλαίων</string>
+    <string name="manage_downloads_delete_chapters_failed">Δεν ήταν δυνατή η διαγραφή των επιλεγμένων κεφαλαίων</string>
+    <string name="manage_downloads_delete_parts_failed">Δεν ήταν δυνατή η διαγραφή των επιλεγμένων μερών</string>
+    <string name="book_parts">Μέρη</string>
+    <string name="book_format">Βιβλίο</string>
+    <string name="single_book_file">Πλήρες βιβλίο</string>
+    <string name="part_d_of_d">Μέρος %1$d από %2$d</string>
+    <string name="no_book_parts">Χωρίς μέρη</string>
+    <string name="book_parts_all">Όλα τα μέρη</string>
+    <string name="delete_book">Διαγραφή βιβλίου</string>
+    <string name="save_book">Αποθήκευση βιβλίου / μυθιστορήματος</string>
+    <string name="saved_book">Αποθηκευμένο βιβλίο</string>
+    <string name="this_book">Αυτό το βιβλίο</string>
+    <string name="download_option_whole_book">Ολόκληρο βιβλίο / μυθιστόρημα</string>
+    <string name="download_option_all_parts">Όλα τα μέρη (%s)</string>
+    <string name="book_parts_selection_hint">Πατήστε παρατεταμένα ένα μέρος στη λίστα για να επιλέξετε συγκεκριμένα μέρη για λήψη</string>
+    <string name="delete_read_parts">Διαγραφή αναγνωσμένων μερών</string>
+    <string name="no_parts_deleted">Δεν διαγράφηκαν μέρη</string>
+    <string name="parts_will_removed_background">Τα επιλεγμένα μέρη θα αφαιρεθούν στο παρασκήνιο</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d λήψη</item>
+        <item quantity="other">%1$d λήψεις</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d επιλεγμένο</item>
+        <item quantity="other">%1$d επιλεγμένα</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Διαγραφή %1$d manga;</item>
+        <item quantity="other">Διαγραφή %1$d manga;</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Διαγραφή %1$d βιβλίου ή μυθιστορήματος;</item>
+        <item quantity="other">Διαγραφή %1$d βιβλίων &amp; μυθιστορημάτων;</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Διαγραφή %1$d λήψης;</item>
+        <item quantity="other">Διαγραφή %1$d λήψεων;</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d λήψη θα αφαιρεθεί από αυτή τη συσκευή, ελευθερώνοντας %2$s. Αυτή η ενέργεια δεν αναιρείται.</item>
+        <item quantity="other">%1$d λήψεις θα αφαιρεθούν από αυτή τη συσκευή, ελευθερώνοντας %2$s. Αυτή η ενέργεια δεν αναιρείται.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Διαγραφή %1$d κεφαλαίου</item>
+        <item quantity="other">Διαγραφή %1$d κεφαλαίων</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Διαγραφή %1$d μέρους</item>
+        <item quantity="other">Διαγραφή %1$d μερών</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Διαγράφηκε %1$d manga · ελευθερώθηκαν %2$s</item>
+        <item quantity="other">Διαγράφηκαν %1$d manga · ελευθερώθηκαν %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Διαγράφηκε %1$d βιβλίο ή μυθιστόρημα · ελευθερώθηκαν %2$s</item>
+        <item quantity="other">Διαγράφηκαν %1$d βιβλία &amp; μυθιστορήματα · ελευθερώθηκαν %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Διαγράφηκε %1$d λήψη · ελευθερώθηκαν %2$s</item>
+        <item quantity="other">Διαγράφηκαν %1$d λήψεις · ελευθερώθηκαν %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">Δεν ήταν δυνατή η διαγραφή του %1$d</item>
+        <item quantity="other">Δεν ήταν δυνατή η διαγραφή των %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Καθαρίστηκε %1$d αναγνωσμένο κεφάλαιο</item>
+        <item quantity="other">Καθαρίστηκαν %1$d αναγνωσμένα κεφάλαια</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Καθαρίστηκε %1$d αναγνωσμένο κεφάλαιο ή μέρος</item>
+        <item quantity="other">Καθαρίστηκαν %1$d αναγνωσμένα κεφάλαια &amp; μέρη</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Διαγράφηκε %1$d κεφάλαιο · ελευθερώθηκαν %2$s</item>
+        <item quantity="other">Διαγράφηκαν %1$d κεφάλαια · ελευθερώθηκαν %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Διαγράφηκε %1$d μέρος · ελευθερώθηκαν %2$s</item>
+        <item quantity="other">Διαγράφηκαν %1$d μέρη · ελευθερώθηκαν %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d μέρος</item>
+        <item quantity="other">%1$d μέρη</item>
+    </plurals>
 </resources>

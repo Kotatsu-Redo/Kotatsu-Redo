@@ -7,6 +7,9 @@
 		<exclude
 			domain="sharedpref"
 			path="_local_index.xml" />
+		<exclude
+			domain="sharedpref"
+			path="opds_catalogues.xml" />
 		<exclude domain="database" />
 		<exclude domain="device_database" />
 		<exclude domain="external" />
@@ -18,6 +21,9 @@
 		<exclude
 			domain="sharedpref"
 			path="_local_index.xml" />
+		<exclude
+			domain="sharedpref"
+			path="opds_catalogues.xml" />
 		<exclude domain="database" />
 		<exclude domain="device_database" />
 	</device-transfer>

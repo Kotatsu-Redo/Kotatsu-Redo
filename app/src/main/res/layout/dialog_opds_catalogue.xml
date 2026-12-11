@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:paddingHorizontal="?attr/dialogPreferredPadding"
+	android:paddingTop="8dp">
+
+	<com.google.android.material.textfield.TextInputLayout
+		android:id="@+id/layout_name"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:hint="@string/name">
+
+		<com.google.android.material.textfield.TextInputEditText
+			android:id="@+id/edit_name"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:imeOptions="actionNext"
+			android:inputType="textCapSentences"
+			android:singleLine="true" />
+
+	</com.google.android.material.textfield.TextInputLayout>
+
+	<com.google.android.material.textfield.TextInputLayout
+		android:id="@+id/layout_url"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:hint="@string/opds_url">
+
+		<com.google.android.material.textfield.TextInputEditText
+			android:id="@+id/edit_url"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:imeOptions="actionNext"
+			android:inputType="textUri"
+			android:singleLine="true"
+			tools:text="http://127.0.0.1:8080/opds" />
+
+	</com.google.android.material.textfield.TextInputLayout>
+
+	<com.google.android.material.textfield.TextInputLayout
+		android:id="@+id/layout_username"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:hint="@string/opds_username_optional">
+
+		<com.google.android.material.textfield.TextInputEditText
+			android:id="@+id/edit_username"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:imeOptions="actionNext"
+			android:inputType="textNoSuggestions"
+			android:singleLine="true" />
+
+	</com.google.android.material.textfield.TextInputLayout>
+
+	<com.google.android.material.textfield.TextInputLayout
+		android:id="@+id/layout_password"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:hint="@string/opds_password_optional"
+		app:endIconMode="password_toggle">
+
+		<com.google.android.material.textfield.TextInputEditText
+			android:id="@+id/edit_password"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:imeOptions="actionDone"
+			android:inputType="textPassword"
+			android:singleLine="true" />
+
+	</com.google.android.material.textfield.TextInputLayout>
+
+	<TextView
+		android:id="@+id/textView_warning"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:text="@string/opds_http_password_warning"
+		android:textAppearance="?attr/textAppearanceBodySmall"
+		android:textColor="?attr/colorError"
+		android:visibility="gone"
+		tools:visibility="visible" />
+
+</LinearLayout>

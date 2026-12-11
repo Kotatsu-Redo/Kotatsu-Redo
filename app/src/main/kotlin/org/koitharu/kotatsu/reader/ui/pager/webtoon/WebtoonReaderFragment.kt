@@ -27,6 +27,7 @@ import org.koitharu.kotatsu.databinding.FragmentReaderWebtoonBinding
 import org.koitharu.kotatsu.reader.domain.PageLoader
 import org.koitharu.kotatsu.reader.domain.indexOfPosition
 import org.koitharu.kotatsu.reader.ui.ReaderState
+import org.koitharu.kotatsu.reader.ui.ReadingPaceHost
 import org.koitharu.kotatsu.reader.ui.pager.BasePageHolder
 import org.koitharu.kotatsu.reader.ui.pager.BaseReaderAdapter
 import org.koitharu.kotatsu.reader.ui.pager.BaseReaderFragment
@@ -70,7 +71,13 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 				addOnScrollListener(it)
 			}
 			setOnPullGestureListener(this@WebtoonReaderFragment)
+			paceListener = WebtoonRecyclerView.OnPaceScrollListener { dy, width, height ->
+				val tracker = (activity as? ReadingPaceHost)?.paceTracker ?: return@OnPaceScrollListener
+				tracker.setPagePending(hasUndecodedPageOnScreen())
+				tracker.onWebtoonScroll(dy, width, height)
+			}
 		}
+		binding.frame.onScalingChanged = { (activity as? ReadingPaceHost)?.paceTracker?.setScaling(it) }
 		viewModel.isWebtoonZooEnabled.observe(viewLifecycleOwner) {
 			binding.frame.isZoomEnable = it
 		}
@@ -101,7 +108,24 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 		}
 	}
 
+	/** A page that is at least partly visible and has no decoded image yet. */
+	private fun hasUndecodedPageOnScreen(): Boolean {
+		val rv = viewBinding?.recyclerView ?: return false
+		for (i in 0 until rv.childCount) {
+			val frame = rv.getChildAt(i) as? WebtoonFrameLayout ?: continue
+			if (frame.bottom > 0 && frame.top < rv.height && !frame.target.isReady) {
+				return true
+			}
+		}
+		return false
+	}
+
 	override fun onDestroyView() {
+		viewBinding?.let {
+			it.recyclerView.paceListener = null
+			it.frame.onScalingChanged = null
+		}
+		(activity as? ReadingPaceHost)?.paceTracker?.setScaling(false)
 		recyclerLifecycleDispatcher = null
 		requireViewBinding().recyclerView.adapter = null
 		super.onDestroyView()

@@ -34,6 +34,7 @@ import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.parsers.util.almostEquals
 import org.koitharu.kotatsu.parsers.util.findById
 import org.koitharu.kotatsu.parsers.util.levenshteinDistance
+import org.koitharu.kotatsu.scrobbling.common.domain.AutoTrackUseCase
 import org.koitharu.kotatsu.scrobbling.common.domain.Scrobbler
 import org.koitharu.kotatsu.scrobbling.common.domain.tryScrobble
 import org.koitharu.kotatsu.search.domain.SearchKind
@@ -51,6 +52,7 @@ class HistoryRepository @Inject constructor(
 	private val mangaRepository: MangaDataRepository,
 	private val localObserver: HistoryLocalObserver,
 	private val newChaptersUseCaseProvider: Provider<CheckNewChaptersUseCase>,
+	private val autoTrackUseCaseProvider: Provider<AutoTrackUseCase>,
 ) {
 
 	suspend fun getList(offset: Int, limit: Int): List<Manga> {
@@ -155,8 +157,13 @@ class HistoryRepository @Inject constructor(
 				),
 			)
 			newChaptersUseCaseProvider.get()(manga, currentChapterId)
-			scrobblers.forEach { it.tryScrobble(manga, currentChapterId) }
+			scrobblers.forEach {
+				if (it.scrobblerService.supportsManga(manga)) {
+					it.tryScrobble(manga, currentChapterId)
+				}
+			}
 		}
+		autoTrackUseCaseProvider.get().onChapterReadAsync(manga, currentChapterId)
 	}
 
 	suspend fun getOne(manga: Manga): MangaHistory? {
@@ -233,6 +240,10 @@ class HistoryRepository @Inject constructor(
 
 	suspend fun getPopularTags(limit: Int): List<MangaTag> {
 		return db.getHistoryDao().findPopularTags(limit).toMangaTagsList()
+	}
+
+	suspend fun findPopularTagTitles(limit: Int): List<String> {
+		return db.getHistoryDao().findPopularTagTitles(limit)
 	}
 
 	suspend fun getPopularSources(limit: Int): List<MangaSource> {

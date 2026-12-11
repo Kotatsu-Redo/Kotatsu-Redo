@@ -24,7 +24,7 @@ class SnackbarErrorObserver(
 	) : this(host, fragment, null, null)
 
 	override suspend fun emit(value: Throwable) {
-		if (tryAutoResolve(value)) {
+		if (shouldSuppressOfflineError(value) || tryAutoResolve(value)) {
 			return
 		}
 		val snackbar = Snackbar.make(host, value.getDisplayMessage(host.context.resources), Snackbar.LENGTH_SHORT)

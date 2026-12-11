@@ -289,4 +289,149 @@
     <string name="enable_logging">Skru på loggføring</string>
     <string name="storage_usage">Lagringsbruk</string>
     <string name="sync_auth_hint">Du kan logge med en eksisterende konto, eller opprette en ny</string>
+
+    <string name="manage_downloaded_content">Administrer nedlastet innhold</string>
+    <string name="manage_downloaded_content_summary">Bla gjennom, sorter og rydd opp i nedlastet manga, bøker og romaner</string>
+    <string name="manage_downloads_scanning">Søker gjennom nedlastet innhold…</string>
+    <string name="manage_downloads_empty_title">Ingen nedlastet innhold</string>
+    <string name="manage_downloads_empty_summary">Nedlastet manga, bøker og romaner vises her, slik at du kan se hva som tar plass og frigjøre den.</string>
+    <string name="manage_downloads_hero_label">Nedlastet på denne enheten</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Bøker og romaner</string>
+    <string name="manage_downloads_type_novel">Roman</string>
+    <string name="manage_downloads_type_book">Bok</string>
+    <string name="manage_downloads_type_book_format">%1$s-bok</string>
+    <string name="manage_downloads_storage_split">Lagringsplass brukt av manga og av bøker og romaner</string>
+    <string name="manage_downloads_clean_read">Rydd leste kapitler</string>
+    <string name="manage_downloads_clean_read_parts">Rydd leste kapitler og deler</string>
+    <string name="manage_downloads_delete_all">Slett alle</string>
+    <string name="manage_downloads_search_hint">Søk i nedlastinger</string>
+    <string name="manage_downloads_filter_all">Alle</string>
+    <string name="manage_downloads_sort_oldest">Eldste først</string>
+    <string name="manage_downloads_sort_largest">Største</string>
+    <string name="manage_downloads_sort_title">A–Å</string>
+    <string name="manage_downloads_select">Velg</string>
+    <string name="manage_downloads_select_all">Velg alle</string>
+    <string name="manage_downloads_deselect_all">Fjern alle valg</string>
+    <string name="manage_downloads_select_item">Velg %1$s</string>
+    <string name="manage_downloads_delete_item">Slett %1$s</string>
+    <string name="manage_downloads_no_match_title">Ingen samsvarende nedlastinger</string>
+    <string name="manage_downloads_no_match_summary">Prøv et annet søk eller en annen type.</string>
+    <string name="manage_downloads_show_everything">Vis alle nedlastinger</string>
+    <string name="manage_downloads_full_book_file">Fullstendig bokfil</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d lest</string>
+    <string name="manage_downloads_manage_chapters">Administrer kapitler</string>
+    <string name="manage_downloads_manage_parts">Administrer deler</string>
+    <string name="manage_downloads_show_book_file">Vis bokfil</string>
+    <string name="manage_downloads_to_free">%1$s kan frigjøres</string>
+    <string name="manage_downloads_clear_selection">Tøm utvalg</string>
+    <string name="manage_downloads_delete_manga_title">Slett manga?</string>
+    <string name="manage_downloads_delete_novel_title">Slett roman?</string>
+    <string name="manage_downloads_delete_book_title">Slett bok?</string>
+    <string name="manage_downloads_delete_item_message">«%1$s» fjernes fra denne enheten og frigjør %2$s. Dette kan ikke angres.</string>
+    <string name="manage_downloads_delete_all_title">Slett alle nedlastinger?</string>
+    <string name="manage_downloads_delete_all_manga_title">Slett all nedlastet manga?</string>
+    <string name="manage_downloads_delete_all_books_title">Slett alle nedlastede bøker og romaner?</string>
+    <string name="manage_downloads_select_read">Velg leste</string>
+    <string name="manage_downloads_oldest_half">Eldste halvdel</string>
+    <string name="manage_downloads_selected_of">%1$d av %2$d valgt</string>
+    <string name="manage_downloads_no_chapters">Ingen separate kapitler ble funnet i denne nedlastingen.</string>
+    <string name="manage_downloads_no_parts">Ingen separate deler ble funnet i denne nedlastingen.</string>
+    <string name="manage_downloads_single_file_summary">Denne boken er lagret som én fil, så den kan bare slettes i sin helhet.</string>
+    <string name="manage_downloads_delete_entire_manga">Slett hele mangaen</string>
+    <string name="manage_downloads_delete_entire_novel">Slett hele romanen</string>
+    <string name="manage_downloads_pick_chapters">Velg kapitler å slette</string>
+    <string name="manage_downloads_pick_parts">Velg deler å slette</string>
+    <string name="manage_downloads_deleting">Sletter…</string>
+    <string name="manage_downloads_delete_failed">Kunne ikke slette de valgte nedlastingene</string>
+    <string name="manage_downloads_deleted_item">Slettet «%1$s» · %2$s frigjort</string>
+    <string name="manage_downloads_delete_item_failed">Kunne ikke slette «%1$s»</string>
+    <string name="manage_downloads_nothing_to_clean">Ingenting lest å rydde opp i</string>
+    <string name="manage_downloads_clean_failed">Kunne ikke rydde leste kapitler</string>
+    <string name="manage_downloads_delete_chapters_failed">Kunne ikke slette de valgte kapitlene</string>
+    <string name="manage_downloads_delete_parts_failed">Kunne ikke slette de valgte delene</string>
+    <string name="book_parts">Deler</string>
+    <string name="book_format">Bok</string>
+    <string name="single_book_file">Hele boken</string>
+    <string name="part_d_of_d">Del %1$d av %2$d</string>
+    <string name="no_book_parts">Ingen deler</string>
+    <string name="book_parts_all">Alle deler</string>
+    <string name="delete_book">Slett bok</string>
+    <string name="save_book">Lagre bok / roman</string>
+    <string name="saved_book">Lagret bok</string>
+    <string name="this_book">Denne boken</string>
+    <string name="download_option_whole_book">Hele boken / romanen</string>
+    <string name="download_option_all_parts">Alle deler (%s)</string>
+    <string name="book_parts_selection_hint">Hold inne på en del i listen for å velge bestemte deler for nedlasting</string>
+    <string name="delete_read_parts">Slett leste deler</string>
+    <string name="no_parts_deleted">Ingen deler slettet</string>
+    <string name="parts_will_removed_background">Valgte deler vil bli fjernet i bakgrunnen</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d nedlasting</item>
+        <item quantity="other">%1$d nedlastinger</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d valgt</item>
+        <item quantity="other">%1$d valgt</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Slett %1$d manga?</item>
+        <item quantity="other">Slett %1$d mangaer?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Slett %1$d bok eller roman?</item>
+        <item quantity="other">Slett %1$d bøker og romaner?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Slett %1$d nedlasting?</item>
+        <item quantity="other">Slett %1$d nedlastinger?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d nedlasting fjernes fra denne enheten og frigjør %2$s. Dette kan ikke angres.</item>
+        <item quantity="other">%1$d nedlastinger fjernes fra denne enheten og frigjør %2$s. Dette kan ikke angres.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Slett %1$d kapittel</item>
+        <item quantity="other">Slett %1$d kapitler</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Slett %1$d del</item>
+        <item quantity="other">Slett %1$d deler</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Slettet %1$d manga · %2$s frigjort</item>
+        <item quantity="other">Slettet %1$d mangaer · %2$s frigjort</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Slettet %1$d bok eller roman · %2$s frigjort</item>
+        <item quantity="other">Slettet %1$d bøker og romaner · %2$s frigjort</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Slettet %1$d nedlasting · %2$s frigjort</item>
+        <item quantity="other">Slettet %1$d nedlastinger · %2$s frigjort</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d kunne ikke slettes</item>
+        <item quantity="other">%1$d kunne ikke slettes</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Ryddet %1$d lest kapittel</item>
+        <item quantity="other">Ryddet %1$d leste kapitler</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Ryddet %1$d lest kapittel eller del</item>
+        <item quantity="other">Ryddet %1$d leste kapitler og deler</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Slettet %1$d kapittel · %2$s frigjort</item>
+        <item quantity="other">Slettet %1$d kapitler · %2$s frigjort</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Slettet %1$d del · %2$s frigjort</item>
+        <item quantity="other">Slettet %1$d deler · %2$s frigjort</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d del</item>
+        <item quantity="other">%1$d deler</item>
+    </plurals>
 </resources>

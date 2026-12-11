@@ -860,4 +860,149 @@
     <string name="enable_pull_gesture_title">Уключыць жэст перацягвання</string>
     <string name="enable_pull_gesture_summary">Выкарыстоўвайце жэст пацягвання, каб пераключацца паміж главамі ў манхве</string>
     <string name="test_parser">Праверыць крыніцу мангі</string>
+
+    <string name="manage_downloaded_content">Кіраванне спампаваным кантэнтам</string>
+    <string name="manage_downloaded_content_summary">Прагляд, сартаванне і ачыстка спампаванай мангі, кніг і раманаў</string>
+    <string name="manage_downloads_scanning">Сканаванне спампаванага кантэнту…</string>
+    <string name="manage_downloads_empty_title">Няма спампаванага кантэнту</string>
+    <string name="manage_downloads_empty_summary">Спампаваная манга, кнігі і раманы з\'яўляюцца тут, каб вы маглі бачыць, што займае месца, і вызваляць яго.</string>
+    <string name="manage_downloads_hero_label">Спампавана на гэтую прыладу</string>
+    <string name="manage_downloads_type_manga">Манга</string>
+    <string name="manage_downloads_type_books">Кнігі і раманы</string>
+    <string name="manage_downloads_type_novel">Раман</string>
+    <string name="manage_downloads_type_book">Кніга</string>
+    <string name="manage_downloads_type_book_format">Кніга %1$s</string>
+    <string name="manage_downloads_storage_split">Сховішча, занятае мангой і кнігамі з раманамі</string>
+    <string name="manage_downloads_clean_read">Ачысціць прачытаныя раздзелы</string>
+    <string name="manage_downloads_clean_read_parts">Ачысціць прачытаныя раздзелы і часткі</string>
+    <string name="manage_downloads_delete_all">Выдаліць усё</string>
+    <string name="manage_downloads_search_hint">Пошук спамповак</string>
+    <string name="manage_downloads_filter_all">Усе</string>
+    <string name="manage_downloads_sort_oldest">Спачатку старыя</string>
+    <string name="manage_downloads_sort_largest">Найбольшыя</string>
+    <string name="manage_downloads_sort_title">А–Я</string>
+    <string name="manage_downloads_select">Выбраць</string>
+    <string name="manage_downloads_select_all">Выбраць усе</string>
+    <string name="manage_downloads_deselect_all">Зняць выбар</string>
+    <string name="manage_downloads_select_item">Выбраць %1$s</string>
+    <string name="manage_downloads_delete_item">Выдаліць %1$s</string>
+    <string name="manage_downloads_no_match_title">Няма адпаведных спамповак</string>
+    <string name="manage_downloads_no_match_summary">Паспрабуйце іншы запыт або тып.</string>
+    <string name="manage_downloads_show_everything">Паказаць усе спампоўкі</string>
+    <string name="manage_downloads_full_book_file">Цэлы файл кнігі</string>
+    <string name="manage_downloads_read_suffix">%1$s · прачытана %2$d</string>
+    <string name="manage_downloads_manage_chapters">Кіраваць раздзеламі</string>
+    <string name="manage_downloads_manage_parts">Кіраваць часткамі</string>
+    <string name="manage_downloads_show_book_file">Паказаць файл кнігі</string>
+    <string name="manage_downloads_to_free">Вызваліцца %1$s</string>
+    <string name="manage_downloads_clear_selection">Ачысціць выбар</string>
+    <string name="manage_downloads_delete_manga_title">Выдаліць мангу?</string>
+    <string name="manage_downloads_delete_novel_title">Выдаліць раман?</string>
+    <string name="manage_downloads_delete_book_title">Выдаліць кнігу?</string>
+    <string name="manage_downloads_delete_item_message">«%1$s» будзе выдалена з гэтай прылады, вызваліўшы %2$s. Гэта дзеянне нельга адмяніць.</string>
+    <string name="manage_downloads_delete_all_title">Выдаліць усе спампоўкі?</string>
+    <string name="manage_downloads_delete_all_manga_title">Выдаліць усю спампаваную мангу?</string>
+    <string name="manage_downloads_delete_all_books_title">Выдаліць усе спампаваныя кнігі і раманы?</string>
+    <string name="manage_downloads_select_read">Выбраць прачытанае</string>
+    <string name="manage_downloads_oldest_half">Старэйшая палова</string>
+    <string name="manage_downloads_selected_of">Выбрана %1$d з %2$d</string>
+    <string name="manage_downloads_no_chapters">У гэтай спампоўцы не знойдзена асобных раздзелаў.</string>
+    <string name="manage_downloads_no_parts">У гэтай спампоўцы не знойдзена асобных частак.</string>
+    <string name="manage_downloads_single_file_summary">Гэтая кніга захоўваецца адным файлам, таму яе можна выдаліць толькі цалкам.</string>
+    <string name="manage_downloads_delete_entire_manga">Выдаліць усю мангу</string>
+    <string name="manage_downloads_delete_entire_novel">Выдаліць увесь раман</string>
+    <string name="manage_downloads_pick_chapters">Выберыце раздзелы для выдалення</string>
+    <string name="manage_downloads_pick_parts">Выберыце часткі для выдалення</string>
+    <string name="manage_downloads_deleting">Выдаленне…</string>
+    <string name="manage_downloads_delete_failed">Не ўдалося выдаліць выбраныя спампоўкі</string>
+    <string name="manage_downloads_deleted_item">Выдалена «%1$s» · вызвалена %2$s</string>
+    <string name="manage_downloads_delete_item_failed">Не ўдалося выдаліць «%1$s»</string>
+    <string name="manage_downloads_nothing_to_clean">Няма прачытанага для ачысткі</string>
+    <string name="manage_downloads_clean_failed">Не ўдалося ачысціць прачытаныя раздзелы</string>
+    <string name="manage_downloads_delete_chapters_failed">Не ўдалося выдаліць выбраныя раздзелы</string>
+    <string name="manage_downloads_delete_parts_failed">Не ўдалося выдаліць выбраныя часткі</string>
+    <string name="book_parts">Часткі</string>
+    <string name="book_format">Кніга</string>
+    <string name="single_book_file">Уся кніга</string>
+    <string name="part_d_of_d">Частка %1$d з %2$d</string>
+    <string name="no_book_parts">Няма частак</string>
+    <string name="book_parts_all">Усе часткі</string>
+    <string name="delete_book">Выдаліць кнігу</string>
+    <string name="save_book">Захаваць кнігу / раман</string>
+    <string name="saved_book">Захаваная кніга</string>
+    <string name="this_book">Гэтая кніга</string>
+    <string name="download_option_whole_book">Уся кніга / раман</string>
+    <string name="download_option_all_parts">Усе часткі (%s)</string>
+    <string name="book_parts_selection_hint">Утрымлівайце частку ў спісе, каб выбраць пэўныя часткі для спампоўкі</string>
+    <string name="delete_read_parts">Выдаліць прачытаныя часткі</string>
+    <string name="no_parts_deleted">Часткі не выдалены</string>
+    <string name="parts_will_removed_background">Выбраныя часткі будуць выдалены ў фоне</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d спампоўка</item>
+        <item quantity="other">%1$d спамповак</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">Выбрана %1$d</item>
+        <item quantity="other">Выбрана %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Выдаліць %1$d мангу?</item>
+        <item quantity="other">Выдаліць %1$d мангі?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Выдаліць %1$d кнігу або раман?</item>
+        <item quantity="other">Выдаліць %1$d кніг і раманаў?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Выдаліць %1$d спампоўку?</item>
+        <item quantity="other">Выдаліць %1$d спамповак?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d спампоўка будзе выдалена з гэтай прылады, вызваліўшы %2$s. Гэта дзеянне нельга адмяніць.</item>
+        <item quantity="other">%1$d спамповак будуць выдалены з гэтай прылады, вызваліўшы %2$s. Гэта дзеянне нельга адмяніць.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Выдаліць %1$d раздзел</item>
+        <item quantity="other">Выдаліць %1$d раздзелаў</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Выдаліць %1$d частку</item>
+        <item quantity="other">Выдаліць %1$d частак</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Выдалена %1$d манга · вызвалена %2$s</item>
+        <item quantity="other">Выдалена %1$d мангі · вызвалена %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Выдалена %1$d кніга або раман · вызвалена %2$s</item>
+        <item quantity="other">Выдалена %1$d кніг і раманаў · вызвалена %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Выдалена %1$d спампоўка · вызвалена %2$s</item>
+        <item quantity="other">Выдалена %1$d спамповак · вызвалена %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">Не ўдалося выдаліць %1$d</item>
+        <item quantity="other">Не ўдалося выдаліць %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Ачышчаны %1$d прачытаны раздзел</item>
+        <item quantity="other">Ачышчана %1$d прачытаных раздзелаў</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Ачышчаны %1$d прачытаны раздзел або частка</item>
+        <item quantity="other">Ачышчана %1$d прачытаных раздзелаў і частак</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Выдалены %1$d раздзел · вызвалена %2$s</item>
+        <item quantity="other">Выдалена %1$d раздзелаў · вызвалена %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Выдалена %1$d частка · вызвалена %2$s</item>
+        <item quantity="other">Выдалена %1$d частак · вызвалена %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d частка</item>
+        <item quantity="other">%1$d частак</item>
+    </plurals>
 </resources>

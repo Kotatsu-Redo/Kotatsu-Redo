@@ -67,6 +67,7 @@ class AppBackupAgent : BackupAgent() {
 					context = applicationContext,
 				),
 				communitySettings = CommunitySettings(applicationContext),
+				// No context: the reader font (up to 30 MB) would push the archive past Android's 25 MB quota and fail the whole backup
 			),
 		)
 		try {
@@ -101,6 +102,7 @@ class AppBackupAgent : BackupAgent() {
 						context = applicationContext,
 					),
 					communitySettings = CommunitySettings(applicationContext),
+					// No context: the reader font stays out of the automatic backup, which Android drops when it passes 25 MB
 				),
 			)
 			destination.delete()

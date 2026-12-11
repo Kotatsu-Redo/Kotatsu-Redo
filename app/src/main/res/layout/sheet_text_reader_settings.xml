@@ -1,0 +1,539 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical">
+
+	<org.koitharu.kotatsu.core.ui.sheet.AdaptiveSheetHeaderBar
+		android:id="@+id/headerBar"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		app:title="@string/reader_settings" />
+
+	<androidx.core.widget.NestedScrollView
+		android:id="@+id/scrollView"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:clipToPadding="false"
+		android:scrollIndicators="top">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingBottom="@dimen/margin_normal">
+
+			<!-- What follows is this book's alone when this is on; see TextReaderViewModel.setBookSpecific -->
+			<com.google.android.material.card.MaterialCardView
+				style="@style/Widget.Kotatsu.TextReader.Group"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="16dp"
+				app:cardBackgroundColor="?colorSecondaryContainer">
+
+				<com.google.android.material.materialswitch.MaterialSwitch
+					android:id="@+id/switch_book_only"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:minHeight="56dp"
+					android:paddingStart="16dp"
+					android:paddingEnd="16dp"
+					android:text="@string/text_reader_book_only"
+					android:textAppearance="?textAppearanceTitleSmall"
+					android:textColor="?colorOnSecondaryContainer" />
+
+			</com.google.android.material.card.MaterialCardView>
+
+			<!-- Theme: a circle per page colour, the words drawn in the colour of the text -->
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="24dp"
+				android:layout_marginTop="20dp"
+				android:text="@string/theme"
+				android:textAppearance="@style/TextAppearance.Kotatsu.TextReader.GroupTitle" />
+
+			<LinearLayout
+				android:id="@+id/row_themes"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:baselineAligned="false"
+				android:orientation="horizontal"
+				android:paddingHorizontal="6dp" />
+
+			<!-- Text: the font and how big it is, and how the lines sit -->
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="24dp"
+				android:layout_marginTop="20dp"
+				android:text="@string/text_reader_group_text"
+				android:textAppearance="@style/TextAppearance.Kotatsu.TextReader.GroupTitle" />
+
+			<com.google.android.material.card.MaterialCardView
+				style="@style/Widget.Kotatsu.TextReader.Group"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="16dp"
+				android:layout_marginTop="8dp">
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical"
+					android:paddingHorizontal="16dp"
+					android:paddingVertical="12dp">
+
+					<com.google.android.material.button.MaterialButtonToggleGroup
+						android:id="@+id/toggle_font"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						app:selectionRequired="true"
+						app:singleSelection="true">
+
+						<com.google.android.material.button.MaterialButton
+							android:id="@+id/button_font_book"
+							style="@style/Widget.Kotatsu.TextReader.Segment"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:text="@string/text_reader_font_book" />
+
+						<com.google.android.material.button.MaterialButton
+							android:id="@+id/button_font_serif"
+							style="@style/Widget.Kotatsu.TextReader.Segment"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:fontFamily="serif"
+							android:text="@string/text_reader_font_serif" />
+
+						<com.google.android.material.button.MaterialButton
+							android:id="@+id/button_font_sans"
+							style="@style/Widget.Kotatsu.TextReader.Segment"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:fontFamily="sans-serif"
+							android:text="@string/text_reader_font_sans" />
+
+						<com.google.android.material.button.MaterialButton
+							android:id="@+id/button_font_custom"
+							style="@style/Widget.Kotatsu.TextReader.Segment"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:text="@string/text_reader_font_custom" />
+
+					</com.google.android.material.button.MaterialButtonToggleGroup>
+
+					<!-- Only there with "My font": which file, and picking another -->
+					<LinearLayout
+						android:id="@+id/row_font_file"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:gravity="center_vertical"
+						android:orientation="horizontal"
+						android:visibility="gone"
+						tools:visibility="visible">
+
+						<TextView
+							android:id="@+id/label_font_file"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:ellipsize="middle"
+							android:singleLine="true"
+							android:textAppearance="?textAppearanceBodyMedium"
+							android:textColor="?colorOnSurfaceVariant"
+							tools:text="Literata-Regular.ttf" />
+
+						<com.google.android.material.button.MaterialButton
+							android:id="@+id/button_font_file"
+							style="?materialButtonTonalStyle"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginStart="8dp"
+							android:text="@string/text_reader_font_choose" />
+
+					</LinearLayout>
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:gravity="center_vertical"
+						android:minHeight="48dp"
+						android:orientation="horizontal">
+
+						<TextView
+							style="@style/Widget.Kotatsu.TextReader.SliderLabel"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/text_reader_size"
+							android:textAppearance="?textAppearanceBodyMedium" />
+
+						<com.google.android.material.slider.Slider
+							android:id="@+id/slider_font_size"
+							style="@style/Widget.Material3Expressive.Slider.Xsmall"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:contentDescription="@string/text_reader_size"
+							android:stepSize="5"
+							android:valueFrom="70"
+							android:valueTo="200"
+							app:labelBehavior="gone" />
+
+						<TextView
+							android:id="@+id/label_font_size"
+							style="@style/Widget.Kotatsu.TextReader.ValuePill"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:minWidth="60dp"
+							tools:text="100%" />
+
+					</LinearLayout>
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:gravity="center_vertical"
+						android:minHeight="48dp"
+						android:orientation="horizontal">
+
+						<TextView
+							style="@style/Widget.Kotatsu.TextReader.SliderLabel"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/text_reader_line_spacing"
+							android:textAppearance="?textAppearanceBodyMedium" />
+
+						<!-- In tenths, so that the steps stay exact -->
+						<com.google.android.material.slider.Slider
+							android:id="@+id/slider_line_height"
+							style="@style/Widget.Material3Expressive.Slider.Xsmall"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:contentDescription="@string/text_reader_line_spacing"
+							android:stepSize="1"
+							android:valueFrom="12"
+							android:valueTo="20"
+							app:labelBehavior="gone" />
+
+						<TextView
+							android:id="@+id/label_line_height"
+							style="@style/Widget.Kotatsu.TextReader.ValuePill"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:minWidth="60dp"
+							tools:text="1.5" />
+
+					</LinearLayout>
+
+					<com.google.android.material.chip.ChipGroup
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="4dp">
+
+						<com.google.android.material.chip.Chip
+							android:id="@+id/chip_first_line_indent"
+							style="@style/Widget.Material3.Chip.Filter"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/text_reader_first_line_indent" />
+
+						<com.google.android.material.chip.Chip
+							android:id="@+id/chip_justify"
+							style="@style/Widget.Material3.Chip.Filter"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/text_reader_justify" />
+
+					</com.google.android.material.chip.ChipGroup>
+
+				</LinearLayout>
+
+			</com.google.android.material.card.MaterialCardView>
+
+			<!-- Layout: room around and between the paragraphs, and how the text runs -->
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="24dp"
+				android:layout_marginTop="20dp"
+				android:text="@string/text_reader_group_layout"
+				android:textAppearance="@style/TextAppearance.Kotatsu.TextReader.GroupTitle" />
+
+			<com.google.android.material.card.MaterialCardView
+				style="@style/Widget.Kotatsu.TextReader.Group"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="16dp"
+				android:layout_marginTop="8dp">
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical"
+					android:paddingHorizontal="16dp"
+					android:paddingVertical="12dp">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:gravity="center_vertical"
+						android:minHeight="48dp"
+						android:orientation="horizontal">
+
+						<TextView
+							style="@style/Widget.Kotatsu.TextReader.SliderLabel"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/text_reader_margins_short"
+							android:textAppearance="?textAppearanceBodyMedium" />
+
+						<com.google.android.material.slider.Slider
+							android:id="@+id/slider_margin"
+							style="@style/Widget.Material3Expressive.Slider.Xsmall"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:contentDescription="@string/text_reader_margins_short"
+							android:stepSize="4"
+							android:valueFrom="0"
+							android:valueTo="48"
+							app:labelBehavior="gone" />
+
+						<TextView
+							android:id="@+id/label_margin"
+							style="@style/Widget.Kotatsu.TextReader.ValuePill"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:minWidth="60dp"
+							tools:text="16 dp" />
+
+					</LinearLayout>
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:gravity="center_vertical"
+						android:minHeight="48dp"
+						android:orientation="horizontal">
+
+						<TextView
+							style="@style/Widget.Kotatsu.TextReader.SliderLabel"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/text_reader_paragraphs"
+							android:textAppearance="?textAppearanceBodyMedium" />
+
+						<com.google.android.material.slider.Slider
+							android:id="@+id/slider_paragraph_spacing"
+							style="@style/Widget.Material3Expressive.Slider.Xsmall"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:contentDescription="@string/text_reader_paragraphs"
+							android:stepSize="2"
+							android:valueFrom="0"
+							android:valueTo="32"
+							app:labelBehavior="gone" />
+
+						<TextView
+							android:id="@+id/label_paragraph_spacing"
+							style="@style/Widget.Kotatsu.TextReader.ValuePill"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:minWidth="60dp"
+							tools:text="10 dp" />
+
+					</LinearLayout>
+
+					<TextView
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:text="@string/text_reader_direction"
+						android:textAppearance="?textAppearanceLabelMedium"
+						android:textColor="?colorOnSurfaceVariant" />
+
+					<com.google.android.material.button.MaterialButtonToggleGroup
+						android:id="@+id/toggle_direction"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="6dp"
+						app:selectionRequired="true"
+						app:singleSelection="true">
+
+						<com.google.android.material.button.MaterialButton
+							android:id="@+id/button_direction_auto"
+							style="@style/Widget.Kotatsu.TextReader.Segment"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:text="@string/text_reader_direction_auto" />
+
+						<com.google.android.material.button.MaterialButton
+							android:id="@+id/button_direction_horizontal"
+							style="@style/Widget.Kotatsu.TextReader.Segment"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:text="@string/text_reader_direction_horizontal" />
+
+						<com.google.android.material.button.MaterialButton
+							android:id="@+id/button_direction_vertical"
+							style="@style/Widget.Kotatsu.TextReader.Segment"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:text="@string/text_reader_direction_vertical" />
+
+					</com.google.android.material.button.MaterialButtonToggleGroup>
+
+				</LinearLayout>
+
+			</com.google.android.material.card.MaterialCardView>
+
+			<!-- Reading: scrolling or turning pages, and what goes with it -->
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="24dp"
+				android:layout_marginTop="20dp"
+				android:text="@string/text_reader_flow"
+				android:textAppearance="@style/TextAppearance.Kotatsu.TextReader.GroupTitle" />
+
+			<com.google.android.material.card.MaterialCardView
+				style="@style/Widget.Kotatsu.TextReader.Group"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginHorizontal="16dp"
+				android:layout_marginTop="8dp">
+
+				<LinearLayout
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:orientation="vertical"
+					android:paddingVertical="12dp">
+
+					<com.google.android.material.button.MaterialButtonToggleGroup
+						android:id="@+id/toggle_flow"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginHorizontal="16dp"
+						app:selectionRequired="true"
+						app:singleSelection="true">
+
+						<com.google.android.material.button.MaterialButton
+							android:id="@+id/button_flow_scroll"
+							style="@style/Widget.Kotatsu.TextReader.Segment"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:text="@string/text_reader_flow_scroll"
+							app:icon="@drawable/ic_text_down" />
+
+						<com.google.android.material.button.MaterialButton
+							android:id="@+id/button_flow_pages"
+							style="@style/Widget.Kotatsu.TextReader.Segment"
+							android:layout_width="0dp"
+							android:layout_height="wrap_content"
+							android:layout_weight="1"
+							android:text="@string/text_reader_flow_pages"
+							app:icon="@drawable/ic_book_page" />
+
+					</com.google.android.material.button.MaterialButtonToggleGroup>
+
+					<!-- Only there in pages -->
+					<LinearLayout
+						android:id="@+id/layout_page_animation"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:orientation="vertical"
+						android:paddingHorizontal="16dp"
+						android:visibility="gone"
+						tools:visibility="visible">
+
+						<TextView
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="12dp"
+							android:text="@string/text_reader_page_animation"
+							android:textAppearance="?textAppearanceLabelMedium"
+							android:textColor="?colorOnSurfaceVariant" />
+
+						<com.google.android.material.button.MaterialButtonToggleGroup
+							android:id="@+id/toggle_page_animation"
+							android:layout_width="match_parent"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="6dp"
+							app:selectionRequired="true"
+							app:singleSelection="true">
+
+							<com.google.android.material.button.MaterialButton
+								android:id="@+id/button_anim_slide"
+								style="@style/Widget.Kotatsu.TextReader.Segment"
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_weight="1"
+								android:text="@string/text_reader_page_anim_slide" />
+
+							<com.google.android.material.button.MaterialButton
+								android:id="@+id/button_anim_fade"
+								style="@style/Widget.Kotatsu.TextReader.Segment"
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_weight="1"
+								android:text="@string/text_reader_page_anim_fade" />
+
+							<com.google.android.material.button.MaterialButton
+								android:id="@+id/button_anim_instant"
+								style="@style/Widget.Kotatsu.TextReader.Segment"
+								android:layout_width="0dp"
+								android:layout_height="wrap_content"
+								android:layout_weight="1"
+								android:text="@string/text_reader_page_anim_instant" />
+
+						</com.google.android.material.button.MaterialButtonToggleGroup>
+
+					</LinearLayout>
+
+					<com.google.android.material.materialswitch.MaterialSwitch
+						android:id="@+id/switch_show_footer"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:layout_marginTop="8dp"
+						android:minHeight="48dp"
+						android:paddingStart="16dp"
+						android:paddingEnd="16dp"
+						android:text="@string/reader_info_bar"
+						android:textAppearance="?textAppearanceBodyMedium" />
+
+					<com.google.android.material.materialswitch.MaterialSwitch
+						android:id="@+id/switch_seamless_chapters"
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:minHeight="48dp"
+						android:paddingStart="16dp"
+						android:paddingEnd="16dp"
+						android:text="@string/text_reader_seamless_chapters"
+						android:textAppearance="?textAppearanceBodyMedium" />
+
+				</LinearLayout>
+
+			</com.google.android.material.card.MaterialCardView>
+
+		</LinearLayout>
+
+	</androidx.core.widget.NestedScrollView>
+
+</LinearLayout>

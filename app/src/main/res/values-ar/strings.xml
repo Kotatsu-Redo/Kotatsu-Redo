@@ -805,4 +805,149 @@
     <string name="suggestions_disabled_sources_summary">"اضهار الاقتراحات من كل مصادر المانقا  شامل المعطلين."</string>
     <string name="error_non_file_uri">لا يمكن استخدام المسار المحدد لأنه لا يشير إلى ملف أو دليل.</string>
     <string name="manga_override_hint">ستؤثر هذه التغييرات على كيفية عرض المانجا في التطبيق.</string>
+
+    <string name="manage_downloaded_content">إدارة المحتوى المنزّل</string>
+    <string name="manage_downloaded_content_summary">تصفح المانجا والكتب والروايات المنزّلة وفرزها وتنظيفها</string>
+    <string name="manage_downloads_scanning">جارٍ فحص المحتوى المنزّل…</string>
+    <string name="manage_downloads_empty_title">لا يوجد محتوى منزّل</string>
+    <string name="manage_downloads_empty_summary">تظهر هنا المانجا والكتب والروايات المنزّلة حتى ترى ما يشغل المساحة وتحرّرها.</string>
+    <string name="manage_downloads_hero_label">منزّل على هذا الجهاز</string>
+    <string name="manage_downloads_type_manga">مانجا</string>
+    <string name="manage_downloads_type_books">كتب وروايات</string>
+    <string name="manage_downloads_type_novel">رواية</string>
+    <string name="manage_downloads_type_book">كتاب</string>
+    <string name="manage_downloads_type_book_format">كتاب %1$s</string>
+    <string name="manage_downloads_storage_split">المساحة المستخدمة للمانجا وللكتب والروايات</string>
+    <string name="manage_downloads_clean_read">تنظيف الفصول المقروءة</string>
+    <string name="manage_downloads_clean_read_parts">تنظيف الفصول والأجزاء المقروءة</string>
+    <string name="manage_downloads_delete_all">حذف الكل</string>
+    <string name="manage_downloads_search_hint">البحث في التنزيلات</string>
+    <string name="manage_downloads_filter_all">الكل</string>
+    <string name="manage_downloads_sort_oldest">الأقدم أولاً</string>
+    <string name="manage_downloads_sort_largest">الأكبر حجماً</string>
+    <string name="manage_downloads_sort_title">أ–ي</string>
+    <string name="manage_downloads_select">تحديد</string>
+    <string name="manage_downloads_select_all">تحديد الكل</string>
+    <string name="manage_downloads_deselect_all">إلغاء تحديد الكل</string>
+    <string name="manage_downloads_select_item">تحديد %1$s</string>
+    <string name="manage_downloads_delete_item">حذف %1$s</string>
+    <string name="manage_downloads_no_match_title">لا توجد تنزيلات مطابقة</string>
+    <string name="manage_downloads_no_match_summary">جرّب بحثاً أو نوعاً آخر.</string>
+    <string name="manage_downloads_show_everything">عرض كل التنزيلات</string>
+    <string name="manage_downloads_full_book_file">ملف كتاب كامل</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d مقروء</string>
+    <string name="manage_downloads_manage_chapters">إدارة الفصول</string>
+    <string name="manage_downloads_manage_parts">إدارة الأجزاء</string>
+    <string name="manage_downloads_show_book_file">عرض ملف الكتاب</string>
+    <string name="manage_downloads_to_free">%1$s للتحرير</string>
+    <string name="manage_downloads_clear_selection">مسح التحديد</string>
+    <string name="manage_downloads_delete_manga_title">حذف المانجا؟</string>
+    <string name="manage_downloads_delete_novel_title">حذف الرواية؟</string>
+    <string name="manage_downloads_delete_book_title">حذف الكتاب؟</string>
+    <string name="manage_downloads_delete_item_message">ستُزال «%1$s» من هذا الجهاز، مما يحرّر %2$s. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="manage_downloads_delete_all_title">حذف كل التنزيلات؟</string>
+    <string name="manage_downloads_delete_all_manga_title">حذف كل المانجا المنزّلة؟</string>
+    <string name="manage_downloads_delete_all_books_title">حذف كل الكتب والروايات المنزّلة؟</string>
+    <string name="manage_downloads_select_read">تحديد المقروء</string>
+    <string name="manage_downloads_oldest_half">النصف الأقدم</string>
+    <string name="manage_downloads_selected_of">تم تحديد %1$d من %2$d</string>
+    <string name="manage_downloads_no_chapters">لم يُعثر على فصول منفصلة في هذا التنزيل.</string>
+    <string name="manage_downloads_no_parts">لم يُعثر على أجزاء منفصلة في هذا التنزيل.</string>
+    <string name="manage_downloads_single_file_summary">هذا الكتاب محفوظ كملف واحد، لذا لا يمكن حذفه إلا بالكامل.</string>
+    <string name="manage_downloads_delete_entire_manga">حذف المانجا بالكامل</string>
+    <string name="manage_downloads_delete_entire_novel">حذف الرواية بالكامل</string>
+    <string name="manage_downloads_pick_chapters">اختر الفصول للحذف</string>
+    <string name="manage_downloads_pick_parts">اختر الأجزاء للحذف</string>
+    <string name="manage_downloads_deleting">جارٍ الحذف…</string>
+    <string name="manage_downloads_delete_failed">تعذر حذف التنزيلات المحددة</string>
+    <string name="manage_downloads_deleted_item">تم حذف «%1$s» · تحرّرت %2$s</string>
+    <string name="manage_downloads_delete_item_failed">تعذر حذف «%1$s»</string>
+    <string name="manage_downloads_nothing_to_clean">لا يوجد محتوى مقروء لتنظيفه</string>
+    <string name="manage_downloads_clean_failed">تعذر تنظيف الفصول المقروءة</string>
+    <string name="manage_downloads_delete_chapters_failed">تعذر حذف الفصول المحددة</string>
+    <string name="manage_downloads_delete_parts_failed">تعذر حذف الأجزاء المحددة</string>
+    <string name="book_parts">الأجزاء</string>
+    <string name="book_format">كتاب</string>
+    <string name="single_book_file">كتاب كامل</string>
+    <string name="part_d_of_d">الجزء %1$d من %2$d</string>
+    <string name="no_book_parts">لا توجد أجزاء</string>
+    <string name="book_parts_all">كل الأجزاء</string>
+    <string name="delete_book">حذف الكتاب</string>
+    <string name="save_book">حفظ الكتاب / الرواية</string>
+    <string name="saved_book">كتاب محفوظ</string>
+    <string name="this_book">هذا الكتاب</string>
+    <string name="download_option_whole_book">الكتاب / الرواية بالكامل</string>
+    <string name="download_option_all_parts">كل الأجزاء (%s)</string>
+    <string name="book_parts_selection_hint">اضغط مطولاً على جزء في القائمة لتحديد أجزاء معينة للتنزيل</string>
+    <string name="delete_read_parts">حذف الأجزاء المقروءة</string>
+    <string name="no_parts_deleted">لم يُحذف أي جزء</string>
+    <string name="parts_will_removed_background">ستُزال الأجزاء المحددة في الخلفية</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">تنزيل واحد (%1$d)</item>
+        <item quantity="other">%1$d تنزيل</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">تم تحديد %1$d</item>
+        <item quantity="other">تم تحديد %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">حذف %1$d مانجا؟</item>
+        <item quantity="other">حذف %1$d مانجا؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">حذف %1$d كتاب أو رواية؟</item>
+        <item quantity="other">حذف %1$d كتاباً ورواية؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">حذف %1$d تنزيل؟</item>
+        <item quantity="other">حذف %1$d تنزيل؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">سيُزال %1$d تنزيل من هذا الجهاز، مما يحرّر %2$s. لا يمكن التراجع عن هذا الإجراء.</item>
+        <item quantity="other">ستُزال %1$d تنزيلات من هذا الجهاز، مما يحرّر %2$s. لا يمكن التراجع عن هذا الإجراء.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">حذف فصل واحد (%1$d)</item>
+        <item quantity="other">حذف %1$d فصول</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">حذف جزء واحد (%1$d)</item>
+        <item quantity="other">حذف %1$d أجزاء</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">تم حذف %1$d مانجا · تحرّرت %2$s</item>
+        <item quantity="other">تم حذف %1$d مانجا · تحرّرت %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">تم حذف %1$d كتاب أو رواية · تحرّرت %2$s</item>
+        <item quantity="other">تم حذف %1$d كتاباً ورواية · تحرّرت %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">تم حذف %1$d تنزيل · تحرّرت %2$s</item>
+        <item quantity="other">تم حذف %1$d تنزيل · تحرّرت %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">تعذر حذف %1$d عنصر</item>
+        <item quantity="other">تعذر حذف %1$d عناصر</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">تم تنظيف فصل مقروء واحد (%1$d)</item>
+        <item quantity="other">تم تنظيف %1$d فصول مقروءة</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">تم تنظيف %1$d فصل أو جزء مقروء</item>
+        <item quantity="other">تم تنظيف %1$d فصول وأجزاء مقروءة</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">تم حذف فصل واحد (%1$d) · تحرّرت %2$s</item>
+        <item quantity="other">تم حذف %1$d فصول · تحرّرت %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">تم حذف جزء واحد (%1$d) · تحرّرت %2$s</item>
+        <item quantity="other">تم حذف %1$d أجزاء · تحرّرت %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">جزء واحد (%1$d)</item>
+        <item quantity="other">%1$d أجزاء</item>
+    </plurals>
 </resources>

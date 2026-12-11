@@ -34,6 +34,10 @@ data class MangaDetails(
 
     val allChapters: List<MangaChapter> by lazy { mergeChapters() }
 
+    /** The chapters of an online title as the site lists them, with the addresses they have there; downloaded copies are not put in their place. */
+    val remoteChapters: List<MangaChapter>?
+        get() = manga.chapters.takeUnless { manga.isLocal }
+
     val chapters: Map<String?, List<MangaChapter>> by lazy {
         allChapters.groupBy { it.branch }
     }

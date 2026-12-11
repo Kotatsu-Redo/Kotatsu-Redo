@@ -917,4 +917,149 @@
     <string name="source_replacement_summary_sources">Kullanılan kaynak</string>
     <string name="source_replacement_summary_mix">Kaynak dağılımı</string>
     <string name="source_replacement_summary_source_item">%1$s · %2$d</string>
+
+    <string name="manage_downloaded_content">İndirilen içerikleri yönet</string>
+    <string name="manage_downloaded_content_summary">İndirilen mangaları, kitapları ve romanları görüntüleyin, sıralayın ve temizleyin</string>
+    <string name="manage_downloads_scanning">İndirilen içerikler taranıyor…</string>
+    <string name="manage_downloads_empty_title">İndirilen içerik yok</string>
+    <string name="manage_downloads_empty_summary">İndirilen mangalar, kitaplar ve romanlar burada görünür; böylece nelerin yer kapladığını görüp yer açabilirsiniz.</string>
+    <string name="manage_downloads_hero_label">Bu cihazda indirilenler</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Kitaplar ve romanlar</string>
+    <string name="manage_downloads_type_novel">Roman</string>
+    <string name="manage_downloads_type_book">Kitap</string>
+    <string name="manage_downloads_type_book_format">%1$s kitabı</string>
+    <string name="manage_downloads_storage_split">Manga ile kitap ve romanların kullandığı depolama</string>
+    <string name="manage_downloads_clean_read">Okunan bölümleri temizle</string>
+    <string name="manage_downloads_clean_read_parts">Okunan bölüm ve kısımları temizle</string>
+    <string name="manage_downloads_delete_all">Tümünü sil</string>
+    <string name="manage_downloads_search_hint">İndirilenlerde ara</string>
+    <string name="manage_downloads_filter_all">Tümü</string>
+    <string name="manage_downloads_sort_oldest">Önce en eski</string>
+    <string name="manage_downloads_sort_largest">En büyük</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Seç</string>
+    <string name="manage_downloads_select_all">Tümünü seç</string>
+    <string name="manage_downloads_deselect_all">Seçimi kaldır</string>
+    <string name="manage_downloads_select_item">%1$s seç</string>
+    <string name="manage_downloads_delete_item">%1$s sil</string>
+    <string name="manage_downloads_no_match_title">Eşleşen indirme yok</string>
+    <string name="manage_downloads_no_match_summary">Başka bir arama veya tür deneyin.</string>
+    <string name="manage_downloads_show_everything">Tüm indirmeleri göster</string>
+    <string name="manage_downloads_full_book_file">Tam kitap dosyası</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d okundu</string>
+    <string name="manage_downloads_manage_chapters">Bölümleri yönet</string>
+    <string name="manage_downloads_manage_parts">Kısımları yönet</string>
+    <string name="manage_downloads_show_book_file">Kitap dosyasını göster</string>
+    <string name="manage_downloads_to_free">%1$s yer açılacak</string>
+    <string name="manage_downloads_clear_selection">Seçimi temizle</string>
+    <string name="manage_downloads_delete_manga_title">Manga silinsin mi?</string>
+    <string name="manage_downloads_delete_novel_title">Roman silinsin mi?</string>
+    <string name="manage_downloads_delete_book_title">Kitap silinsin mi?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” bu cihazdan kaldırılacak ve %2$s yer açılacak. Bu işlem geri alınamaz.</string>
+    <string name="manage_downloads_delete_all_title">Tüm indirmeler silinsin mi?</string>
+    <string name="manage_downloads_delete_all_manga_title">İndirilen tüm mangalar silinsin mi?</string>
+    <string name="manage_downloads_delete_all_books_title">İndirilen tüm kitap ve romanlar silinsin mi?</string>
+    <string name="manage_downloads_select_read">Okunanları seç</string>
+    <string name="manage_downloads_oldest_half">En eski yarısı</string>
+    <string name="manage_downloads_selected_of">%2$d öğeden %1$d seçildi</string>
+    <string name="manage_downloads_no_chapters">Bu indirmede ayrı bölüm bulunamadı.</string>
+    <string name="manage_downloads_no_parts">Bu indirmede ayrı kısım bulunamadı.</string>
+    <string name="manage_downloads_single_file_summary">Bu kitap tek bir dosya olarak saklandığından yalnızca bir bütün olarak silinebilir.</string>
+    <string name="manage_downloads_delete_entire_manga">Manganın tamamını sil</string>
+    <string name="manage_downloads_delete_entire_novel">Romanın tamamını sil</string>
+    <string name="manage_downloads_pick_chapters">Silinecek bölümleri seçin</string>
+    <string name="manage_downloads_pick_parts">Silinecek kısımları seçin</string>
+    <string name="manage_downloads_deleting">Siliniyor…</string>
+    <string name="manage_downloads_delete_failed">Seçilen indirmeler silinemedi</string>
+    <string name="manage_downloads_deleted_item">“%1$s” silindi · %2$s yer açıldı</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s” silinemedi</string>
+    <string name="manage_downloads_nothing_to_clean">Temizlenecek okunmuş öğe yok</string>
+    <string name="manage_downloads_clean_failed">Okunan bölümler temizlenemedi</string>
+    <string name="manage_downloads_delete_chapters_failed">Seçilen bölümler silinemedi</string>
+    <string name="manage_downloads_delete_parts_failed">Seçilen kısımlar silinemedi</string>
+    <string name="book_parts">Kısımlar</string>
+    <string name="book_format">Kitap</string>
+    <string name="single_book_file">Tam kitap</string>
+    <string name="part_d_of_d">Kısım %1$d / %2$d</string>
+    <string name="no_book_parts">Kısım yok</string>
+    <string name="book_parts_all">Tüm kısımlar</string>
+    <string name="delete_book">Kitabı sil</string>
+    <string name="save_book">Kitabı / romanı kaydet</string>
+    <string name="saved_book">Kaydedilen kitap</string>
+    <string name="this_book">Bu kitap</string>
+    <string name="download_option_whole_book">Bütün kitap / roman</string>
+    <string name="download_option_all_parts">Tüm kısımlar (%s)</string>
+    <string name="book_parts_selection_hint">İndirilecek belirli kısımları seçmek için listedeki bir kısma basılı tutun</string>
+    <string name="delete_read_parts">Okunan kısımları sil</string>
+    <string name="no_parts_deleted">Hiçbir kısım silinmedi</string>
+    <string name="parts_will_removed_background">Seçilen kısımlar arka planda kaldırılacak</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d indirme</item>
+        <item quantity="other">%1$d indirme</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d seçildi</item>
+        <item quantity="other">%1$d seçildi</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">%1$d manga silinsin mi?</item>
+        <item quantity="other">%1$d manga silinsin mi?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">%1$d kitap veya roman silinsin mi?</item>
+        <item quantity="other">%1$d kitap ve roman silinsin mi?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">%1$d indirme silinsin mi?</item>
+        <item quantity="other">%1$d indirme silinsin mi?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d indirme bu cihazdan kaldırılacak ve %2$s yer açılacak. Bu işlem geri alınamaz.</item>
+        <item quantity="other">%1$d indirme bu cihazdan kaldırılacak ve %2$s yer açılacak. Bu işlem geri alınamaz.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$d bölümü sil</item>
+        <item quantity="other">%1$d bölümü sil</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$d kısmı sil</item>
+        <item quantity="other">%1$d kısmı sil</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d manga silindi · %2$s yer açıldı</item>
+        <item quantity="other">%1$d manga silindi · %2$s yer açıldı</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d kitap veya roman silindi · %2$s yer açıldı</item>
+        <item quantity="other">%1$d kitap ve roman silindi · %2$s yer açıldı</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d indirme silindi · %2$s yer açıldı</item>
+        <item quantity="other">%1$d indirme silindi · %2$s yer açıldı</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d silinemedi</item>
+        <item quantity="other">%1$d silinemedi</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$d okunan bölüm temizlendi</item>
+        <item quantity="other">%1$d okunan bölüm temizlendi</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$d okunan bölüm veya kısım temizlendi</item>
+        <item quantity="other">%1$d okunan bölüm ve kısım temizlendi</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d bölüm silindi · %2$s yer açıldı</item>
+        <item quantity="other">%1$d bölüm silindi · %2$s yer açıldı</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d kısım silindi · %2$s yer açıldı</item>
+        <item quantity="other">%1$d kısım silindi · %2$s yer açıldı</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d kısım</item>
+        <item quantity="other">%1$d kısım</item>
+    </plurals>
 </resources>

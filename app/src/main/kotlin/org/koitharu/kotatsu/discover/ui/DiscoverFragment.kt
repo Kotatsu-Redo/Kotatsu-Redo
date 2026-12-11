@@ -64,7 +64,6 @@ import org.koitharu.kotatsu.parsers.model.Manga
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
-private val TYPES = listOf(ContentType.MANGA, ContentType.MANHWA, ContentType.MANHUA)
 private const val MAX_POOLED_COVERS = 24
 
 /**
@@ -141,6 +140,7 @@ class DiscoverFragment :
 	}
 
 	override fun onItemClick(item: MangaListModel, view: View) {
+		viewModel.onOpened(item.manga)
 		router.openDetails(item.toMangaWithOverride())
 	}
 
@@ -191,7 +191,7 @@ class DiscoverFragment :
 			if (state.tab == DiscoverTab.TOP) {
 				DiscoverWindow.entries.mapTo(this) { ChipsView.ChipModel(titleResId = it.titleRes, isChecked = it == state.window, data = it) }
 			}
-			TYPES.mapTo(this) { ChipsView.ChipModel(titleResId = it.titleResId, isChecked = it == state.filter.type, data = it) }
+			state.types.mapTo(this) { ChipsView.ChipModel(titleResId = it.titleResId, isChecked = it == state.filter.type, data = it) }
 			state.genres.mapTo(this) { ChipsView.ChipModel(title = it, isChecked = it == state.filter.genre, data = it) }
 		}
 		viewBinding?.chips?.setChips(chips)

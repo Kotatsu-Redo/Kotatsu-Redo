@@ -14,7 +14,12 @@ data class BackupSectionModel(
 
 	@get:StringRes
 	val titleResId: Int
-		get() = when (section) {
+		get() = titleResId(section)
+
+	companion object {
+
+		@StringRes
+		fun titleResId(section: BackupSection): Int = when (section) {
 			BackupSection.INDEX -> 0 // should not appear here
 			BackupSection.HISTORY -> R.string.history
 			BackupSection.CATEGORIES -> R.string.favourites_categories
@@ -29,7 +34,11 @@ data class BackupSectionModel(
 			BackupSection.IDENTITY -> R.string.community
 			BackupSection.HIDDEN_IMAGES -> R.string.hidden_images
 			BackupSection.DISMISSED -> R.string.dismissed_titles
+			BackupSection.TEXT_HIGHLIGHTS -> R.string.text_reader_highlights
+			BackupSection.TEXT_BOOK_SETTINGS -> R.string.backup_text_book_settings
+			BackupSection.READER_FONT -> R.string.backup_reader_font
 		}
+	}
 
 	override fun areItemsTheSame(other: ListModel): Boolean {
 		return other is BackupSectionModel && other.section == section

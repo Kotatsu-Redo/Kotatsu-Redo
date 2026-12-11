@@ -463,11 +463,7 @@ class FilterCoordinator @Inject constructor(
         filterOptions.asFlow(),
     ) { suggested, options ->
         val all = options.getOrNull()?.availableTags.orEmpty()
-        val result = ArrayList<MangaTag>(limit)
-        result.addAll(suggested.take(limit))
-        if (result.size < limit) {
-            result.addAll(all.shuffled().take(limit - result.size))
-        }
+        val result = distinctTags(suggested, all.shuffled(), limit)
         if (result.isNotEmpty()) {
             Result.success(result)
         } else {
@@ -482,11 +478,7 @@ class FilterCoordinator @Inject constructor(
         filterOptions.asFlow(),
     ) { suggested, options ->
         val all = options.getOrNull()?.availableTags.orEmpty()
-        val result = ArrayList<MangaTag>(limit)
-        result.addAll(suggested.take(limit))
-        if (result.size < limit) {
-            result.addAll(all.shuffled().take(limit - result.size))
-        }
+        val result = distinctTags(suggested, all.shuffled(), limit)
         if (result.isNotEmpty()) {
             Result.success(result)
         } else {
@@ -494,6 +486,19 @@ class FilterCoordinator @Inject constructor(
         }
     }.catch {
         emit(Result.failure(it))
+    }
+
+    /**
+     * The suggested tags first, then others up to [limit], each title once: with only a few tags in a source (a
+     * small local library) the suggested ones are also among the others, and used to show up two or three times.
+     */
+    private fun distinctTags(suggested: List<MangaTag>, others: List<MangaTag>, limit: Int): List<MangaTag> {
+        val result = LinkedHashMap<String, MangaTag>(limit)
+        for (tag in suggested.asSequence() + others.asSequence()) {
+            if (result.size >= limit) break
+            result.putIfAbsent(tag.title.lowercase(), tag)
+        }
+        return result.values.toList()
     }
 
     private fun <T> List<T>.addFirstDistinct(other: Collection<T>): List<T> {

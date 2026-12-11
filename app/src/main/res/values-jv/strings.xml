@@ -65,4 +65,149 @@
     <string name="delete">Busek</string>
     <string name="operation_not_supported">tindakan menika mboten dipunsengkuyung</string>
     <string name="text_file_not_supported">Milih antawis berkas zip utawi cbz.</string>
+
+    <string name="manage_downloaded_content">Atur konten sing diundhuh</string>
+    <string name="manage_downloaded_content_summary">Jelajahi, urutake, lan resiki manga, buku, lan novel sing wis diundhuh</string>
+    <string name="manage_downloads_scanning">Mindai konten sing diundhuh…</string>
+    <string name="manage_downloads_empty_title">Ora ana konten sing diundhuh</string>
+    <string name="manage_downloads_empty_summary">Manga, buku, lan novel sing diundhuh bakal katon ing kene, supaya sampeyan bisa ndeleng sing ngentekake ruang lan ngresiki.</string>
+    <string name="manage_downloads_hero_label">Diundhuh ing piranti iki</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Buku &amp; novel</string>
+    <string name="manage_downloads_type_novel">Novel</string>
+    <string name="manage_downloads_type_book">Buku</string>
+    <string name="manage_downloads_type_book_format">Buku %1$s</string>
+    <string name="manage_downloads_storage_split">Panyimpenan sing dienggo manga lan buku &amp; novel</string>
+    <string name="manage_downloads_clean_read">Resiki bab sing wis diwaca</string>
+    <string name="manage_downloads_clean_read_parts">Resiki bab &amp; bagean sing wis diwaca</string>
+    <string name="manage_downloads_delete_all">Busek kabeh</string>
+    <string name="manage_downloads_search_hint">Goleki undhuhan</string>
+    <string name="manage_downloads_filter_all">Kabeh</string>
+    <string name="manage_downloads_sort_oldest">Paling lawas dhisik</string>
+    <string name="manage_downloads_sort_largest">Paling gedhe</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Pilih</string>
+    <string name="manage_downloads_select_all">Pilih kabeh</string>
+    <string name="manage_downloads_deselect_all">Batal pilih kabeh</string>
+    <string name="manage_downloads_select_item">Pilih %1$s</string>
+    <string name="manage_downloads_delete_item">Busek %1$s</string>
+    <string name="manage_downloads_no_match_title">Ora ana undhuhan sing cocog</string>
+    <string name="manage_downloads_no_match_summary">Coba golekan utawa jinis liyane.</string>
+    <string name="manage_downloads_show_everything">Tampilake kabeh undhuhan</string>
+    <string name="manage_downloads_full_book_file">Berkas buku wutuh</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d diwaca</string>
+    <string name="manage_downloads_manage_chapters">Atur bab</string>
+    <string name="manage_downloads_manage_parts">Atur bagean</string>
+    <string name="manage_downloads_show_book_file">Tampilake berkas buku</string>
+    <string name="manage_downloads_to_free">%1$s bakal dilonggarake</string>
+    <string name="manage_downloads_clear_selection">Busek pilihan</string>
+    <string name="manage_downloads_delete_manga_title">Busek manga?</string>
+    <string name="manage_downloads_delete_novel_title">Busek novel?</string>
+    <string name="manage_downloads_delete_book_title">Busek buku?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” bakal dibusek saka piranti iki, nglonggarake %2$s. Iki ora bisa dibalekake.</string>
+    <string name="manage_downloads_delete_all_title">Busek kabeh undhuhan?</string>
+    <string name="manage_downloads_delete_all_manga_title">Busek kabeh manga sing diundhuh?</string>
+    <string name="manage_downloads_delete_all_books_title">Busek kabeh buku &amp; novel sing diundhuh?</string>
+    <string name="manage_downloads_select_read">Pilih sing wis diwaca</string>
+    <string name="manage_downloads_oldest_half">Separuh paling lawas</string>
+    <string name="manage_downloads_selected_of">%1$d saka %2$d dipilih</string>
+    <string name="manage_downloads_no_chapters">Ora ana bab kapisah sing ditemokake ing undhuhan iki.</string>
+    <string name="manage_downloads_no_parts">Ora ana bagean kapisah sing ditemokake ing undhuhan iki.</string>
+    <string name="manage_downloads_single_file_summary">Buku iki disimpen minangka siji berkas, mula mung bisa dibusek kabeh pisan.</string>
+    <string name="manage_downloads_delete_entire_manga">Busek kabeh manga</string>
+    <string name="manage_downloads_delete_entire_novel">Busek kabeh novel</string>
+    <string name="manage_downloads_pick_chapters">Pilih bab sing arep dibusek</string>
+    <string name="manage_downloads_pick_parts">Pilih bagean sing arep dibusek</string>
+    <string name="manage_downloads_deleting">Mbusek…</string>
+    <string name="manage_downloads_delete_failed">Ora bisa mbusek undhuhan sing dipilih</string>
+    <string name="manage_downloads_deleted_item">“%1$s” dibusek · %2$s dilonggarake</string>
+    <string name="manage_downloads_delete_item_failed">Ora bisa mbusek “%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Ora ana sing wis diwaca kanggo diresiki</string>
+    <string name="manage_downloads_clean_failed">Ora bisa ngresiki bab sing wis diwaca</string>
+    <string name="manage_downloads_delete_chapters_failed">Ora bisa mbusek bab sing dipilih</string>
+    <string name="manage_downloads_delete_parts_failed">Ora bisa mbusek bagean sing dipilih</string>
+    <string name="book_parts">Bagean</string>
+    <string name="book_format">Buku</string>
+    <string name="single_book_file">Buku wutuh</string>
+    <string name="part_d_of_d">Bagean %1$d saka %2$d</string>
+    <string name="no_book_parts">Ora ana bagean</string>
+    <string name="book_parts_all">Kabeh bagean</string>
+    <string name="delete_book">Busek buku</string>
+    <string name="save_book">Simpen buku / novel</string>
+    <string name="saved_book">Buku kasimpen</string>
+    <string name="this_book">Buku iki</string>
+    <string name="download_option_whole_book">Kabeh buku / novel</string>
+    <string name="download_option_all_parts">Kabeh bagean (%s)</string>
+    <string name="book_parts_selection_hint">Pencet terus salah siji bagean ing daftar kanggo milih bagean tartamtu sing arep diundhuh</string>
+    <string name="delete_read_parts">Busek bagean sing wis diwaca</string>
+    <string name="no_parts_deleted">Ora ana bagean sing dibusek</string>
+    <string name="parts_will_removed_background">Bagean sing dipilih bakal dibusek ing latar mburi</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d undhuhan</item>
+        <item quantity="other">%1$d undhuhan</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d dipilih</item>
+        <item quantity="other">%1$d dipilih</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Busek %1$d manga?</item>
+        <item quantity="other">Busek %1$d manga?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Busek %1$d buku utawa novel?</item>
+        <item quantity="other">Busek %1$d buku &amp; novel?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Busek %1$d undhuhan?</item>
+        <item quantity="other">Busek %1$d undhuhan?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d undhuhan bakal dibusek saka piranti iki, nglonggarake %2$s. Iki ora bisa dibalekake.</item>
+        <item quantity="other">%1$d undhuhan bakal dibusek saka piranti iki, nglonggarake %2$s. Iki ora bisa dibalekake.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Busek %1$d bab</item>
+        <item quantity="other">Busek %1$d bab</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Busek %1$d bagean</item>
+        <item quantity="other">Busek %1$d bagean</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d manga dibusek · %2$s dilonggarake</item>
+        <item quantity="other">%1$d manga dibusek · %2$s dilonggarake</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d buku utawa novel dibusek · %2$s dilonggarake</item>
+        <item quantity="other">%1$d buku &amp; novel dibusek · %2$s dilonggarake</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d undhuhan dibusek · %2$s dilonggarake</item>
+        <item quantity="other">%1$d undhuhan dibusek · %2$s dilonggarake</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d ora bisa dibusek</item>
+        <item quantity="other">%1$d ora bisa dibusek</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$d bab sing wis diwaca diresiki</item>
+        <item quantity="other">%1$d bab sing wis diwaca diresiki</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$d bab utawa bagean sing wis diwaca diresiki</item>
+        <item quantity="other">%1$d bab &amp; bagean sing wis diwaca diresiki</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d bab dibusek · %2$s dilonggarake</item>
+        <item quantity="other">%1$d bab dibusek · %2$s dilonggarake</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d bagean dibusek · %2$s dilonggarake</item>
+        <item quantity="other">%1$d bagean dibusek · %2$s dilonggarake</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d bagean</item>
+        <item quantity="other">%1$d bagean</item>
+    </plurals>
 </resources>

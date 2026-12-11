@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:paddingBottom="12dp">
+
+	<com.google.android.material.bottomsheet.BottomSheetDragHandleView
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
+
+	<TextView
+		android:id="@+id/text_title"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:singleLine="true"
+		android:textAppearance="?textAppearanceTitleLarge"
+		tools:text="@string/text_reader_contents" />
+
+	<TextView
+		android:id="@+id/text_subtitle"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:layout_marginTop="2dp"
+		android:textAppearance="?textAppearanceBodyMedium"
+		android:textColor="?colorOnSurfaceVariant"
+		android:visibility="gone"
+		tools:text="48 chapters"
+		tools:visibility="visible" />
+
+	<LinearLayout
+		android:id="@+id/layout_filter"
+		android:layout_width="match_parent"
+		android:layout_height="48dp"
+		android:layout_marginHorizontal="16dp"
+		android:layout_marginTop="12dp"
+		android:background="@drawable/bg_text_search_field"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingStart="16dp"
+		android:paddingEnd="16dp"
+		android:visibility="gone"
+		tools:visibility="visible">
+
+		<ImageView
+			android:layout_width="20dp"
+			android:layout_height="20dp"
+			android:importantForAccessibility="no"
+			android:src="@drawable/ic_text_search"
+			app:tint="?colorOnSurfaceVariant" />
+
+		<EditText
+			android:id="@+id/edit_filter"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:layout_marginStart="12dp"
+			android:background="@null"
+			android:hint="@string/text_reader_filter_chapters"
+			android:imeOptions="actionDone|flagNoExtractUi"
+			android:importantForAutofill="no"
+			android:inputType="text"
+			android:singleLine="true"
+			android:textAppearance="?textAppearanceBodyLarge" />
+
+	</LinearLayout>
+
+	<FrameLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp">
+
+		<androidx.recyclerview.widget.RecyclerView
+			android:id="@+id/list"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:clipToPadding="false"
+			android:scrollbars="vertical" />
+
+		<LinearLayout
+			android:id="@+id/layout_empty"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center_horizontal"
+			android:orientation="vertical"
+			android:paddingHorizontal="32dp"
+			android:paddingVertical="32dp"
+			android:visibility="gone"
+			tools:visibility="visible">
+
+			<FrameLayout
+				android:layout_width="64dp"
+				android:layout_height="64dp"
+				android:background="@drawable/bg_text_pill"
+				android:backgroundTint="?colorSecondaryContainer">
+
+				<ImageView
+					android:id="@+id/image_empty"
+					android:layout_width="28dp"
+					android:layout_height="28dp"
+					android:layout_gravity="center"
+					android:importantForAccessibility="no"
+					app:tint="?colorOnSecondaryContainer"
+					tools:src="@drawable/ic_bookmark" />
+
+			</FrameLayout>
+
+			<TextView
+				android:id="@+id/text_empty"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:gravity="center"
+				android:textAppearance="?textAppearanceBodyMedium"
+				android:textColor="?colorOnSurfaceVariant"
+				tools:text="@string/text_reader_no_bookmarks" />
+
+		</LinearLayout>
+
+	</FrameLayout>
+
+</LinearLayout>

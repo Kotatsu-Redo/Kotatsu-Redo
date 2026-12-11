@@ -1,5 +1,7 @@
 package org.koitharu.kotatsu.local.domain
 
+import androidx.core.net.toFile
+import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
@@ -12,6 +14,8 @@ import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.history.data.HistoryRepository
 import org.koitharu.kotatsu.local.data.LocalMangaRepository
+import org.koitharu.kotatsu.local.data.isEpubBook
+import org.koitharu.kotatsu.local.data.isPdfDocument
 import org.koitharu.kotatsu.local.domain.model.LocalManga
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
@@ -66,6 +70,10 @@ class DeleteReadChaptersUseCase @Inject constructor(
 	}
 
 	private suspend fun getDeletionTask(manga: LocalManga): DeletionTask? {
+		// A book (or a PDF) is one file: its read chapters are not separate downloads to free space from
+		if (runCatching { manga.manga.url.toUri().toFile().let { it.isEpubBook || it.isPdfDocument } }.getOrDefault(false)) {
+			return null
+		}
 		val history = historyRepository.getOne(manga.manga) ?: return null
 		val chapters = getAllChapters(manga)
 		if (chapters.isEmpty()) {

@@ -1,11 +1,15 @@
 package org.koitharu.kotatsu.core.parser.bundle
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.Application
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
+import android.os.Process
 import android.os.SystemClock
+import android.system.OsConstants
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.core.content.edit
@@ -27,6 +31,7 @@ import okhttp3.Request
 import okio.buffer
 import okio.sink
 import org.acra.ACRA
+import org.jsoup.HttpStatusException
 import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.core.exceptions.CloudFlareException
 import org.koitharu.kotatsu.core.exceptions.InteractiveActionRequiredException
@@ -37,6 +42,7 @@ import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.DefaultActivityLifecycleCallbacks
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
+import org.koitharu.kotatsu.core.util.ext.report
 import org.koitharu.kotatsu.parsers.ParsersApi
 import org.koitharu.kotatsu.parsers.ParsersBundle
 import org.koitharu.kotatsu.parsers.exception.AuthRequiredException
@@ -44,6 +50,7 @@ import org.koitharu.kotatsu.parsers.exception.TooManyRequestExceptions
 import org.koitharu.kotatsu.parsers.util.await
 import java.io.File
 import java.io.IOException
+import java.net.HttpURLConnection
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -62,6 +69,8 @@ import javax.inject.Singleton
  * them with
  * @param storeProvider called once, and not on the main thread: reading a key is not for there
  * @param baseUrl where the manifest and the file it names are published, without a slash at the end
+ * @param mayHaveCrashedNatively `false` only where it is known that the process of this app that had the given
+ * number ended some other way than by a native crash of its own, see [forgiveALoadCutShort]
  */
 @Singleton
 class ParsersUpdater internal constructor(
@@ -75,6 +84,7 @@ class ParsersUpdater internal constructor(
 	private val scope: CoroutineScope,
 	private val clock: () -> Long = System::currentTimeMillis,
 	private val appVersion: Int = BuildConfig.VERSION_CODE,
+	private val mayHaveCrashedNatively: (pid: Int) -> Boolean = { true },
 ) {
 
 	@Inject
@@ -95,6 +105,7 @@ class ParsersUpdater internal constructor(
 		// Not over a connection the user has asked to be spared: nothing here is worth more than that
 		canDownload = { !networkState.get().isOfflineOrRestricted() },
 		scope = processLifecycleScope + Dispatchers.Default,
+		mayHaveCrashedNatively = { pid -> isExitPerhapsANativeCrash(context, pid) },
 	)
 
 	private val store: ParserBundleStore? by lazy {
@@ -214,7 +225,8 @@ class ParsersUpdater internal constructor(
 	/**
 	 * Looks for newer parsers now, however recently that was done.
 	 *
-	 * @return `true` if newer parsers were put in use
+	 * @return `true` if newer parsers were put in use, `false` if there are none newer than the ones in use
+	 * @throws ParsersGivenUpException if there are newer ones, and they are ones this build of the app has given up
 	 * @throws IOException if they could not be looked for or taken in
 	 */
 	suspend fun checkNow(): Boolean = check(minAge = 0L, isSilent = false)
@@ -282,7 +294,8 @@ class ParsersUpdater internal constructor(
 		val envelope = try {
 			fetchManifest()
 		} catch (e: IOException) {
-			isUnanswered = true
+			// A server that answers with an error has answered: it is not asked again any sooner for that
+			isUnanswered = e !is HttpStatusException
 			throw e
 		}
 		isUnanswered = false
@@ -291,15 +304,20 @@ class ParsersUpdater internal constructor(
 		}
 		// Read here only to decide. It is read again, from these same bytes, by whatever goes on to trust it
 		val manifest = store.readManifest(envelope)
-		if (!isWanted(manifest)) {
+		if (!isNewerAndForThisApp(manifest)) {
 			return false
 		}
-		if (state.getLong(KEY_TRYING, 0L) == manifest.version && state.getInt(KEY_TRYING_COUNT, 0) >= MAX_FAILURES) {
+		if (!isRejected(manifest.version) &&
+			state.getLong(KEY_TRYING, 0L) == manifest.version && state.getInt(KEY_TRYING_COUNT, 0) >= MAX_FAILURES
+		) {
 			reject(
 				manifest.version,
 				IllegalStateException("The app did not survive loading the parsers of ${manifest.revision}"),
 			)
-			return false
+		}
+		if (isRejected(manifest.version)) {
+			// Newer and not taken is not the same as nothing newer, and is not to be told to the user as that
+			throw ParsersGivenUpException(manifest.revision, whyGivenUp(manifest.version))
 		}
 		Log.i(TAG, "Newer parsers are published: ${manifest.revision}, ${manifest.size} bytes")
 		val download = store.newDownloadFile()
@@ -339,15 +357,18 @@ class ParsersUpdater internal constructor(
 		return true
 	}
 
-	private fun isWanted(manifest: ParsersManifest): Boolean {
+	private fun isNewerAndForThisApp(manifest: ParsersManifest): Boolean {
 		return manifest.api == ParsersApi.VERSION
 			&& manifest.minSdk <= Build.VERSION.SDK_INT
 			// Newer than the ones in use, be they downloaded or the app's own: there is no going back to older ones
 			&& manifest.version > ActiveParsers.bundle.version
-			&& !isRejected(manifest.version)
 	}
 
-	/** @return `null` if there is none: nothing was published yet for this version of the contract */
+	/**
+	 * @return `null` if there is none: nothing was published yet for this version of the contract
+	 * @throws HttpStatusException if the server answers anything else than that or the manifest: it is not known
+	 * then whether there are newer parsers
+	 */
 	private suspend fun fetchManifest(): ByteArray? {
 		val request = Request.Builder()
 			.url("$baseUrl/parsers-v${ParsersApi.VERSION}.json")
@@ -355,8 +376,11 @@ class ParsersUpdater internal constructor(
 			.build()
 		val client = httpClient().newBuilder().callTimeout(MANIFEST_TIMEOUT_S, TimeUnit.SECONDS).build()
 		return client.newCall(request).await().use { response ->
-			if (!response.isSuccessful) {
+			if (response.code == HttpURLConnection.HTTP_NOT_FOUND) {
 				return@use null
+			}
+			if (!response.isSuccessful) {
+				throw HttpStatusException("No manifest of the parsers", response.code, request.url.toString())
 			}
 			val source = response.body.source()
 			// One byte more than a manifest may be is enough to know this is not one
@@ -399,6 +423,7 @@ class ParsersUpdater internal constructor(
 		startup.loader = Thread.currentThread()
 		try {
 			forgetWhatAnotherBuildGaveUp()
+			forgiveALoadCutShort()
 			val version = state.getLong(KEY_ACTIVE, 0L)
 			if (version != 0L) {
 				isLeftWithout = !loadKept(version)
@@ -408,6 +433,17 @@ class ParsersUpdater internal constructor(
 		} finally {
 			startup.finish()
 			describeToCrashReports()
+		}
+		// The process is still here, so the loading did not take it down. Written at once and not when Android gets
+		// to it: until it is written, a process ended for any reason at all looks like one that died loading. Only
+		// here, where nobody is waiting for the parsers any more
+		runCatching {
+			if (state.contains(KEY_LOADING)) {
+				state.edit(commit = true) {
+					remove(KEY_LOADING)
+					remove(KEY_LOADING_PID)
+				}
+			}
 		}
 		runCatching {
 			store?.deleteAllExcept(state.getLong(KEY_ACTIVE, 0L).takeIf { it != 0L })
@@ -441,12 +477,16 @@ class ParsersUpdater internal constructor(
 			reject(version, IllegalStateException("The app did not survive loading its parsers $unfinished times"))
 			return false
 		}
-		state.edit(commit = true) { putInt(KEY_LOADING, unfinished + 1) }
+		state.edit(commit = true) {
+			putInt(KEY_LOADING, unfinished + 1)
+			// For the next process to ask how this very one ended, should it not get to the end of this
+			putInt(KEY_LOADING_PID, Process.myPid())
+		}
 		return try {
 			val startedAt = SystemClock.elapsedRealtime()
 			val bundle = store.load(version)
 			ActiveParsers.activate(bundle)
-			state.edit { remove(KEY_LOADING) }
+			// That they were being loaded is taken back by the caller, once nobody waits for them any more
 			val took = SystemClock.elapsedRealtime() - startedAt
 			Log.i(TAG, "Parsers ${bundle.revision}, downloaded earlier, are in use: loaded in $took ms")
 			true
@@ -496,11 +536,31 @@ class ParsersUpdater internal constructor(
 		state.edit(commit = true) {
 			putInt(KEY_APP, appVersion)
 			remove(KEY_REJECTED)
+			remove(KEY_GIVEN_UP_WHY)
 			remove(KEY_CRASHES)
 			remove(KEY_LOADING)
 			remove(KEY_TRYING)
 			remove(KEY_TRYING_COUNT)
 			remove(KEY_INSTALL_FAILED)
+		}
+	}
+
+	/**
+	 * A load left unfinished only says that the process ended while it was going on, and Android ends processes all
+	 * the time: the user closes the app, the system takes its memory back or stops it to save power, the app is
+	 * updated. The parsers are loaded at every start of the app, so on a phone that is quick to close apps it comes
+	 * to happen during a load twice in a row sooner or later, and parsers with nothing wrong with them were given up
+	 * for it. Where Android tells how the very process that left the load unfinished ended, and it was not a native
+	 * crash, that load is not counted.
+	 */
+	private fun forgiveALoadCutShort() {
+		val pid = state.getInt(KEY_LOADING_PID, 0)
+		if (state.getInt(KEY_LOADING, 0) > 0 && pid != 0 && !mayHaveCrashedNatively(pid)) {
+			Log.i(TAG, "The app was closed while it was loading its parsers, which is not held against them")
+			state.edit(commit = true) {
+				remove(KEY_LOADING)
+				remove(KEY_LOADING_PID)
+			}
 		}
 	}
 
@@ -519,7 +579,8 @@ class ParsersUpdater internal constructor(
 				if (bundle !== ActiveParsers.builtIn && error.isFromParsers(bundle)) {
 					val crashes = state.getInt(KEY_CRASHES, 0) + 1
 					if (crashes >= MAX_FAILURES) {
-						reject(bundle.version, error)
+						// The crash is reported as any crash is, and says which parsers it was in
+						reject(bundle.version, error, isReported = true)
 					} else {
 						state.edit(commit = true) { putInt(KEY_CRASHES, crashes) }
 					}
@@ -529,9 +590,17 @@ class ParsersUpdater internal constructor(
 		}
 	}
 
-	private fun reject(version: Long, cause: Throwable) {
+	/**
+	 * @param isReported `true` if [cause] gets to the crash reports by itself
+	 */
+	private fun reject(version: Long, cause: Throwable, isReported: Boolean = false) {
 		cause.printStackTraceDebug()
 		if (version == 0L) {
+			return
+		}
+		if (isRejected(version) && state.getLong(KEY_ACTIVE, 0L) != version) {
+			// Given up already, which is said and written once. Parsers that do not fit come here again with every
+			// call that was on its way, and for as long as a source that only they had is asked for
 			return
 		}
 		Log.w(TAG, "The parsers of version $version are given up: $cause")
@@ -543,16 +612,34 @@ class ParsersUpdater internal constructor(
 		state.edit(commit = true) {
 			putInt(KEY_APP, appVersion)
 			putStringSet(KEY_REJECTED, rejected.mapTo(HashSet()) { it.toString() })
+			putString(KEY_GIVEN_UP_WHY, "$version: " + cause.toString().take(MAX_WHY_LENGTH))
 			if (state.getLong(KEY_ACTIVE, 0L) == version) {
 				remove(KEY_ACTIVE)
 			}
+			if (state.getLong(KEY_TRYING, 0L) == version) {
+				remove(KEY_TRYING)
+				remove(KEY_TRYING_COUNT)
+			}
 			remove(KEY_LOADING)
 			remove(KEY_CRASHES)
+		}
+		if (!isReported) {
+			// Nothing else tells anyone: the phone goes on with older parsers, and whoever published these never
+			// hears that they are no good somewhere, or why
+			runCatching {
+				IllegalStateException("Downloaded parsers of version $version were given up", cause).report(silent = true)
+			}
 		}
 	}
 
 	private fun isRejected(version: Long): Boolean {
 		return state.getStringSet(KEY_REJECTED, emptySet()).orEmpty().contains(version.toString())
+	}
+
+	/** What the parsers of [version] were given up for, if they are the last that were. */
+	private fun whyGivenUp(version: Long): String? {
+		val prefix = "$version: "
+		return state.getString(KEY_GIVEN_UP_WHY, null)?.takeIf { it.startsWith(prefix) }?.removePrefix(prefix)
 	}
 
 	/** A crash in a parser is read very differently for knowing which parsers it was in. */
@@ -609,8 +696,10 @@ class ParsersUpdater internal constructor(
 		private const val PREFS_NAME = "parsers_bundle"
 		private const val KEY_ACTIVE = "active"
 		private const val KEY_LOADING = "loading"
+		private const val KEY_LOADING_PID = "loading_pid"
 		private const val KEY_CRASHES = "crashes"
 		private const val KEY_REJECTED = "rejected"
+		private const val KEY_GIVEN_UP_WHY = "given_up_why"
 		private const val KEY_LAST_CHECK = "last_check"
 		private const val KEY_TRYING = "trying"
 		private const val KEY_TRYING_COUNT = "trying_count"
@@ -630,6 +719,7 @@ class ParsersUpdater internal constructor(
 		private const val ARCHIVE_TIMEOUT_S = 120L
 		private const val MAX_FAILURES = 2
 		private const val MAX_REJECTED = 20
+		private const val MAX_WHY_LENGTH = 300
 
 		/**
 		 * Where the code of the parsers is that the app never runs a copy of its own of, once it has downloaded some.
@@ -655,5 +745,51 @@ class ParsersUpdater internal constructor(
 				parent = checkNotNull(ParsersUpdater::class.java.classLoader),
 			)
 		}
+
+		/**
+		 * Whether the process of this app that had the number [pid] may have gone down by itself and natively: the
+		 * one way the loading of parsers can end a process, everything thrown being caught where they are loaded.
+		 *
+		 * Android tells how a process ended since version 11. Before that, and whenever it has nothing to tell of
+		 * that process, the answer is that it may have.
+		 */
+		private fun isExitPerhapsANativeCrash(context: Context, pid: Int): Boolean {
+			if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+				return true
+			}
+			return try {
+				val processName = Application.getProcessName()
+				val exit = context.getSystemService(ActivityManager::class.java)
+					?.getHistoricalProcessExitReasons(context.packageName, pid, 1)
+					// A number is given to one process after another, and the app has other processes than this
+					// one, for web pages and for sending crash reports
+					?.firstOrNull { it.pid == pid && it.processName == processName }
+				when (exit?.reason) {
+					null,
+					ApplicationExitInfo.REASON_UNKNOWN,
+					ApplicationExitInfo.REASON_INITIALIZATION_FAILURE,
+					ApplicationExitInfo.REASON_CRASH_NATIVE -> true
+					// To be killed is one signal. Any other is the process coming to grief by itself
+					ApplicationExitInfo.REASON_SIGNALED -> exit.status != OsConstants.SIGKILL
+					// Closed by the user or by the system, or a crash that was thrown
+					else -> false
+				}
+			} catch (e: RuntimeException) {
+				e.printStackTraceDebug()
+				true
+			}
+		}
 	}
 }
+
+/**
+ * The parsers that are published are newer than the ones in use and are not taken, because this build of the app has
+ * given them up, see [ParsersUpdater.giveUp]. They are tried again by the next build of the app, and whatever is
+ * published after them is taken as if nothing had happened.
+ *
+ * @param why what they were given up for, if that is still known
+ */
+class ParsersGivenUpException(
+	val revision: String,
+	why: String?,
+) : IOException("The parsers of $revision were given up by this app" + why?.let { ": $it" }.orEmpty())

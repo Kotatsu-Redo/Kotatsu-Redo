@@ -374,4 +374,149 @@
     <string name="migrate">이전</string>
     <string name="migrate_confirmation">기록과 즐겨찾기(있는 경우)의 “%2$s” 소스 작품 “%1$s”을(를) “%4$s” 소스의 “%3$s”(으)로 교체합니다</string>
     <string name="migration_completed">이전 완료</string>
+
+    <string name="manage_downloaded_content">다운로드한 콘텐츠 관리</string>
+    <string name="manage_downloaded_content_summary">다운로드한 만화, 책, 소설을 탐색, 정렬 및 정리합니다</string>
+    <string name="manage_downloads_scanning">다운로드한 콘텐츠 스캔 중…</string>
+    <string name="manage_downloads_empty_title">다운로드한 콘텐츠 없음</string>
+    <string name="manage_downloads_empty_summary">다운로드한 만화, 책, 소설이 여기에 표시되어 저장 공간을 차지하는 항목을 확인하고 비울 수 있습니다.</string>
+    <string name="manage_downloads_hero_label">이 기기에 다운로드됨</string>
+    <string name="manage_downloads_type_manga">만화</string>
+    <string name="manage_downloads_type_books">책 및 소설</string>
+    <string name="manage_downloads_type_novel">소설</string>
+    <string name="manage_downloads_type_book">책</string>
+    <string name="manage_downloads_type_book_format">%1$s 책</string>
+    <string name="manage_downloads_storage_split">만화 및 책·소설이 사용 중인 저장 공간</string>
+    <string name="manage_downloads_clean_read">읽은 챕터 정리</string>
+    <string name="manage_downloads_clean_read_parts">읽은 챕터 및 파트 정리</string>
+    <string name="manage_downloads_delete_all">모두 삭제</string>
+    <string name="manage_downloads_search_hint">다운로드 검색</string>
+    <string name="manage_downloads_filter_all">전체</string>
+    <string name="manage_downloads_sort_oldest">오래된 순</string>
+    <string name="manage_downloads_sort_largest">용량 큰 순</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">선택</string>
+    <string name="manage_downloads_select_all">모두 선택</string>
+    <string name="manage_downloads_deselect_all">모두 선택 해제</string>
+    <string name="manage_downloads_select_item">%1$s 선택</string>
+    <string name="manage_downloads_delete_item">%1$s 삭제</string>
+    <string name="manage_downloads_no_match_title">일치하는 다운로드 없음</string>
+    <string name="manage_downloads_no_match_summary">다른 검색어나 유형을 시도해 보세요.</string>
+    <string name="manage_downloads_show_everything">모든 다운로드 보기</string>
+    <string name="manage_downloads_full_book_file">전체 책 파일</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d 읽음</string>
+    <string name="manage_downloads_manage_chapters">챕터 관리</string>
+    <string name="manage_downloads_manage_parts">파트 관리</string>
+    <string name="manage_downloads_show_book_file">책 파일 보기</string>
+    <string name="manage_downloads_to_free">%1$s 확보 가능</string>
+    <string name="manage_downloads_clear_selection">선택 해제</string>
+    <string name="manage_downloads_delete_manga_title">만화를 삭제할까요?</string>
+    <string name="manage_downloads_delete_novel_title">소설을 삭제할까요?</string>
+    <string name="manage_downloads_delete_book_title">책을 삭제할까요?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s”이(가) 이 기기에서 삭제되어 %2$s의 공간이 확보됩니다. 이 작업은 되돌릴 수 없습니다.</string>
+    <string name="manage_downloads_delete_all_title">모든 다운로드를 삭제할까요?</string>
+    <string name="manage_downloads_delete_all_manga_title">다운로드한 만화를 모두 삭제할까요?</string>
+    <string name="manage_downloads_delete_all_books_title">다운로드한 책 및 소설을 모두 삭제할까요?</string>
+    <string name="manage_downloads_select_read">읽은 항목 선택</string>
+    <string name="manage_downloads_oldest_half">오래된 절반</string>
+    <string name="manage_downloads_selected_of">%2$d개 중 %1$d개 선택됨</string>
+    <string name="manage_downloads_no_chapters">이 다운로드에서 개별 챕터를 찾을 수 없습니다.</string>
+    <string name="manage_downloads_no_parts">이 다운로드에서 개별 파트를 찾을 수 없습니다.</string>
+    <string name="manage_downloads_single_file_summary">이 책은 단일 파일로 저장되어 있어 전체만 삭제할 수 있습니다.</string>
+    <string name="manage_downloads_delete_entire_manga">만화 전체 삭제</string>
+    <string name="manage_downloads_delete_entire_novel">소설 전체 삭제</string>
+    <string name="manage_downloads_pick_chapters">삭제할 챕터 선택</string>
+    <string name="manage_downloads_pick_parts">삭제할 파트 선택</string>
+    <string name="manage_downloads_deleting">삭제 중…</string>
+    <string name="manage_downloads_delete_failed">선택한 다운로드를 삭제할 수 없습니다</string>
+    <string name="manage_downloads_deleted_item">“%1$s” 삭제됨 · %2$s 확보됨</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s”을(를) 삭제할 수 없습니다</string>
+    <string name="manage_downloads_nothing_to_clean">정리할 읽은 항목이 없습니다</string>
+    <string name="manage_downloads_clean_failed">읽은 챕터를 정리할 수 없습니다</string>
+    <string name="manage_downloads_delete_chapters_failed">선택한 챕터를 삭제할 수 없습니다</string>
+    <string name="manage_downloads_delete_parts_failed">선택한 파트를 삭제할 수 없습니다</string>
+    <string name="book_parts">파트</string>
+    <string name="book_format">책</string>
+    <string name="single_book_file">전체 책</string>
+    <string name="part_d_of_d">파트 %1$d / %2$d</string>
+    <string name="no_book_parts">파트 없음</string>
+    <string name="book_parts_all">모든 파트</string>
+    <string name="delete_book">책 삭제</string>
+    <string name="save_book">책 / 소설 저장</string>
+    <string name="saved_book">저장된 책</string>
+    <string name="this_book">이 책</string>
+    <string name="download_option_whole_book">책 / 소설 전체</string>
+    <string name="download_option_all_parts">모든 파트 (%s)</string>
+    <string name="book_parts_selection_hint">목록에서 파트를 길게 눌러 다운로드할 특정 파트를 선택하세요</string>
+    <string name="delete_read_parts">읽은 파트 삭제</string>
+    <string name="no_parts_deleted">삭제된 파트 없음</string>
+    <string name="parts_will_removed_background">선택한 파트는 백그라운드에서 삭제됩니다</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">다운로드 %1$d개</item>
+        <item quantity="other">다운로드 %1$d개</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d개 선택됨</item>
+        <item quantity="other">%1$d개 선택됨</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">만화 %1$d개를 삭제할까요?</item>
+        <item quantity="other">만화 %1$d개를 삭제할까요?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">책 또는 소설 %1$d권을 삭제할까요?</item>
+        <item quantity="other">책 및 소설 %1$d권을 삭제할까요?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">다운로드 %1$d개를 삭제할까요?</item>
+        <item quantity="other">다운로드 %1$d개를 삭제할까요?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">다운로드 %1$d개가 이 기기에서 삭제되어 %2$s의 공간이 확보됩니다. 이 작업은 되돌릴 수 없습니다.</item>
+        <item quantity="other">다운로드 %1$d개가 이 기기에서 삭제되어 %2$s의 공간이 확보됩니다. 이 작업은 되돌릴 수 없습니다.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$d개 챕터 삭제</item>
+        <item quantity="other">%1$d개 챕터 삭제</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$d개 파트 삭제</item>
+        <item quantity="other">%1$d개 파트 삭제</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">만화 %1$d개 삭제됨 · %2$s 확보됨</item>
+        <item quantity="other">만화 %1$d개 삭제됨 · %2$s 확보됨</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">책 또는 소설 %1$d권 삭제됨 · %2$s 확보됨</item>
+        <item quantity="other">책 및 소설 %1$d권 삭제됨 · %2$s 확보됨</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">다운로드 %1$d개 삭제됨 · %2$s 확보됨</item>
+        <item quantity="other">다운로드 %1$d개 삭제됨 · %2$s 확보됨</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d개를 삭제할 수 없습니다</item>
+        <item quantity="other">%1$d개를 삭제할 수 없습니다</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">읽은 챕터 %1$d개 정리됨</item>
+        <item quantity="other">읽은 챕터 %1$d개 정리됨</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">읽은 챕터 또는 파트 %1$d개 정리됨</item>
+        <item quantity="other">읽은 챕터 및 파트 %1$d개 정리됨</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">챕터 %1$d개 삭제됨 · %2$s 확보됨</item>
+        <item quantity="other">챕터 %1$d개 삭제됨 · %2$s 확보됨</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">파트 %1$d개 삭제됨 · %2$s 확보됨</item>
+        <item quantity="other">파트 %1$d개 삭제됨 · %2$s 확보됨</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d 파트</item>
+        <item quantity="other">%1$d 파트</item>
+    </plurals>
 </resources>

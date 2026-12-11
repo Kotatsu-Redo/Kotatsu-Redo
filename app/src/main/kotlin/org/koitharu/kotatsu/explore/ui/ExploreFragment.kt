@@ -128,7 +128,9 @@ class ExploreFragment :
 			R.id.button_bookmarks -> router.openBookmarks()
 			R.id.button_more -> router.openSuggestions()
 			R.id.button_downloads -> router.openDownloads()
+			R.id.button_catalogues -> router.openOpdsCatalogues()
 			R.id.button_random -> viewModel.openRandom()
+			R.id.button_wrap -> router.showWrapAnnouncement()
 			R.id.button_presets -> startActivity(
 				Intent(requireContext(), SourcePresetListActivity::class.java),
 			)

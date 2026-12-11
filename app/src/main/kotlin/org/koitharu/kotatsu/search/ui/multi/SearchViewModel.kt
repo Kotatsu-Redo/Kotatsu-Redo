@@ -11,9 +11,11 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
@@ -41,8 +43,9 @@ import org.koitharu.kotatsu.list.ui.model.ListModel
 import org.koitharu.kotatsu.list.ui.model.LoadingFooter
 import org.koitharu.kotatsu.list.ui.model.LoadingState
 import org.koitharu.kotatsu.parsers.model.Manga
-import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.model.MangaSource
+import org.koitharu.kotatsu.parsers.model.MangaState
+import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.search.domain.SearchV2Helper
@@ -74,6 +77,8 @@ class SearchViewModel @Inject constructor(
 	private var includeDisabledSources = MutableStateFlow(false)
 	private var pinnedOnly = MutableStateFlow(false)
 	private var hideEmpty = MutableStateFlow(false)
+	private val _selectedStates = MutableStateFlow<Set<MangaState>>(emptySet())
+	val selectedStates: StateFlow<Set<MangaState>> = _selectedStates.asStateFlow()
 	private val results = MutableStateFlow<List<SearchResultsListModel>>(emptyList())
 
 	/**
@@ -82,19 +87,23 @@ class SearchViewModel @Inject constructor(
 	 * down the page. Filled in before a sweep starts, so every result finds its entry.
 	 */
 	private val displayRanks = java.util.concurrent.ConcurrentHashMap<String, DisplayRank>()
+	private val sweptSources = java.util.concurrent.CopyOnWriteArrayList<MangaSource>()
 
 	private var searchJob: Job? = null
+	private var stateRefreshJob: Job? = null
 
 	val list: StateFlow<List<ListModel>> = combine(
 		results,
 		isLoading.dropWhile { !it },
 		includeDisabledSources,
 		hideEmpty,
-	) { list, loading, includeDisabled, hideEmptyVal ->
+		_selectedStates,
+	) { list, loading, includeDisabled, hideEmptyVal, states ->
+		val stateFiltered = filterResultsByStates(list, states)
 		val filteredList = if (hideEmptyVal) {
-			list.filter { it.list.isNotEmpty() }
+			stateFiltered.filter { it.list.isNotEmpty() }
 		} else {
-			list
+			stateFiltered
 		}.sortedForDisplay()
 		when {
 			filteredList.isEmpty() -> listOf(
@@ -134,8 +143,10 @@ class SearchViewModel @Inject constructor(
 
 	fun retry() {
 		searchJob?.cancel()
+		stateRefreshJob?.cancel()
 		results.value = emptyList()
 		displayRanks.clear()
+		sweptSources.clear()
 		includeDisabledSources.value = false
 		doSearch()
 	}
@@ -151,6 +162,43 @@ class SearchViewModel @Inject constructor(
 		hideEmpty.value = value
 	}
 
+	fun toggleState(state: MangaState) {
+		val updated = _selectedStates.updateAndGet { current ->
+			if (state in current) current - state else current + state
+		}
+		refreshFilterCapableSources(updated)
+	}
+
+	private fun <T> MutableStateFlow<T>.updateAndGet(transform: (T) -> T): T {
+		while (true) {
+			val prev = value
+			val next = transform(prev)
+			if (compareAndSet(prev, next)) return next
+		}
+	}
+
+	private fun refreshFilterCapableSources(states: Set<MangaState>) {
+		val sourcesSnapshot = sweptSources.toList()
+		if (sourcesSnapshot.isEmpty()) return
+		val prevRefresh = stateRefreshJob
+		stateRefreshJob = launchLoadingJob(Dispatchers.Default) {
+			prevRefresh?.cancelAndJoin()
+			val capable = sourcesSnapshot.filter { source ->
+				runCatchingCancellable { searchHelperFactory.create(source).supportsStateFilter(kind) }.getOrDefault(false)
+			}
+			if (capable.isEmpty()) return@launchLoadingJob
+			val semaphore = Semaphore(MAX_PARALLELISM)
+			capable.map { source ->
+				launch {
+					semaphore.withPermit {
+						val fresh = searchSource(source, states)
+						replaceSourceResult(source, fresh)
+					}
+				}
+			}.joinAll()
+		}
+	}
+
 	fun continueSearch() {
 		if (includeDisabledSources.value) {
 			return
@@ -159,16 +207,18 @@ class SearchViewModel @Inject constructor(
 		searchJob = launchLoadingJob(Dispatchers.Default) {
 			includeDisabledSources.value = true
 			prevJob?.join()
+			val states = _selectedStates.value
 			val sources = if (pinnedOnly.value) {
 				emptyList()
 			} else {
 				sourcesRepository.getDisabledSources().toList().rankedForSweep(batch = 1)
 			}
+			sweptSources.addAll(sources)
 			val semaphore = Semaphore(MAX_PARALLELISM)
 			sources.map { source ->
 				launch {
 					semaphore.withPermit {
-						appendResult(searchSource(source))
+						appendResult(searchSource(source, states))
 					}
 				}
 			}.joinAll()
@@ -179,15 +229,17 @@ class SearchViewModel @Inject constructor(
 		val prevJob = searchJob
 		searchJob = launchLoadingJob(Dispatchers.Default) {
 			prevJob?.cancelAndJoin()
+			val states = _selectedStates.value
 			appendResult(searchHistory())
 			appendResult(searchFavorites())
 			appendResult(searchLocal())
 			val sources = getPresetSourcesOrDefault().rankedForSweep(batch = 0)
+			sweptSources.addAll(sources)
 			val semaphore = Semaphore(MAX_PARALLELISM)
 			sources.map { source ->
 				launch {
 					semaphore.withPermit {
-						appendResult(searchSource(source))
+						appendResult(searchSource(source, states))
 					}
 				}
 			}.joinAll()
@@ -196,9 +248,12 @@ class SearchViewModel @Inject constructor(
 
 	// impl
 
-	private suspend fun searchSource(source: MangaSource): SearchResultsListModel? = runCatchingCancellable {
+	private suspend fun searchSource(
+		source: MangaSource,
+		states: Set<MangaState> = _selectedStates.value,
+	): SearchResultsListModel? = runCatchingCancellable {
 		val searchHelper = searchHelperFactory.create(source)
-		searchHelper(query, kind)
+		searchHelper(query, kind, states)
 	}.fold(
 		onSuccess = { result ->
 			if (result == null || result.manga.isEmpty()) {
@@ -338,6 +393,13 @@ class SearchViewModel @Inject constructor(
 		}
 	}
 
+	private fun replaceSourceResult(source: MangaSource, item: SearchResultsListModel?) {
+		results.update { current ->
+			val without = current.filterNot { it.titleResId == 0 && it.source == source }
+			if (item != null) without + item else without
+		}
+	}
+
 	private fun MangaSource.priority(): Int {
 		var res = 0
 		if (this is ParserMangaSource) {
@@ -407,6 +469,39 @@ class SearchViewModel @Inject constructor(
 			sourcesRepository.getPinnedSources().toList()
 		} else {
 			sourcesRepository.getEnabledSources()
+		}
+	}
+
+	companion object {
+		val FILTERABLE_STATES: List<MangaState> = listOf(
+			MangaState.ONGOING,
+			MangaState.FINISHED,
+			MangaState.PAUSED,
+			MangaState.ABANDONED,
+			MangaState.UPCOMING,
+		)
+
+		internal fun filterResultsByStates(
+			rows: List<SearchResultsListModel>,
+			states: Set<MangaState>,
+		): List<SearchResultsListModel> {
+			if (states.isEmpty()) return rows
+			return rows.mapNotNull { row ->
+				if (row.error != null && row.list.isEmpty()) {
+					return@mapNotNull null
+				}
+				val serverApplied = row.listFilter?.states.orEmpty()
+				val isServerFiltered = serverApplied.isNotEmpty() && serverApplied == states
+				val filteredItems = row.list.filter { item ->
+					val st = item.manga.state
+					if (isServerFiltered) {
+						st == null || st in states
+					} else {
+						st in states
+					}
+				}
+				if (filteredItems.isEmpty()) null else row.copy(list = filteredItems)
+			}
 		}
 	}
 }

@@ -32,6 +32,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
+import org.jsoup.HttpStatusException
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.junit.runner.RunWith
@@ -112,6 +113,10 @@ class ParsersBundleDeviceTest {
 	@Volatile
 	private var isUnreachable = false
 
+	/** What the server answers everything with, whatever it has, or 0 for what it has. */
+	@Volatile
+	private var answeredStatus = 0
+
 	private val httpClient = OkHttpClient.Builder().addInterceptor { chain ->
 		requests.incrementAndGet()
 		if (isUnreachable) {
@@ -121,7 +126,9 @@ class ParsersBundleDeviceTest {
 		held?.takeIf { name.endsWith(heldSuffix) }?.await(60, TimeUnit.SECONDS)
 		val file = served?.let { File(it, name) }
 		val response = Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
-		if (file != null && file.isFile) {
+		if (answeredStatus != 0) {
+			response.code(answeredStatus).message("Refused").body("".toResponseBody()).build()
+		} else if (file != null && file.isFile) {
 			response.code(200).message("OK").body(file.readBytes().toResponseBody()).build()
 		} else {
 			response.code(404).message("Not Found").body("".toResponseBody()).build()
@@ -395,17 +402,23 @@ class ParsersBundleDeviceTest {
 		val live = LiveMangaParser("MANGADEX", FakeLoaderContext, updater)
 		assertNotSame(ActiveParsers.builtIn.findSource("MANGADEX"), live.source)
 
-		updater.giveUp(ActiveParsers.bundle, NoSuchMethodError("okhttp3.Response.somethingNew()"))
+		val givenUp = ActiveParsers.bundle
+		updater.giveUp(givenUp, NoSuchMethodError("okhttp3.Response.somethingNew()"))
 		assertTrue(ActiveParsers.isBuiltIn)
 		assertSame(ActiveParsers.builtIn.findSource("MANGADEX"), live.source)
-		assertFalse("Still published, and not wanted", updater.checkNow())
+		// Every call that was on its way through them says the same again: they were given up the once
+		updater.giveUp(givenUp, IllegalStateException("Said again by another call"))
+		// Still published and not wanted, which is said as that and not as there being nothing newer
+		val refusal = assertThrows(ParsersGivenUpException::class.java) { runBlocking { updater.checkNow() } }
+		assertEquals(newStore().readManifest(File(older, MANIFEST).readBytes()).revision, refusal.revision)
+		assertTrue(refusal.message, refusal.message.orEmpty().contains("NoSuchMethodError"))
 		assertTrue(ActiveParsers.isBuiltIn)
 
 		// Nor after a restart
 		val restarted = newUpdater()
 		InstrumentationRegistry.getInstrumentation().runOnMainSync { restarted.start(application) }
 		assertTrue(ActiveParsers.isBuiltIn)
-		assertFalse("Still published, and still not wanted by this build", restarted.checkNow())
+		assertThrows(ParsersGivenUpException::class.java) { runBlocking { restarted.checkNow() } }
 		assertTrue(ActiveParsers.isBuiltIn)
 
 		// What is published next is another matter
@@ -456,12 +469,12 @@ class ParsersBundleDeviceTest {
 		served = older
 		assertTrue(updater.checkNow())
 		updater.giveUp(ActiveParsers.bundle, NoSuchMethodError("okhttp3.Response.somethingNew()"))
-		assertFalse(updater.checkNow())
+		assertThrows(ParsersGivenUpException::class.java) { runBlocking { updater.checkNow() } }
 
 		// Started again as it is: nothing is forgotten
 		val same = newUpdater()
 		InstrumentationRegistry.getInstrumentation().runOnMainSync { same.start(application) }
-		assertFalse(same.checkNow())
+		assertThrows(ParsersGivenUpException::class.java) { runBlocking { same.checkNow() } }
 
 		// The app updated, to a build still older than what is published
 		ActiveParsers.activate(ActiveParsers.builtIn)
@@ -644,10 +657,13 @@ class ParsersBundleDeviceTest {
 		state.edit().putLong("trying", version).putInt("trying_count", 2).commit()
 		val updater = newUpdater()
 		var before = requests.get()
-		assertFalse(updater.checkNow())
+		assertThrows(ParsersGivenUpException::class.java) { runBlocking { updater.checkNow() } }
 		assertEquals("The manifest is asked for, the parsers are not", before + 1, requests.get())
 		assertTrue(state.getStringSet("rejected", emptySet()).orEmpty().contains(version.toString()))
 		assertTrue(ActiveParsers.isBuiltIn)
+		assertNull("Given up, and nothing left for the next look to give them up for again", state.all["trying"])
+		val again = assertThrows(ParsersGivenUpException::class.java) { runBlocking { updater.checkNow() } }
+		assertTrue(again.message, again.message.orEmpty().contains("did not survive"))
 
 		// Once is not twice: a phone can be switched off at any moment
 		state.edit().remove("rejected").putLong("trying", version).putInt("trying_count", 1).commit()
@@ -655,6 +671,69 @@ class ParsersBundleDeviceTest {
 		assertTrue(updater.checkNow())
 		assertEquals(version, ActiveParsers.bundle.version)
 		assertNull("Loaded, and nothing left to say it was being tried", state.all["trying"])
+	}
+
+	@Test
+	fun aLoadTheAppWasClosedDuringIsNotHeldAgainstTheParsers() = runBlocking {
+		served = older
+		// Started as the app starts it, so that what follows is not the first start of a new build of the app, which
+		// forgets everything anyway
+		val first = newUpdater()
+		InstrumentationRegistry.getInstrumentation().runOnMainSync { first.start(application) }
+		assertTrue(first.checkNow())
+		val version = ActiveParsers.bundle.version
+
+		// The process starting over after two starts that each ended before the parsers were in
+		val askedAbout = ArrayList<Int>()
+		fun restart(mayHaveCrashedNatively: Boolean): ParsersUpdater {
+			ActiveParsers.activate(ActiveParsers.builtIn)
+			state.edit().putInt("loading", 2).putInt("loading_pid", 4242).commit()
+			val restarted = newUpdater(
+				mayHaveCrashedNatively = { pid ->
+					askedAbout += pid
+					mayHaveCrashedNatively
+				},
+			)
+			InstrumentationRegistry.getInstrumentation().runOnMainSync { restarted.start(application) }
+			return restarted
+		}
+
+		// Closed by the user or by the system, as Android tells it: nothing the parsers did
+		restart(mayHaveCrashedNatively = false)
+		assertEquals(version, ActiveParsers.bundle.version)
+		assertEquals("Asked about the process that left the load unfinished, and no other", listOf(4242), askedAbout)
+		assertTrue(state.getStringSet("rejected", emptySet()).orEmpty().isEmpty())
+		waitFor { !state.contains("loading") }
+		assertFalse(state.contains("loading_pid"))
+
+		// Gone down natively, or on an Android that does not tell: what loading bad parsers would look like
+		val restarted = restart(mayHaveCrashedNatively = true)
+		assertTrue(ActiveParsers.isBuiltIn)
+		assertTrue(state.getStringSet("rejected", emptySet()).orEmpty().contains(version.toString()))
+		val refusal = assertThrows(ParsersGivenUpException::class.java) { runBlocking { restarted.checkNow() } }
+		assertTrue(refusal.message, refusal.message.orEmpty().contains("did not survive"))
+	}
+
+	@Test
+	fun aServerAnsweringWithAnErrorIsNotTakenForOneWithNothingNew() = runBlocking<Unit> {
+		served = older
+		answeredStatus = 403
+		val updater = newUpdater()
+		val error = assertThrows(HttpStatusException::class.java) { runBlocking { updater.checkNow() } }
+		assertEquals(403, error.statusCode)
+		assertTrue(ActiveParsers.isBuiltIn)
+
+		// It has answered, all the same: opening a manga six minutes on is no reason to ask it again
+		now += TimeUnit.MINUTES.toMillis(6)
+		val before = requests.get()
+		updater.onMangaOpened()
+		Thread.sleep(500)
+		assertEquals(before, requests.get())
+
+		// Nothing published is still nothing new, and no error
+		answeredStatus = 0
+		served = null
+		assertFalse(updater.checkNow())
 	}
 
 	@Test
@@ -855,7 +934,7 @@ class ParsersBundleDeviceTest {
 		return manifest to store.load(manifest.version)
 	}
 
-	private fun newUpdater(appVersion: Int = 1) = ParsersUpdater(
+	private fun newUpdater(appVersion: Int = 1, mayHaveCrashedNatively: (Int) -> Boolean = { true }) = ParsersUpdater(
 		isSupported = true,
 		storeProvider = { newStore() },
 		state = state,
@@ -866,6 +945,7 @@ class ParsersBundleDeviceTest {
 		scope = scope,
 		clock = { now },
 		appVersion = appVersion,
+		mayHaveCrashedNatively = mayHaveCrashedNatively,
 	)
 
 	/**

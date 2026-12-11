@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.favourites.data
 
 import android.database.DatabaseUtils.sqlEscapeString
 import androidx.room.Dao
+import org.koitharu.kotatsu.core.model.BOOK_TYPE_NAME
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -22,6 +23,7 @@ import org.koitharu.kotatsu.core.db.entity.MangaWithTags
 import org.koitharu.kotatsu.core.parser.bundle.ActiveParsers
 import org.koitharu.kotatsu.favourites.domain.model.Cover
 import org.koitharu.kotatsu.list.domain.ListFilterOption
+import org.koitharu.kotatsu.parsers.model.ContentType as MangaContentType
 import org.koitharu.kotatsu.search.domain.ScreenFilterLog
 import org.koitharu.kotatsu.list.domain.ListSortOrder
 import org.koitharu.kotatsu.list.domain.ReadingProgress.Companion.PROGRESS_COMPLETED
@@ -177,13 +179,25 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
 	@Query("SELECT manga.source AS count FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id WHERE favourites.category_id = :categoryId GROUP BY manga.source ORDER BY COUNT(manga.source) DESC LIMIT :limit")
 	abstract suspend fun findPopularSources(categoryId: Long, limit: Int): List<String>
 
+	@Query("SELECT DISTINCT manga.source FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id WHERE favourites.deleted_at = 0")
+	abstract suspend fun findAllSources(): List<String>
+
+	@Query("SELECT DISTINCT manga.source FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id WHERE favourites.deleted_at = 0 AND favourites.category_id = :categoryId")
+	abstract suspend fun findAllSources(categoryId: Long): List<String>
+
+	@Query("SELECT EXISTS(SELECT 1 FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id WHERE favourites.deleted_at = 0 AND manga.source = 'LOCAL' AND (lower(manga.url) LIKE '%.epub' OR lower(manga.url) LIKE '%.epub#%' OR lower(manga.url) LIKE '%.epub?%'))")
+	abstract suspend fun hasLocalBooks(): Boolean
+
+	@Query("SELECT EXISTS(SELECT 1 FROM favourites LEFT JOIN manga ON manga.manga_id = favourites.manga_id WHERE favourites.deleted_at = 0 AND favourites.category_id = :categoryId AND manga.source = 'LOCAL' AND (lower(manga.url) LIKE '%.epub' OR lower(manga.url) LIKE '%.epub#%' OR lower(manga.url) LIKE '%.epub?%'))")
+	abstract suspend fun hasLocalBooks(categoryId: Long): Boolean
+
 	@Query(
 		"""SELECT tags.title FROM tags
 		LEFT JOIN manga_tags ON tags.tag_id = manga_tags.tag_id
 		INNER JOIN favourites ON favourites.manga_id = manga_tags.manga_id
-		WHERE favourites.deleted_at = 0
-		GROUP BY tags.title
-		ORDER BY COUNT(manga_tags.manga_id) DESC
+		WHERE favourites.deleted_at = 0 AND TRIM(tags.title) != ''
+		GROUP BY tags.title COLLATE NOCASE
+		ORDER BY COUNT(DISTINCT manga_tags.manga_id) DESC
 		LIMIT :limit""",
 	)
 	abstract suspend fun findPopularTagTitles(limit: Int): List<String>
@@ -192,9 +206,9 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
 		"""SELECT tags.title FROM tags
 		LEFT JOIN manga_tags ON tags.tag_id = manga_tags.tag_id
 		INNER JOIN favourites ON favourites.manga_id = manga_tags.manga_id
-		WHERE favourites.category_id = :categoryId AND favourites.deleted_at = 0
-		GROUP BY tags.title
-		ORDER BY COUNT(manga_tags.manga_id) DESC
+		WHERE favourites.category_id = :categoryId AND favourites.deleted_at = 0 AND TRIM(tags.title) != ''
+		GROUP BY tags.title COLLATE NOCASE
+		ORDER BY COUNT(DISTINCT manga_tags.manga_id) DESC
 		LIMIT :limit""",
 	)
 	abstract suspend fun findPopularTagTitles(categoryId: Long, limit: Int): List<String>
@@ -343,7 +357,7 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
 		ListFilterOption.Macro.NEW_CHAPTERS -> "(SELECT chapters_new FROM tracks WHERE tracks.manga_id = favourites.manga_id) > 0"
 		ListFilterOption.Macro.NSFW -> "manga.nsfw = 1"
 		is ListFilterOption.Tag -> "EXISTS(SELECT * FROM manga_tags WHERE favourites.manga_id = manga_tags.manga_id AND tag_id = ${option.tagId})"
-		is ListFilterOption.TagTitle -> "EXISTS(SELECT * FROM manga_tags LEFT JOIN tags ON tags.tag_id = manga_tags.tag_id WHERE favourites.manga_id = manga_tags.manga_id AND tags.title = ${sqlEscapeString(option.titleText)})"
+		is ListFilterOption.TagTitle -> "EXISTS(SELECT * FROM manga_tags LEFT JOIN tags ON tags.tag_id = manga_tags.tag_id WHERE favourites.manga_id = manga_tags.manga_id AND tags.title = ${sqlEscapeString(option.titleText)} COLLATE NOCASE)"
 		ListFilterOption.Downloaded -> "EXISTS(SELECT * FROM local_index WHERE local_index.manga_id = favourites.manga_id)"
 		is ListFilterOption.Source -> "manga.source = ${sqlEscapeString(option.mangaSource.name)}"
 		is ListFilterOption.ContentType -> contentTypeCondition(option)
@@ -359,6 +373,12 @@ abstract class FavouritesDao : MangaQueryBuilder.ConditionCallback {
 				postfix = ")",
 				transform = { sqlEscapeString(it.name) },
 			)
-		return sources.takeUnless { it == "manga.source IN ()" } ?: "0"
+		val bySource = sources.takeUnless { it == "manga.source IN ()" } ?: "0"
+		if (option.contentType.name != BOOK_TYPE_NAME) {
+			return bySource
+		}
+		// The EPUBs on the device have the local source, which declares no type; they are books all the same
+		return "($bySource OR (manga.source = 'LOCAL' AND (lower(manga.url) LIKE '%.epub' OR " +
+			"lower(manga.url) LIKE '%.epub#%' OR lower(manga.url) LIKE '%.epub?%')))"
 	}
 }

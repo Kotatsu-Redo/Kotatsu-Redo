@@ -7,6 +7,8 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import okhttp3.OkHttpClient
+import org.koitharu.kotatsu.core.model.isTextChapter
+import org.koitharu.kotatsu.core.model.isTextContent
 import org.koitharu.kotatsu.core.network.MangaHttpClient
 import org.koitharu.kotatsu.core.network.imageproxy.ImageProxyInterceptor
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
@@ -16,6 +18,7 @@ import org.koitharu.kotatsu.core.prefs.ReaderMode
 import org.koitharu.kotatsu.core.util.ext.isFileUri
 import org.koitharu.kotatsu.core.util.ext.isZipUri
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
+import org.koitharu.kotatsu.local.data.input.pdf.PdfAddress
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaPage
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
@@ -36,6 +39,9 @@ class DetectReaderModeUseCase @Inject constructor(
 	suspend operator fun invoke(manga: Manga, state: ReaderState?): ReaderMode {
 		dataRepository.getReaderMode(manga.id)?.let { return it }
 		val defaultMode = settings.defaultReaderMode
+		if (manga.isTextContent()) {
+			return defaultMode // no image to measure, and fetching the chapter here would be for nothing
+		}
 		if (!settings.isReaderModeDetectionEnabled || defaultMode == ReaderMode.WEBTOON) {
 			return defaultMode
 		}
@@ -44,6 +50,12 @@ class DetectReaderModeUseCase @Inject constructor(
 			?: error("There are no chapters in this manga")
 		val repo = mangaRepositoryFactory.create(manga.source)
 		val pages = repo.getPages(chapter)
+		if (pages.firstOrNull()?.url?.let { PdfAddress.isPdfAddress(it) } == true) {
+			return defaultMode // drawn on demand: nothing on disk to measure, and a PDF is not a webtoon
+		}
+		if (pages.isTextChapter()) {
+			return defaultMode // no image to measure, and nothing worth remembering
+		}
 		return runCatchingCancellable {
 			val isWebtoon = guessMangaIsWebtoon(repo, pages)
 			if (isWebtoon) ReaderMode.WEBTOON else defaultMode

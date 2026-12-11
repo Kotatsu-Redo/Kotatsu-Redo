@@ -31,11 +31,14 @@ import org.koitharu.kotatsu.core.exceptions.NoDataReceivedException
 import org.koitharu.kotatsu.core.exceptions.NonFileUriException
 import org.koitharu.kotatsu.core.exceptions.ProxyConfigException
 import org.koitharu.kotatsu.core.exceptions.SyncApiException
+import org.koitharu.kotatsu.core.exceptions.NotTextChapterException
+import org.koitharu.kotatsu.core.exceptions.TextPageNotSupportedException
 import org.koitharu.kotatsu.core.exceptions.UnsupportedFileException
 import org.koitharu.kotatsu.core.exceptions.UnsupportedSourceException
 import org.koitharu.kotatsu.core.exceptions.WrapperIOException
 import org.koitharu.kotatsu.core.exceptions.WrongPasswordException
 import org.koitharu.kotatsu.core.exceptions.resolve.ExceptionResolver
+import org.koitharu.kotatsu.core.parser.bundle.ParsersGivenUpException
 import org.koitharu.kotatsu.parsers.ErrorMessages.FILTER_BOTH_LOCALE_GENRES_NOT_SUPPORTED
 import org.koitharu.kotatsu.parsers.ErrorMessages.FILTER_BOTH_STATES_GENRES_NOT_SUPPORTED
 import org.koitharu.kotatsu.parsers.ErrorMessages.FILTER_MULTIPLE_GENRES_NOT_SUPPORTED
@@ -101,6 +104,8 @@ private fun Throwable.getDisplayMessageOrNull(resources: Resources): String? = w
     is ZipException -> resources.getString(R.string.error_corrupted_zip, this.message.orEmpty())
     is SQLiteFullException -> resources.getString(R.string.error_no_space_left)
     is UnsupportedFileException -> resources.getString(R.string.text_file_not_supported)
+    is TextPageNotSupportedException -> resources.getString(R.string.text_page_not_supported)
+    is NotTextChapterException -> resources.getString(R.string.text_reader_not_text)
     is BadBackupFormatException -> resources.getString(
         if (cause is EOFException) R.string.backup_file_incomplete else R.string.unsupported_backup_message,
     )
@@ -110,6 +115,7 @@ private fun Throwable.getDisplayMessageOrNull(resources: Resources): String? = w
     is EmptyHistoryException -> resources.getString(R.string.history_is_empty)
     is EmptyMangaException -> reason?.let { resources.getString(it.msgResId) } ?: cause?.getDisplayMessage(resources)
     is ProxyConfigException -> resources.getString(R.string.invalid_proxy_configuration)
+    is ParsersGivenUpException -> resources.getString(R.string.sources_given_up, revision)
     is SyncApiException,
     is ContentUnavailableException -> message
 
@@ -253,13 +259,14 @@ fun Throwable.isReportable(): Boolean {
     return true
 }
 
-fun Throwable.isNetworkError(): Boolean {
-    return this is UnknownHostException
-        || this is SocketTimeoutException
-        || this is StreamResetException
-        || this is SocketException
-        || this is HttpException && response.code == HttpURLConnection.HTTP_GATEWAY_TIMEOUT
-}
+fun Throwable.isNetworkError(): Boolean = generateSequence(this) { it.cause?.takeIf { c -> c !== it } }
+    .any { e ->
+        e is UnknownHostException
+            || e is SocketTimeoutException
+            || e is StreamResetException
+            || e is SocketException
+            || (e is HttpException && e.response.code == HttpURLConnection.HTTP_GATEWAY_TIMEOUT)
+    }
 
 fun Throwable.report(silent: Boolean = false) {
     val exception = CaughtException(this)

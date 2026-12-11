@@ -5,6 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.koitharu.kotatsu.core.model.isBookOrNovel
+import org.koitharu.kotatsu.core.model.isSingleFileBook
 import org.koitharu.kotatsu.core.model.parcelable.ParcelableManga
 import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.ui.BaseViewModel
@@ -27,6 +29,12 @@ class LocalInfoViewModel @Inject constructor(
 ) : BaseViewModel() {
 
 	private val manga = savedStateHandle.require<ParcelableManga>(AppRouter.KEY_MANGA).manga
+
+	val isBook: Boolean
+		get() = manga.isBookOrNovel()
+
+	val isSingleFileBook: Boolean
+		get() = manga.isSingleFileBook()
 
 	val isCleaningUp = MutableStateFlow(false)
 	val onCleanedUp = MutableEventFlow<Pair<Int, Long>>()

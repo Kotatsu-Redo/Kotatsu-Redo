@@ -25,10 +25,14 @@ class CompositeResult private constructor(
 		errors = errors + listOfNotNull(result.exceptionOrNull()),
 	)
 
-	operator fun plus(other: CompositeResult): CompositeResult = CompositeResult(
-		successCount = successCount + other.successCount,
-		errors = errors + other.errors,
-	)
+	operator fun plus(other: CompositeResult): CompositeResult {
+		if (other.isEmpty) return this
+		if (isEmpty) return other
+		return CompositeResult(
+			successCount = successCount + other.successCount,
+			errors = if (other.errors.isEmpty()) errors else errors + other.errors,
+		)
+	}
 
 	override fun equals(other: Any?): Boolean {
 		if (this === other) return true
@@ -53,6 +57,8 @@ class CompositeResult private constructor(
 		val EMPTY = CompositeResult(0, emptyList())
 
 		fun success() = CompositeResult(1, emptyList())
+
+		fun success(count: Int) = if (count <= 0) EMPTY else CompositeResult(count, emptyList())
 
 		fun failure(error: Throwable) = CompositeResult(0, listOf(error))
 	}

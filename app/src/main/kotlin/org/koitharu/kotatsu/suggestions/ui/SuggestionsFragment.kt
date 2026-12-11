@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.View
 import androidx.appcompat.view.ActionMode
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.viewModels
@@ -14,6 +15,7 @@ import org.koitharu.kotatsu.core.ui.list.ListSelectionController
 import org.koitharu.kotatsu.core.util.ext.addMenuProvider
 import org.koitharu.kotatsu.databinding.FragmentListBinding
 import org.koitharu.kotatsu.list.ui.MangaListFragment
+import org.koitharu.kotatsu.list.ui.model.MangaListModel
 
 class SuggestionsFragment : MangaListFragment() {
 
@@ -23,6 +25,15 @@ class SuggestionsFragment : MangaListFragment() {
 	override fun onViewBindingCreated(binding: FragmentListBinding, savedInstanceState: Bundle?) {
 		super.onViewBindingCreated(binding, savedInstanceState)
 		addMenuProvider(SuggestionMenuProvider())
+	}
+
+	override fun onItemClick(item: MangaListModel, view: View) {
+		// A tap while picking titles selects one, and is no opening
+		val isSelecting = selectedItemsIds.isNotEmpty()
+		super.onItemClick(item, view)
+		if (!isSelecting) {
+			viewModel.onOpened(item.manga)
+		}
 	}
 
 	override fun onScrolledToEnd() = Unit

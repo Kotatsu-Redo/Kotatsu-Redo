@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/terms/">
+	<title>Calibre Library</title>
+	<id>urn:calibre:root</id>
+	<link rel="self" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=navigation" />
+	<link rel="start" href="/opds" type="application/atom+xml;profile=opds-catalog;kind=navigation" />
+	<link rel="search" href="/opds/opensearch.xml" type="application/opensearchdescription+xml" />
+	<entry>
+		<title>By Title</title>
+		<id>urn:calibre:title</id>
+		<content type="text">Books sorted by title</content>
+		<link rel="subsection" href="/opds/navcatalog/title" type="application/atom+xml;profile=opds-catalog;kind=navigation" />
+	</entry>
+	<entry>
+		<title>Newest</title>
+		<id>urn:calibre:new</id>
+		<link href="new?sort=date" type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+	</entry>
+	<entry>
+		<title>Entry about itself</title>
+		<id>urn:calibre:odd</id>
+		<link rel="alternate" href="/opds/book/9" type="application/atom+xml;type=entry;profile=opds-catalog" />
+	</entry>
+	<entry>
+		<link rel="subsection" href="mailto:nobody@example.org" />
+	</entry>
+</feed>

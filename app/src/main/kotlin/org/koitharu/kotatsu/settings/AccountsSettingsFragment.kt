@@ -1,12 +1,15 @@
 package org.koitharu.kotatsu.settings
 
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
+import androidx.preference.SwitchPreferenceCompat
 import android.os.Bundle
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.prefs.AppSettings
@@ -17,6 +20,7 @@ import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.viewLifecycleScope
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.scrobbling.common.ui.ScrobblerAuthHelper
+import org.koitharu.kotatsu.scrobbling.mock.data.MockScrobblerRepository
 import javax.inject.Inject
 
 /** Everything that signs in to somewhere else. */
@@ -26,16 +30,38 @@ class AccountsSettingsFragment : BasePreferenceFragment(R.string.accounts_and_sy
 	@Inject
 	lateinit var scrobblerAuthHelper: ScrobblerAuthHelper
 
+	@Inject
+	lateinit var mockScrobblerRepository: MockScrobblerRepository
+
 	override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
 		addPreferencesFromResource(R.xml.pref_accounts)
+		findPreference<PreferenceCategory>("scrobbler_test_category")?.isVisible = BuildConfig.DEBUG
+		findPreference<SwitchPreferenceCompat>(AppSettings.KEY_SCROBBLER_TEST_MODE)?.setOnPreferenceChangeListener { _, newValue ->
+			val enabled = newValue as? Boolean ?: false
+			settings.isTrackerTestMode = enabled
+			if (!enabled) {
+				viewLifecycleScope.launch(Dispatchers.Default) {
+					mockScrobblerRepository.disableAndCleanUp()
+				}
+			}
+			refreshScrobblerSummaries()
+			true
+		}
 	}
 
 	override fun onResume() {
 		super.onResume()
+		refreshScrobblerSummaries()
+	}
+
+	private fun refreshScrobblerSummaries() {
 		bindScrobblerSummary(AppSettings.KEY_SHIKIMORI, ScrobblerService.SHIKIMORI)
 		bindScrobblerSummary(AppSettings.KEY_ANILIST, ScrobblerService.ANILIST)
 		bindScrobblerSummary(AppSettings.KEY_MAL, ScrobblerService.MAL)
 		bindScrobblerSummary(AppSettings.KEY_KITSU, ScrobblerService.KITSU)
+		bindScrobblerSummary(AppSettings.KEY_COMICK, ScrobblerService.COMICK)
+		bindScrobblerSummary(AppSettings.KEY_MANGABAKA, ScrobblerService.MANGABAKA)
+		bindScrobblerSummary(AppSettings.KEY_HARDCOVER, ScrobblerService.HARDCOVER)
 	}
 
 	override fun onPreferenceTreeClick(preference: Preference): Boolean {
@@ -57,6 +83,41 @@ class AccountsSettingsFragment : BasePreferenceFragment(R.string.accounts_and_sy
 
 			AppSettings.KEY_KITSU -> {
 				handleScrobblerClick(ScrobblerService.KITSU)
+				true
+			}
+
+			AppSettings.KEY_COMICK -> {
+				handleScrobblerClick(ScrobblerService.COMICK)
+				true
+			}
+
+			AppSettings.KEY_MANGABAKA -> {
+				handleScrobblerClick(ScrobblerService.MANGABAKA)
+				true
+			}
+
+			AppSettings.KEY_HARDCOVER -> {
+				handleScrobblerClick(ScrobblerService.HARDCOVER)
+				true
+			}
+
+			AppSettings.KEY_SCROBBLER_BACKFILL -> {
+				router.openTrackerBackfill()
+				true
+			}
+
+			AppSettings.KEY_SCROBBLER_IMPORT -> {
+				router.openTrackerImport()
+				true
+			}
+
+			AppSettings.KEY_SCROBBLER_TEST_RESET -> {
+				viewLifecycleScope.launch {
+					withContext(Dispatchers.Default) {
+						mockScrobblerRepository.resetTestState()
+					}
+					Snackbar.make(listView, R.string.tracker_test_reset_done, Snackbar.LENGTH_LONG).show()
+				}
 				true
 			}
 

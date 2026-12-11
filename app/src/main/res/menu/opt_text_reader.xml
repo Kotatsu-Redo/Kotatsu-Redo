@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto">
+
+	<item
+		android:id="@+id/action_contents"
+		android:icon="@drawable/ic_list"
+		android:title="@string/text_reader_contents"
+		app:showAsAction="ifRoom" />
+
+	<item
+		android:id="@+id/action_search"
+		android:icon="@drawable/ic_text_search"
+		android:title="@string/text_reader_search"
+		app:showAsAction="ifRoom" />
+
+	<item
+		android:id="@+id/action_bookmark"
+		android:icon="@drawable/ic_bookmark"
+		android:title="@string/bookmark_add"
+		app:showAsAction="ifRoom" />
+
+	<!-- In the overflow: the format button of the bottom bar opens the same sheet -->
+	<item
+		android:id="@+id/action_text_settings"
+		android:icon="@drawable/ic_settings"
+		android:title="@string/settings"
+		app:showAsAction="never" />
+
+	<item
+		android:id="@+id/action_bookmarks"
+		android:title="@string/bookmarks"
+		app:showAsAction="never" />
+
+	<item
+		android:id="@+id/action_highlights"
+		android:title="@string/text_reader_highlights"
+		app:showAsAction="never" />
+
+	<item
+		android:id="@+id/action_autoscroll"
+		android:title="@string/text_reader_autoscroll"
+		app:showAsAction="never" />
+
+	<item
+		android:id="@+id/action_read_aloud"
+		android:title="@string/text_reader_read_aloud"
+		app:showAsAction="never" />
+
+	<item
+		android:id="@+id/action_tts_button"
+		android:title="@string/text_reader_tts_button_hide"
+		app:showAsAction="never" />
+
+</menu>

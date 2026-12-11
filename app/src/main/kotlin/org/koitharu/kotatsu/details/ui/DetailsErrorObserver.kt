@@ -49,6 +49,9 @@ class DetailsErrorObserver(
 	}
 
 	override suspend fun emit(value: Throwable) {
+		if (shouldSuppressOfflineError(value)) {
+			return
+		}
 		// Manga details is an explicit user action ("opened a manga"), so auto-resolve is appropriate.
 		// If the per-source toggle disables it, or auto-resolve doesn't succeed, fall back to the
 		// standard snackbar with the "Solve" action below.

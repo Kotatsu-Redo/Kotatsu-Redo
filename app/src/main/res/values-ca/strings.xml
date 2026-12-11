@@ -74,4 +74,149 @@
     <string name="delete_manga">Elimina manga</string>
     <string name="reader_settings">Configuració del lector</string>
     <string name="clear_search_history">Esborrar l\'historial de cerca</string>
+
+    <string name="manage_downloaded_content">Gestiona el contingut descarregat</string>
+    <string name="manage_downloaded_content_summary">Explora, ordena i neteja manga, llibres i novel·les descarregats</string>
+    <string name="manage_downloads_scanning">S\'està escanejant el contingut descarregat…</string>
+    <string name="manage_downloads_empty_title">No hi ha contingut descarregat</string>
+    <string name="manage_downloads_empty_summary">El manga, els llibres i les novel·les descarregats apareixen aquí perquè puguis veure què ocupa espai i alliberar-lo.</string>
+    <string name="manage_downloads_hero_label">Descarregat en aquest dispositiu</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Llibres i novel·les</string>
+    <string name="manage_downloads_type_novel">Novel·la</string>
+    <string name="manage_downloads_type_book">Llibre</string>
+    <string name="manage_downloads_type_book_format">Llibre %1$s</string>
+    <string name="manage_downloads_storage_split">Emmagatzematge usat pel manga i pels llibres i novel·les</string>
+    <string name="manage_downloads_clean_read">Neteja els capítols llegits</string>
+    <string name="manage_downloads_clean_read_parts">Neteja els capítols i parts llegits</string>
+    <string name="manage_downloads_delete_all">Suprimeix-ho tot</string>
+    <string name="manage_downloads_search_hint">Cerca descàrregues</string>
+    <string name="manage_downloads_filter_all">Tot</string>
+    <string name="manage_downloads_sort_oldest">Més antics primer</string>
+    <string name="manage_downloads_sort_largest">Més grans</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Selecciona</string>
+    <string name="manage_downloads_select_all">Selecciona-ho tot</string>
+    <string name="manage_downloads_deselect_all">Desselecciona-ho tot</string>
+    <string name="manage_downloads_select_item">Selecciona %1$s</string>
+    <string name="manage_downloads_delete_item">Suprimeix %1$s</string>
+    <string name="manage_downloads_no_match_title">No hi ha descàrregues coincidents</string>
+    <string name="manage_downloads_no_match_summary">Prova una altra cerca o un altre tipus.</string>
+    <string name="manage_downloads_show_everything">Mostra totes les descàrregues</string>
+    <string name="manage_downloads_full_book_file">Fitxer de llibre complet</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d llegits</string>
+    <string name="manage_downloads_manage_chapters">Gestiona els capítols</string>
+    <string name="manage_downloads_manage_parts">Gestiona les parts</string>
+    <string name="manage_downloads_show_book_file">Mostra el fitxer del llibre</string>
+    <string name="manage_downloads_to_free">%1$s per alliberar</string>
+    <string name="manage_downloads_clear_selection">Neteja la selecció</string>
+    <string name="manage_downloads_delete_manga_title">Vols suprimir el manga?</string>
+    <string name="manage_downloads_delete_novel_title">Vols suprimir la novel·la?</string>
+    <string name="manage_downloads_delete_book_title">Vols suprimir el llibre?</string>
+    <string name="manage_downloads_delete_item_message">«%1$s» se suprimirà d\'aquest dispositiu i s\'alliberaran %2$s. Això no es pot desfer.</string>
+    <string name="manage_downloads_delete_all_title">Vols suprimir totes les descàrregues?</string>
+    <string name="manage_downloads_delete_all_manga_title">Vols suprimir tot el manga descarregat?</string>
+    <string name="manage_downloads_delete_all_books_title">Vols suprimir tots els llibres i novel·les descarregats?</string>
+    <string name="manage_downloads_select_read">Selecciona els llegits</string>
+    <string name="manage_downloads_oldest_half">Meitat més antiga</string>
+    <string name="manage_downloads_selected_of">%1$d de %2$d seleccionats</string>
+    <string name="manage_downloads_no_chapters">No s\'han trobat capítols separats en aquesta descàrrega.</string>
+    <string name="manage_downloads_no_parts">No s\'han trobat parts separades en aquesta descàrrega.</string>
+    <string name="manage_downloads_single_file_summary">Aquest llibre es desa com un únic fitxer, així que només es pot suprimir sencer.</string>
+    <string name="manage_downloads_delete_entire_manga">Suprimeix tot el manga</string>
+    <string name="manage_downloads_delete_entire_novel">Suprimeix tota la novel·la</string>
+    <string name="manage_downloads_pick_chapters">Selecciona els capítols per suprimir</string>
+    <string name="manage_downloads_pick_parts">Selecciona les parts per suprimir</string>
+    <string name="manage_downloads_deleting">S\'està suprimint…</string>
+    <string name="manage_downloads_delete_failed">No s\'han pogut suprimir les descàrregues seleccionades</string>
+    <string name="manage_downloads_deleted_item">S\'ha suprimit «%1$s» · %2$s alliberats</string>
+    <string name="manage_downloads_delete_item_failed">No s\'ha pogut suprimir «%1$s»</string>
+    <string name="manage_downloads_nothing_to_clean">No hi ha res llegit per netejar</string>
+    <string name="manage_downloads_clean_failed">No s\'han pogut netejar els capítols llegits</string>
+    <string name="manage_downloads_delete_chapters_failed">No s\'han pogut suprimir els capítols seleccionats</string>
+    <string name="manage_downloads_delete_parts_failed">No s\'han pogut suprimir les parts seleccionades</string>
+    <string name="book_parts">Parts</string>
+    <string name="book_format">Llibre</string>
+    <string name="single_book_file">Llibre complet</string>
+    <string name="part_d_of_d">Part %1$d de %2$d</string>
+    <string name="no_book_parts">Cap part</string>
+    <string name="book_parts_all">Totes les parts</string>
+    <string name="delete_book">Suprimeix el llibre</string>
+    <string name="save_book">Desa el llibre / la novel·la</string>
+    <string name="saved_book">Llibre desat</string>
+    <string name="this_book">Aquest llibre</string>
+    <string name="download_option_whole_book">Llibre / novel·la sencer</string>
+    <string name="download_option_all_parts">Totes les parts (%s)</string>
+    <string name="book_parts_selection_hint">Mantén premuda una part de la llista per seleccionar parts concretes per descarregar</string>
+    <string name="delete_read_parts">Suprimeix les parts llegides</string>
+    <string name="no_parts_deleted">No s\'ha suprimit cap part</string>
+    <string name="parts_will_removed_background">Les parts seleccionades s\'eliminaran en segon pla</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d descàrrega</item>
+        <item quantity="other">%1$d descàrregues</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d seleccionat</item>
+        <item quantity="other">%1$d seleccionats</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Vols suprimir %1$d manga?</item>
+        <item quantity="other">Vols suprimir %1$d mangues?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Vols suprimir %1$d llibre o novel·la?</item>
+        <item quantity="other">Vols suprimir %1$d llibres i novel·les?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Vols suprimir %1$d descàrrega?</item>
+        <item quantity="other">Vols suprimir %1$d descàrregues?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d descàrrega se suprimirà d\'aquest dispositiu i s\'alliberaran %2$s. Això no es pot desfer.</item>
+        <item quantity="other">%1$d descàrregues se suprimiran d\'aquest dispositiu i s\'alliberaran %2$s. Això no es pot desfer.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Suprimeix %1$d capítol</item>
+        <item quantity="other">Suprimeix %1$d capítols</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Suprimeix %1$d part</item>
+        <item quantity="other">Suprimeix %1$d parts</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">S\'ha suprimit %1$d manga · %2$s alliberats</item>
+        <item quantity="other">S\'han suprimit %1$d mangues · %2$s alliberats</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">S\'ha suprimit %1$d llibre o novel·la · %2$s alliberats</item>
+        <item quantity="other">S\'han suprimit %1$d llibres i novel·les · %2$s alliberats</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">S\'ha suprimit %1$d descàrrega · %2$s alliberats</item>
+        <item quantity="other">S\'han suprimit %1$d descàrregues · %2$s alliberats</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">No s\'ha pogut suprimir %1$d element</item>
+        <item quantity="other">No s\'han pogut suprimir %1$d elements</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">S\'ha netejat %1$d capítol llegit</item>
+        <item quantity="other">S\'han netejat %1$d capítols llegits</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">S\'ha netejat %1$d capítol o part llegit</item>
+        <item quantity="other">S\'han netejat %1$d capítols i parts llegits</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">S\'ha suprimit %1$d capítol · %2$s alliberats</item>
+        <item quantity="other">S\'han suprimit %1$d capítols · %2$s alliberats</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">S\'ha suprimit %1$d part · %2$s alliberats</item>
+        <item quantity="other">S\'han suprimit %1$d parts · %2$s alliberats</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d part</item>
+        <item quantity="other">%1$d parts</item>
+    </plurals>
 </resources>

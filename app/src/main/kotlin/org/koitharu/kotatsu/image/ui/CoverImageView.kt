@@ -154,7 +154,12 @@ class CoverImageView @JvmOverloads constructor(
 	) = enqueueRequest(
 		newRequestBuilder(applyTrim = true)
 			.data(bookmark.toMangaPage())
-			.decodeRegion(bookmark.scroll)
+			.apply {
+				// The scroll of a text bookmark is a character, not a height in a picture
+				if (!bookmark.isText) {
+					decodeRegion(bookmark.scroll)
+				}
+			}
 			.bookmarkExtra(bookmark)
 			.build(),
 	)

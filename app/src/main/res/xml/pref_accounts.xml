@@ -39,6 +39,68 @@
 			android:title="@string/shikimori"
 			app:icon="@drawable/ic_shikimori" />
 
+		<Preference
+			android:icon="@drawable/ic_comick"
+			android:key="comick"
+			android:summary="@string/loading_"
+			android:title="@string/comick"
+			app:icon="@drawable/ic_comick" />
+
+		<Preference
+			android:icon="@drawable/ic_mangabaka"
+			android:key="mangabaka"
+			android:summary="@string/loading_"
+			android:title="@string/mangabaka"
+			app:icon="@drawable/ic_mangabaka" />
+
+		<Preference
+			android:icon="@drawable/ic_hardcover"
+			android:key="hardcover"
+			android:summary="@string/loading_"
+			android:title="@string/hardcover_books_novels"
+			app:allowDividerAbove="true"
+			app:icon="@drawable/ic_hardcover" />
+
+		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:icon="@drawable/ic_sync"
+			android:key="scrobbler_auto_track"
+			android:summary="@string/tracker_auto_track_summary"
+			android:title="@string/tracker_auto_track"
+			app:allowDividerAbove="true" />
+
+		<Preference
+			android:icon="@drawable/ic_check"
+			android:key="scrobbler_backfill"
+			android:summary="@string/tracker_backfill_summary"
+			android:title="@string/tracker_backfill" />
+
+		<Preference
+			android:icon="@drawable/ic_backup_restore"
+			android:key="scrobbler_import"
+			android:summary="@string/tracker_import_summary"
+			android:title="@string/tracker_import" />
+
+	</PreferenceCategory>
+
+	<PreferenceCategory
+		android:key="scrobbler_test_category"
+		android:title="@string/tracker_test_mode"
+		app:isPreferenceVisible="false">
+
+		<SwitchPreferenceCompat
+			android:defaultValue="false"
+			android:icon="@drawable/ic_sync"
+			android:key="scrobbler_test_mode"
+			android:summary="@string/tracker_test_mode_summary"
+			android:title="@string/tracker_test_mode" />
+
+		<Preference
+			android:dependency="scrobbler_test_mode"
+			android:key="scrobbler_test_reset"
+			android:summary="@string/tracker_test_reset_summary"
+			android:title="@string/tracker_test_reset" />
+
 	</PreferenceCategory>
 
 	<PreferenceScreen

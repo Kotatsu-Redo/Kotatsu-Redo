@@ -54,13 +54,14 @@ android {
 		applicationId 'io.github.kotatsuredo.kotatsu'
 		minSdk = 23
 		targetSdk = 37
-		versionCode = 2049
-        versionName = '9.8.7'
+		versionCode = 2051
+        versionName = '9.9.0'
 		generatedDensities = []
 		ndk {
 			// ARM only. x86 and x86_64 devices - Intel Chromebooks, emulators, BlueStacks - run these
 			// through Android's ARM translation, so the x86 copies of every native library were
-			// megabytes of download nobody needed. A device without that translation cannot install.
+			// megabytes of download nobody needed. 32-bit armeabi-v7a is kept for compatibility while
+			// its ONNX Runtime binary is excluded below (Read Aloud is 64-bit only).
 			abiFilters 'armeabi-v7a', 'arm64-v8a'
 		}
 		testInstrumentationRunner 'org.koitharu.kotatsu.HiltTestRunner'
@@ -122,12 +123,19 @@ android {
 		viewBinding true
 		buildConfig true
 		compose true
+		aidl true
 	}
 	packagingOptions {
+		jniLibs {
+			// Offline neural TTS (ONNX Runtime) is 64-bit only; keep 32-bit ONNX excluded even if armeabi-v7a is enabled.
+			excludes += ['**/armeabi-v7a/libonnxruntime*.so']
+		}
 		resources {
 			excludes += [
 				'META-INF/README.md',
-				'META-INF/NOTICE.md'
+				'META-INF/NOTICE.md',
+				'DebugProbesKt.bin',
+				'kotlin-tooling-metadata.json'
 			]
 		}
 	}
@@ -299,12 +307,12 @@ dependencies {
 	implementation libs.ssiv
 	implementation libs.disk.lru.cache
 	implementation libs.markwon
-	implementation libs.kizzyrpc
 
 	implementation libs.acra.dialog
 	implementation libs.sentry.android
 
 	implementation libs.conscrypt.android
+	implementation libs.onnxruntime.android
 
 	debugImplementation libs.leakcanary.android
 	nightlyImplementation libs.leakcanary.android

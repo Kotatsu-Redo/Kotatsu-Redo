@@ -129,4 +129,149 @@
     <string name="sources_pinned">ខ្ទាស់​ប្រភពទាំងអស់</string>
     <string name="unpin">ដកខ្ទាស់</string>
     <string name="pin">ដាក់ខ្ទស់</string>
+
+    <string name="manage_downloaded_content">គ្រប់គ្រងមាតិកាដែលបានទាញយក</string>
+    <string name="manage_downloaded_content_summary">រុករក តម្រៀប និងសម្អាតម៉ាំងហ្គា សៀវភៅ និងប្រលោមលោកដែលបានទាញយក</string>
+    <string name="manage_downloads_scanning">កំពុងស្កេនមាតិកាដែលបានទាញយក…</string>
+    <string name="manage_downloads_empty_title">គ្មានមាតិកាដែលបានទាញយកទេ</string>
+    <string name="manage_downloads_empty_summary">ម៉ាំងហ្គា សៀវភៅ និងប្រលោមលោកដែលបានទាញយកនឹងបង្ហាញនៅទីនេះ ដើម្បីឲ្យអ្នកមើលឃើញអ្វីដែលកំពុងប្រើទំហំផ្ទុក និងទំនេរវា។</string>
+    <string name="manage_downloads_hero_label">បានទាញយកនៅលើឧបករណ៍នេះ</string>
+    <string name="manage_downloads_type_manga">ម៉ាំងហ្គា</string>
+    <string name="manage_downloads_type_books">សៀវភៅ និងប្រលោមលោក</string>
+    <string name="manage_downloads_type_novel">ប្រលោមលោក</string>
+    <string name="manage_downloads_type_book">សៀវភៅ</string>
+    <string name="manage_downloads_type_book_format">សៀវភៅ %1$s</string>
+    <string name="manage_downloads_storage_split">ទំហំផ្ទុកដែលប្រើដោយម៉ាំងហ្គា និងដោយសៀវភៅ និងប្រលោមលោក</string>
+    <string name="manage_downloads_clean_read">សម្អាតជំពូកដែលបានអាន</string>
+    <string name="manage_downloads_clean_read_parts">សម្អាតជំពូក និងភាគដែលបានអាន</string>
+    <string name="manage_downloads_delete_all">លុបទាំងអស់</string>
+    <string name="manage_downloads_search_hint">ស្វែងរកការទាញយក</string>
+    <string name="manage_downloads_filter_all">ទាំងអស់</string>
+    <string name="manage_downloads_sort_oldest">ចាស់ជាងគេមុន</string>
+    <string name="manage_downloads_sort_largest">ធំជាងគេ</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">ជ្រើសរើស</string>
+    <string name="manage_downloads_select_all">ជ្រើសរើសទាំងអស់</string>
+    <string name="manage_downloads_deselect_all">ដកការជ្រើសរើសទាំងអស់</string>
+    <string name="manage_downloads_select_item">ជ្រើសរើស %1$s</string>
+    <string name="manage_downloads_delete_item">លុប %1$s</string>
+    <string name="manage_downloads_no_match_title">គ្មានការទាញយកដែលត្រូវគ្នាទេ</string>
+    <string name="manage_downloads_no_match_summary">សាកល្បងស្វែងរក ឬប្រភេទផ្សេងទៀត។</string>
+    <string name="manage_downloads_show_everything">បង្ហាញការទាញយកទាំងអស់</string>
+    <string name="manage_downloads_full_book_file">ឯកសារសៀវភៅពេញលេញ</string>
+    <string name="manage_downloads_read_suffix">%1$s · បានអាន %2$d</string>
+    <string name="manage_downloads_manage_chapters">គ្រប់គ្រងជំពូក</string>
+    <string name="manage_downloads_manage_parts">គ្រប់គ្រងភាគ</string>
+    <string name="manage_downloads_show_book_file">បង្ហាញឯកសារសៀវភៅ</string>
+    <string name="manage_downloads_to_free">ទំនេរទំហំ %1$s</string>
+    <string name="manage_downloads_clear_selection">សម្អាតការជ្រើសរើស</string>
+    <string name="manage_downloads_delete_manga_title">លុបម៉ាំងហ្គាឬ?</string>
+    <string name="manage_downloads_delete_novel_title">លុបប្រលោមលោកឬ?</string>
+    <string name="manage_downloads_delete_book_title">លុបសៀវភៅឬ?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” នឹងត្រូវដកចេញពីឧបករណ៍នេះ ដោយទំនេរទំហំ %2$s។ សកម្មភាពនេះមិនអាចមិនធ្វើវិញបានទេ។</string>
+    <string name="manage_downloads_delete_all_title">លុបការទាញយកទាំងអស់ឬ?</string>
+    <string name="manage_downloads_delete_all_manga_title">លុបម៉ាំងហ្គាដែលបានទាញយកទាំងអស់ឬ?</string>
+    <string name="manage_downloads_delete_all_books_title">លុបសៀវភៅ និងប្រលោមលោកដែលបានទាញយកទាំងអស់ឬ?</string>
+    <string name="manage_downloads_select_read">ជ្រើសរើសដែលបានអាន</string>
+    <string name="manage_downloads_oldest_half">ពាក់កណ្តាលចាស់ជាងគេ</string>
+    <string name="manage_downloads_selected_of">បានជ្រើស %1$d ក្នុងចំណោម %2$d</string>
+    <string name="manage_downloads_no_chapters">រកមិនឃើញជំពូកដាច់ដោយឡែកនៅក្នុងការទាញយកនេះទេ។</string>
+    <string name="manage_downloads_no_parts">រកមិនឃើញភាគដាច់ដោយឡែកនៅក្នុងការទាញយកនេះទេ។</string>
+    <string name="manage_downloads_single_file_summary">សៀវភៅនេះត្រូវបានរក្សាទុកជាឯកសារតែមួយ ដូច្នេះវាអាចលុបបានតែទាំងមូលប៉ុណ្ណោះ។</string>
+    <string name="manage_downloads_delete_entire_manga">លុបម៉ាំងហ្គាទាំងមូល</string>
+    <string name="manage_downloads_delete_entire_novel">លុបប្រលោមលោកទាំងមូល</string>
+    <string name="manage_downloads_pick_chapters">ជ្រើសរើសជំពូកដើម្បីលុប</string>
+    <string name="manage_downloads_pick_parts">ជ្រើសរើសភាគដើម្បីលុប</string>
+    <string name="manage_downloads_deleting">កំពុងលុប…</string>
+    <string name="manage_downloads_delete_failed">មិនអាចលុបការទាញយកដែលបានជ្រើសរើសបានទេ</string>
+    <string name="manage_downloads_deleted_item">បានលុប “%1$s” · ទំនេរទំហំ %2$s</string>
+    <string name="manage_downloads_delete_item_failed">មិនអាចលុប “%1$s” បានទេ</string>
+    <string name="manage_downloads_nothing_to_clean">គ្មានអ្វីដែលបានអានសម្រាប់សម្អាតទេ</string>
+    <string name="manage_downloads_clean_failed">មិនអាចសម្អាតជំពូកដែលបានអានបានទេ</string>
+    <string name="manage_downloads_delete_chapters_failed">មិនអាចលុបជំពូកដែលបានជ្រើសរើសបានទេ</string>
+    <string name="manage_downloads_delete_parts_failed">មិនអាចលុបភាគដែលបានជ្រើសរើសបានទេ</string>
+    <string name="book_parts">ភាគ</string>
+    <string name="book_format">សៀវភៅ</string>
+    <string name="single_book_file">សៀវភៅពេញលេញ</string>
+    <string name="part_d_of_d">ភាគទី %1$d នៃ %2$d</string>
+    <string name="no_book_parts">គ្មានភាគ</string>
+    <string name="book_parts_all">ភាគទាំងអស់</string>
+    <string name="delete_book">លុបសៀវភៅ</string>
+    <string name="save_book">រក្សាទុកសៀវភៅ / ប្រលោមលោក</string>
+    <string name="saved_book">សៀវភៅដែលបានរក្សាទុក</string>
+    <string name="this_book">សៀវភៅនេះ</string>
+    <string name="download_option_whole_book">សៀវភៅ / ប្រលោមលោកទាំងមូល</string>
+    <string name="download_option_all_parts">ភាគទាំងអស់ (%s)</string>
+    <string name="book_parts_selection_hint">សង្កត់លើភាគមួយក្នុងបញ្ជីដើម្បីជ្រើសរើសភាគជាក់លាក់សម្រាប់ទាញយក</string>
+    <string name="delete_read_parts">លុបភាគដែលបានអាន</string>
+    <string name="no_parts_deleted">គ្មានភាគត្រូវបានលុបទេ</string>
+    <string name="parts_will_removed_background">ភាគដែលបានជ្រើសរើសនឹងត្រូវដកចេញនៅផ្ទៃខាងក្រោយ</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">ការទាញយក %1$d</item>
+        <item quantity="other">ការទាញយក %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">បានជ្រើស %1$d</item>
+        <item quantity="other">បានជ្រើស %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">លុបម៉ាំងហ្គា %1$d ឬ?</item>
+        <item quantity="other">លុបម៉ាំងហ្គា %1$d ឬ?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">លុបសៀវភៅ ឬប្រលោមលោក %1$d ឬ?</item>
+        <item quantity="other">លុបសៀវភៅ និងប្រលោមលោក %1$d ឬ?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">លុបការទាញយក %1$d ឬ?</item>
+        <item quantity="other">លុបការទាញយក %1$d ឬ?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">ការទាញយក %1$d នឹងត្រូវដកចេញពីឧបករណ៍នេះ ដោយទំនេរទំហំ %2$s។ សកម្មភាពនេះមិនអាចមិនធ្វើវិញបានទេ។</item>
+        <item quantity="other">ការទាញយក %1$d នឹងត្រូវដកចេញពីឧបករណ៍នេះ ដោយទំនេរទំហំ %2$s។ សកម្មភាពនេះមិនអាចមិនធ្វើវិញបានទេ។</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">លុប %1$d ជំពូក</item>
+        <item quantity="other">លុប %1$d ជំពូក</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">លុប %1$d ភាគ</item>
+        <item quantity="other">លុប %1$d ភាគ</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">បានលុបម៉ាំងហ្គា %1$d · ទំនេរទំហំ %2$s</item>
+        <item quantity="other">បានលុបម៉ាំងហ្គា %1$d · ទំនេរទំហំ %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">បានលុបសៀវភៅ ឬប្រលោមលោក %1$d · ទំនេរទំហំ %2$s</item>
+        <item quantity="other">បានលុបសៀវភៅ និងប្រលោមលោក %1$d · ទំនេរទំហំ %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">បានលុបការទាញយក %1$d · ទំនេរទំហំ %2$s</item>
+        <item quantity="other">បានលុបការទាញយក %1$d · ទំនេរទំហំ %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">មិនអាចលុប %1$d បានទេ</item>
+        <item quantity="other">មិនអាចលុប %1$d បានទេ</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">បានសម្អាត %1$d ជំពូកដែលបានអាន</item>
+        <item quantity="other">បានសម្អាត %1$d ជំពូកដែលបានអាន</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">បានសម្អាត %1$d ជំពូក ឬភាគដែលបានអាន</item>
+        <item quantity="other">បានសម្អាត %1$d ជំពូក និងភាគដែលបានអាន</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">បានលុប %1$d ជំពូក · ទំនេរទំហំ %2$s</item>
+        <item quantity="other">បានលុប %1$d ជំពូក · ទំនេរទំហំ %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">បានលុប %1$d ភាគ · ទំនេរទំហំ %2$s</item>
+        <item quantity="other">បានលុប %1$d ភាគ · ទំនេរទំហំ %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d ភាគ</item>
+        <item quantity="other">%1$d ភាគ</item>
+    </plurals>
 </resources>

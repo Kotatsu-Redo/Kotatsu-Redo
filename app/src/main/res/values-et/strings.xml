@@ -539,4 +539,149 @@
     <string name="default_tab">Vaikimisi vahekaart</string>
     <string name="reading_time_estimation_summary">Ajahinnang ei pruugi olla täpne</string>
     <string name="catalog">Kataloog</string>
+
+    <string name="manage_downloaded_content">Halda allalaaditud sisu</string>
+    <string name="manage_downloaded_content_summary">Sirvi, sordi ja puhasta allalaaditud mangat, raamatuid ja romaane</string>
+    <string name="manage_downloads_scanning">Allalaaditud sisu skannimine…</string>
+    <string name="manage_downloads_empty_title">Allalaaditud sisu puudub</string>
+    <string name="manage_downloads_empty_summary">Allalaaditud manga, raamatud ja romaanid ilmuvad siia, et näeksid, mis võtab ruumi, ja saaksid seda vabastada.</string>
+    <string name="manage_downloads_hero_label">Selles seadmes alla laaditud</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Raamatud ja romaanid</string>
+    <string name="manage_downloads_type_novel">Romaan</string>
+    <string name="manage_downloads_type_book">Raamat</string>
+    <string name="manage_downloads_type_book_format">%1$s-raamat</string>
+    <string name="manage_downloads_storage_split">Manga ning raamatute ja romaanide kasutatud salvestusruum</string>
+    <string name="manage_downloads_clean_read">Puhasta loetud peatükid</string>
+    <string name="manage_downloads_clean_read_parts">Puhasta loetud peatükid ja osad</string>
+    <string name="manage_downloads_delete_all">Kustuta kõik</string>
+    <string name="manage_downloads_search_hint">Otsi allalaadimisi</string>
+    <string name="manage_downloads_filter_all">Kõik</string>
+    <string name="manage_downloads_sort_oldest">Vanimad ees</string>
+    <string name="manage_downloads_sort_largest">Suurimad</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Vali</string>
+    <string name="manage_downloads_select_all">Vali kõik</string>
+    <string name="manage_downloads_deselect_all">Tühista valik</string>
+    <string name="manage_downloads_select_item">Vali %1$s</string>
+    <string name="manage_downloads_delete_item">Kustuta %1$s</string>
+    <string name="manage_downloads_no_match_title">Sobivaid allalaadimisi pole</string>
+    <string name="manage_downloads_no_match_summary">Proovi teist otsingut või tüüpi.</string>
+    <string name="manage_downloads_show_everything">Kuva kõik allalaadimised</string>
+    <string name="manage_downloads_full_book_file">Täisraamatu fail</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d loetud</string>
+    <string name="manage_downloads_manage_chapters">Halda peatükke</string>
+    <string name="manage_downloads_manage_parts">Halda osi</string>
+    <string name="manage_downloads_show_book_file">Kuva raamatu fail</string>
+    <string name="manage_downloads_to_free">%1$s vabastamiseks</string>
+    <string name="manage_downloads_clear_selection">Tühjenda valik</string>
+    <string name="manage_downloads_delete_manga_title">Kas kustutada manga?</string>
+    <string name="manage_downloads_delete_novel_title">Kas kustutada romaan?</string>
+    <string name="manage_downloads_delete_book_title">Kas kustutada raamat?</string>
+    <string name="manage_downloads_delete_item_message">„%1$s” eemaldatakse sellest seadmest ja vabaneb %2$s. Seda ei saa tagasi võtta.</string>
+    <string name="manage_downloads_delete_all_title">Kas kustutada kõik allalaadimised?</string>
+    <string name="manage_downloads_delete_all_manga_title">Kas kustutada kogu allalaaditud manga?</string>
+    <string name="manage_downloads_delete_all_books_title">Kas kustutada kõik allalaaditud raamatud ja romaanid?</string>
+    <string name="manage_downloads_select_read">Vali loetud</string>
+    <string name="manage_downloads_oldest_half">Vanim pool</string>
+    <string name="manage_downloads_selected_of">%1$d / %2$d valitud</string>
+    <string name="manage_downloads_no_chapters">Sellest allalaadimisest ei leitud eraldi peatükke.</string>
+    <string name="manage_downloads_no_parts">Sellest allalaadimisest ei leitud eraldi osi.</string>
+    <string name="manage_downloads_single_file_summary">See raamat on salvestatud ühe failina, mistõttu saab seda kustutada ainult tervikuna.</string>
+    <string name="manage_downloads_delete_entire_manga">Kustuta kogu manga</string>
+    <string name="manage_downloads_delete_entire_novel">Kustuta kogu romaan</string>
+    <string name="manage_downloads_pick_chapters">Vali kustutatavad peatükid</string>
+    <string name="manage_downloads_pick_parts">Vali kustutatavad osad</string>
+    <string name="manage_downloads_deleting">Kustutamine…</string>
+    <string name="manage_downloads_delete_failed">Valitud allalaadimisi ei õnnestunud kustutada</string>
+    <string name="manage_downloads_deleted_item">„%1$s” kustutatud · %2$s vabastatud</string>
+    <string name="manage_downloads_delete_item_failed">„%1$s” ei õnnestunud kustutada</string>
+    <string name="manage_downloads_nothing_to_clean">Pole midagi loetut puhastada</string>
+    <string name="manage_downloads_clean_failed">Loetud peatükke ei õnnestunud puhastada</string>
+    <string name="manage_downloads_delete_chapters_failed">Valitud peatükke ei õnnestunud kustutada</string>
+    <string name="manage_downloads_delete_parts_failed">Valitud osi ei õnnestunud kustutada</string>
+    <string name="book_parts">Osad</string>
+    <string name="book_format">Raamat</string>
+    <string name="single_book_file">Täisraamat</string>
+    <string name="part_d_of_d">Osa %1$d / %2$d</string>
+    <string name="no_book_parts">Osi pole</string>
+    <string name="book_parts_all">Kõik osad</string>
+    <string name="delete_book">Kustuta raamat</string>
+    <string name="save_book">Salvesta raamat / romaan</string>
+    <string name="saved_book">Salvestatud raamat</string>
+    <string name="this_book">See raamat</string>
+    <string name="download_option_whole_book">Terve raamat / romaan</string>
+    <string name="download_option_all_parts">Kõik osad (%s)</string>
+    <string name="book_parts_selection_hint">Kindlate osade allalaadimiseks hoia loendis osa all</string>
+    <string name="delete_read_parts">Kustuta loetud osad</string>
+    <string name="no_parts_deleted">Ühtegi osa ei kustutatud</string>
+    <string name="parts_will_removed_background">Valitud osad eemaldatakse taustal</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d allalaadimine</item>
+        <item quantity="other">%1$d allalaadimist</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d valitud</item>
+        <item quantity="other">%1$d valitud</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Kas kustutada %1$d manga?</item>
+        <item quantity="other">Kas kustutada %1$d mangat?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Kas kustutada %1$d raamat või romaan?</item>
+        <item quantity="other">Kas kustutada %1$d raamatut ja romaani?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Kas kustutada %1$d allalaadimine?</item>
+        <item quantity="other">Kas kustutada %1$d allalaadimist?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d allalaadimine eemaldatakse sellest seadmest ja vabaneb %2$s. Seda ei saa tagasi võtta.</item>
+        <item quantity="other">%1$d allalaadimist eemaldatakse sellest seadmest ja vabaneb %2$s. Seda ei saa tagasi võtta.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Kustuta %1$d peatükk</item>
+        <item quantity="other">Kustuta %1$d peatükki</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Kustuta %1$d osa</item>
+        <item quantity="other">Kustuta %1$d osa</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d manga kustutatud · %2$s vabastatud</item>
+        <item quantity="other">%1$d mangat kustutatud · %2$s vabastatud</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d raamat või romaan kustutatud · %2$s vabastatud</item>
+        <item quantity="other">%1$d raamatut ja romaani kustutatud · %2$s vabastatud</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d allalaadimine kustutatud · %2$s vabastatud</item>
+        <item quantity="other">%1$d allalaadimist kustutatud · %2$s vabastatud</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d ei õnnestunud kustutada</item>
+        <item quantity="other">%1$d ei õnnestunud kustutada</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$d loetud peatükk puhastatud</item>
+        <item quantity="other">%1$d loetud peatükki puhastatud</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$d loetud peatükk või osa puhastatud</item>
+        <item quantity="other">%1$d loetud peatükki ja osa puhastatud</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d peatükk kustutatud · %2$s vabastatud</item>
+        <item quantity="other">%1$d peatükki kustutatud · %2$s vabastatud</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d osa kustutatud · %2$s vabastatud</item>
+        <item quantity="other">%1$d osa kustutatud · %2$s vabastatud</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d osa</item>
+        <item quantity="other">%1$d osa</item>
+    </plurals>
 </resources>

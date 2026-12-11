@@ -17,6 +17,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.model.isBookOrNovel
 import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.prefs.DownloadFormat
@@ -44,9 +45,12 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 	override fun onCreateViewBinding(inflater: LayoutInflater, container: ViewGroup?) =
 		DialogDownloadBinding.inflate(inflater, container, false)
 
+	private val isBookDownload: Boolean
+		get() = viewModel.manga.isNotEmpty() && viewModel.manga.all { it.isBookOrNovel() }
+
 	override fun onBuildDialog(builder: MaterialAlertDialogBuilder): MaterialAlertDialogBuilder {
 		return super.onBuildDialog(builder)
-			.setTitle(R.string.save_manga)
+			.setTitle(if (isBookDownload) R.string.save_book else R.string.save_manga)
 			.setCancelable(true)
 	}
 
@@ -66,6 +70,10 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 		binding.textViewMore.setOnClickListener(this)
 
 		binding.textViewTip.isVisible = viewModel.manga.size == 1
+		if (isBookDownload) {
+			binding.optionWholeManga.title = getString(R.string.download_option_whole_book)
+			binding.textViewTip.setText(R.string.book_parts_selection_hint)
+		}
 		binding.textViewSummary.text = viewModel.manga.joinToStringWithLimit(binding.root.context, 120) { it.title }
 
 		viewModel.isLoading.observe(viewLifecycleOwner, this::onLoadingStateChanged)
@@ -167,27 +175,29 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 	}
 
 	private fun onChapterSelectOptionsChanged(options: ChapterSelectOptions) {
+		val isBook = isBookDownload
+		val unitPlurals = if (isBook) R.plurals.book_parts else R.plurals.chapters
 		with(viewBinding ?: return) {
-			// Whole manga
-			optionWholeManga.subtitle = if (options.wholeManga.chaptersCount > 0) {
-				resources.getQuantityStringSafe(
-					R.plurals.chapters,
+			// Whole manga / book
+			optionWholeManga.subtitle = when {
+				isBook && options.wholeManga.chaptersCount == 1 -> getString(R.string.single_book_file)
+				options.wholeManga.chaptersCount > 0 -> resources.getQuantityStringSafe(
+					unitPlurals,
 					options.wholeManga.chaptersCount,
 					options.wholeManga.chaptersCount,
 				)
-			} else {
-				null
+				else -> null
 			}
-			// All chapters for branch
+			// All chapters / parts for branch
 			optionWholeBranch.isVisible = options.wholeBranch != null
 			options.wholeBranch?.let {
 				optionWholeBranch.title = resources.getString(
-					R.string.download_option_all_chapters,
+					if (isBook) R.string.download_option_all_parts else R.string.download_option_all_chapters,
 					it.selectedBranch,
 				)
 				optionWholeBranch.subtitle = if (it.chaptersCount > 0) {
 					resources.getQuantityStringSafe(
-						R.plurals.chapters,
+						unitPlurals,
 						it.chaptersCount,
 						it.chaptersCount,
 					)
@@ -195,21 +205,21 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 					null
 				}
 			}
-			// First N chapters
-			optionFirstChapters.isVisible = options.firstChapters != null
+			// First N chapters / parts
+			optionFirstChapters.isVisible = options.firstChapters != null && !(isBook && options.wholeManga.chaptersCount <= 1)
 			options.firstChapters?.let {
 				optionFirstChapters.title = resources.getString(
 					R.string.download_option_first_n_chapters,
 					resources.getQuantityStringSafe(
-						R.plurals.chapters,
+						unitPlurals,
 						it.chaptersCount,
 						it.chaptersCount,
 					),
 				)
 				optionFirstChapters.subtitle = it.branch
 			}
-			// Next N unread chapters
-			optionUnreadChapters.isVisible = options.unreadChapters != null
+			// Next N unread chapters / parts
+			optionUnreadChapters.isVisible = options.unreadChapters != null && !(isBook && options.wholeManga.chaptersCount <= 1)
 			options.unreadChapters?.let {
 				optionUnreadChapters.title = if (it.chaptersCount == Int.MAX_VALUE) {
 					resources.getString(R.string.download_option_all_unread)
@@ -217,7 +227,7 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 					resources.getString(
 						R.string.download_option_next_unread_n_chapters,
 						resources.getQuantityStringSafe(
-							R.plurals.chapters,
+							unitPlurals,
 							it.chaptersCount,
 							it.chaptersCount,
 						),
@@ -286,7 +296,7 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 		chaptersCount(option.maxAvailableCount).forEach { i ->
 			menu.menu.add(i.format())
 		}
-		menu.menu.add(getString(R.string.chapters_all))
+		menu.menu.add(getString(if (isBookDownload) R.string.book_parts_all else R.string.chapters_all))
 		menu.setOnMenuItemClickListener {
 			viewModel.setUnreadChaptersCount(it.title?.toString()?.toIntOrNull() ?: Int.MAX_VALUE)
 			true

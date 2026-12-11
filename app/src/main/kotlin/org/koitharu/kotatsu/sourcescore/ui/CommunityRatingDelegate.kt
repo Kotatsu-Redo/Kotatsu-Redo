@@ -9,11 +9,14 @@ import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.sourcescore.data.CommunityApi
 import org.koitharu.kotatsu.sourcescore.data.CommunityApiException
+import org.koitharu.kotatsu.sourcescore.data.CommunityDatabase
 import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
 import org.koitharu.kotatsu.sourcescore.data.ApiErrorDto
+import org.koitharu.kotatsu.sourcescore.data.UserRatingEntity
 import org.koitharu.kotatsu.sourcescore.domain.CommunityWorkResolver
 import org.koitharu.kotatsu.sourcescore.data.RatingResponse
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 private const val TAG = "CommunityRating"
 
@@ -28,6 +31,7 @@ class CommunityRatingDelegate @Inject constructor(
 	private val settings: CommunitySettings,
 	private val api: CommunityApi,
 	private val resolver: CommunityWorkResolver,
+	private val database: CommunityDatabase,
 ) {
 
 	val isAvailable: Boolean get() = settings.isEnabled
@@ -41,9 +45,11 @@ class CommunityRatingDelegate @Inject constructor(
 	suspend fun load(manga: Manga): RatingResponse? {
 		if (!settings.isEnabled) return null
 		val workId = resolver.workIdFor(manga) ?: return null
-		return runCatchingCancellable { retryAfterMove(workId, api::fetchRating) }
+		val (effectiveWorkId, response) = runCatchingCancellable { retryAfterMove(workId, api::fetchRating) }
 			.onFailure { Log.w(TAG, "Rating fetch failed for work $workId", it) }
-			.getOrNull()
+			.getOrNull() ?: return null
+		syncLocalRating(effectiveWorkId, response.mine?.let { (it * 2.0).roundToInt().coerceIn(1, 10) })
+		return response
 	}
 
 	/**
@@ -67,22 +73,36 @@ class CommunityRatingDelegate @Inject constructor(
 	suspend fun rate(manga: Manga, stars: Float): RatingResponse? {
 		if (!settings.isEnabled) return null
 		val workId = resolver.workIdFor(manga) ?: return null
-		val value = (stars * 2).toInt().coerceIn(0, 10)
-		return runCatchingCancellable {
+		val value = (stars * 2).roundToInt().coerceIn(0, 10)
+		val (effectiveWorkId, response) = runCatchingCancellable {
 			retryAfterMove(workId) { id ->
 				if (value == 0) api.clearRating(id) else api.setRating(id, value)
 			}
-		}.onFailure { Log.w(TAG, "Rating update failed for work $workId", it) }.getOrNull()
+		}.onFailure { Log.w(TAG, "Rating update failed for work $workId", it) }.getOrNull() ?: return null
+		syncLocalRating(effectiveWorkId, value.takeIf { it > 0 })
+		return response
 	}
 
-	private suspend fun <T> retryAfterMove(workId: String, request: suspend (String) -> T): T =
+	private suspend fun syncLocalRating(workId: String, value: Int?) {
+		runCatchingCancellable {
+			val dao = database.getUserRatingDao()
+			if (value != null && value > 0) {
+				dao.upsert(UserRatingEntity(workId = workId, value = value, updatedAt = System.currentTimeMillis()))
+			} else {
+				dao.delete(workId)
+			}
+		}.onFailure { Log.w(TAG, "Local rating mirror failed for work $workId", it) }
+	}
+
+	private suspend fun <T> retryAfterMove(workId: String, request: suspend (String) -> T): Pair<String, T> =
 		try {
-			request(workId)
+			workId to request(workId)
 		} catch (error: CommunityApiException) {
 			val movedTo = error.error.movedTo
 			if (error.error.error != ApiErrorDto.WORK_MOVED || movedTo.isNullOrBlank()) throw error
 			resolver.repoint(workId, movedTo)
-			request(movedTo)
+			database.getUserRatingDao().repoint(workId, movedTo)
+			movedTo to request(movedTo)
 		}
 
 }

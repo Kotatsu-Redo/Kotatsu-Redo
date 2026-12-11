@@ -21,6 +21,7 @@ import org.koitharu.kotatsu.core.os.OpenDocumentTreeHelper
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.DownloadFormat
 import org.koitharu.kotatsu.core.ui.BasePreferenceFragment
+import org.koitharu.kotatsu.core.util.FileSize
 import org.koitharu.kotatsu.core.util.ext.getQuantityStringSafe
 import org.koitharu.kotatsu.core.util.ext.observe
 import org.koitharu.kotatsu.core.util.ext.observeEvent
@@ -30,6 +31,7 @@ import org.koitharu.kotatsu.core.util.ext.tryLaunch
 import org.koitharu.kotatsu.core.util.ext.viewLifecycleScope
 import org.koitharu.kotatsu.local.data.LocalStorageManager
 import org.koitharu.kotatsu.parsers.util.names
+import org.koitharu.kotatsu.reader.text.RemoteChapterCache
 import org.koitharu.kotatsu.settings.userdata.storage.StorageUsagePreference
 import javax.inject.Inject
 
@@ -42,6 +44,9 @@ class DownloadsSettingsFragment :
 
 	@Inject
 	lateinit var storageManager: LocalStorageManager
+
+	@Inject
+	lateinit var remoteChapterCache: RemoteChapterCache
 
 	private val pickFileTreeLauncher = OpenDocumentTreeHelper(this) {
 		if (it != null) onDirectoryPicked(it)
@@ -62,9 +67,21 @@ class DownloadsSettingsFragment :
 		findPreference<Preference>(AppSettings.KEY_PAGES_SAVE_DIR)?.bindPagesDirectory()
 		viewModel.onError.observeEvent(viewLifecycleOwner, SnackbarErrorObserver(listView, this))
 		findPreference<StorageUsagePreference>(AppSettings.KEY_STORAGE_USAGE)?.let { pref ->
-			viewModel.storageUsage.observe(viewLifecycleOwner, pref)
+			viewModel.storageUsage.observe(viewLifecycleOwner) { usage ->
+				pref.emit(usage)
+				findPreference<Preference>(KEY_MANAGE_DOWNLOADS)?.summary = if (usage != null && usage.savedManga.bytes > 0L) {
+					FileSize.BYTES.format(requireContext(), usage.savedManga.bytes)
+				} else {
+					getString(R.string.manage_downloaded_content_summary)
+				}
+			}
 		}
 		settings.subscribe(this)
+	}
+
+	override fun onResume() {
+		super.onResume()
+		viewModel.refresh()
 	}
 
 	override fun onDestroyView() {
@@ -85,6 +102,12 @@ class DownloadsSettingsFragment :
 			AppSettings.KEY_PAGES_SAVE_DIR -> {
 				findPreference<Preference>(AppSettings.KEY_PAGES_SAVE_DIR)?.bindPagesDirectory()
 			}
+
+			AppSettings.KEY_TEXT_CACHE_PERCENT -> {
+				viewLifecycleScope.launch(Dispatchers.IO) {
+					remoteChapterCache.trimNow()
+				}
+			}
 		}
 	}
 
@@ -97,6 +120,16 @@ class DownloadsSettingsFragment :
 
 			AppSettings.KEY_LOCAL_MANGA_DIRS -> {
 				router.openDirectoriesSettings()
+				true
+			}
+
+			"opds_catalogues" -> {
+				router.openOpdsCatalogues()
+				true
+			}
+
+			KEY_MANAGE_DOWNLOADS -> {
+				router.openManageDownloads()
 				true
 			}
 
@@ -151,6 +184,10 @@ class DownloadsSettingsFragment :
 
 	private fun DocumentFile.getDisplayPath(context: Context): String {
 		return uri.resolveFile(context)?.path ?: uri.toString()
+	}
+
+	private companion object {
+		const val KEY_MANAGE_DOWNLOADS = "manage_downloads"
 	}
 
 }

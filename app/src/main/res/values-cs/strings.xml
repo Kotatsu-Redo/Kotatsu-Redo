@@ -879,4 +879,149 @@
     <string name="download_default_directory">Výchozí adresář pro stahování mangy</string>
     <string name="private_app_directory_warning">Tento adresář a všechna data v něm budou smazána, pokud odinstalujete aplikaci</string>
     <string name="available_pattern">%1$s dostupný</string>
+
+    <string name="manage_downloaded_content">Správa staženého obsahu</string>
+    <string name="manage_downloaded_content_summary">Procházejte, řaďte a čistěte stažené mangy, knihy a romány</string>
+    <string name="manage_downloads_scanning">Prohledávání staženého obsahu…</string>
+    <string name="manage_downloads_empty_title">Žádný stažený obsah</string>
+    <string name="manage_downloads_empty_summary">Stažené mangy, knihy a romány se zobrazí zde, abyste viděli, co zabírá místo, a mohli ho uvolnit.</string>
+    <string name="manage_downloads_hero_label">Staženo v tomto zařízení</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Knihy a romány</string>
+    <string name="manage_downloads_type_novel">Román</string>
+    <string name="manage_downloads_type_book">Kniha</string>
+    <string name="manage_downloads_type_book_format">Kniha %1$s</string>
+    <string name="manage_downloads_storage_split">Úložiště využité mangou a knihami a romány</string>
+    <string name="manage_downloads_clean_read">Vyčistit přečtené kapitoly</string>
+    <string name="manage_downloads_clean_read_parts">Vyčistit přečtené kapitoly a části</string>
+    <string name="manage_downloads_delete_all">Smazat vše</string>
+    <string name="manage_downloads_search_hint">Hledat ve stažených</string>
+    <string name="manage_downloads_filter_all">Vše</string>
+    <string name="manage_downloads_sort_oldest">Od nejstarších</string>
+    <string name="manage_downloads_sort_largest">Největší</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Vybrat</string>
+    <string name="manage_downloads_select_all">Vybrat vše</string>
+    <string name="manage_downloads_deselect_all">Zrušit výběr</string>
+    <string name="manage_downloads_select_item">Vybrat %1$s</string>
+    <string name="manage_downloads_delete_item">Smazat %1$s</string>
+    <string name="manage_downloads_no_match_title">Žádná odpovídající stažení</string>
+    <string name="manage_downloads_no_match_summary">Zkuste jiné hledání nebo typ.</string>
+    <string name="manage_downloads_show_everything">Zobrazit všechna stažení</string>
+    <string name="manage_downloads_full_book_file">Celý soubor knihy</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d přečteno</string>
+    <string name="manage_downloads_manage_chapters">Spravovat kapitoly</string>
+    <string name="manage_downloads_manage_parts">Spravovat části</string>
+    <string name="manage_downloads_show_book_file">Zobrazit soubor knihy</string>
+    <string name="manage_downloads_to_free">K uvolnění %1$s</string>
+    <string name="manage_downloads_clear_selection">Zrušit výběr</string>
+    <string name="manage_downloads_delete_manga_title">Smazat mangu?</string>
+    <string name="manage_downloads_delete_novel_title">Smazat román?</string>
+    <string name="manage_downloads_delete_book_title">Smazat knihu?</string>
+    <string name="manage_downloads_delete_item_message">„%1$s“ bude z tohoto zařízení odstraněno, čímž se uvolní %2$s. Tuto akci nelze vrátit zpět.</string>
+    <string name="manage_downloads_delete_all_title">Smazat všechna stažení?</string>
+    <string name="manage_downloads_delete_all_manga_title">Smazat všechny stažené mangy?</string>
+    <string name="manage_downloads_delete_all_books_title">Smazat všechny stažené knihy a romány?</string>
+    <string name="manage_downloads_select_read">Vybrat přečtené</string>
+    <string name="manage_downloads_oldest_half">Nejstarší polovina</string>
+    <string name="manage_downloads_selected_of">Vybráno %1$d z %2$d</string>
+    <string name="manage_downloads_no_chapters">V tomto stažení nebyly nalezeny žádné samostatné kapitoly.</string>
+    <string name="manage_downloads_no_parts">V tomto stažení nebyly nalezeny žádné samostatné části.</string>
+    <string name="manage_downloads_single_file_summary">Tato kniha je uložena jako jeden soubor, takže ji lze smazat pouze celou.</string>
+    <string name="manage_downloads_delete_entire_manga">Smazat celou mangu</string>
+    <string name="manage_downloads_delete_entire_novel">Smazat celý román</string>
+    <string name="manage_downloads_pick_chapters">Vyberte kapitoly ke smazání</string>
+    <string name="manage_downloads_pick_parts">Vyberte části ke smazání</string>
+    <string name="manage_downloads_deleting">Mazání…</string>
+    <string name="manage_downloads_delete_failed">Vybraná stažení se nepodařilo smazat</string>
+    <string name="manage_downloads_deleted_item">Smazáno „%1$s“ · uvolněno %2$s</string>
+    <string name="manage_downloads_delete_item_failed">Nepodařilo se smazat „%1$s“</string>
+    <string name="manage_downloads_nothing_to_clean">Nic přečteného k vyčištění</string>
+    <string name="manage_downloads_clean_failed">Nepodařilo se vyčistit přečtené kapitoly</string>
+    <string name="manage_downloads_delete_chapters_failed">Vybrané kapitoly se nepodařilo smazat</string>
+    <string name="manage_downloads_delete_parts_failed">Vybrané části se nepodařilo smazat</string>
+    <string name="book_parts">Části</string>
+    <string name="book_format">Kniha</string>
+    <string name="single_book_file">Celá kniha</string>
+    <string name="part_d_of_d">Část %1$d z %2$d</string>
+    <string name="no_book_parts">Žádné části</string>
+    <string name="book_parts_all">Všechny části</string>
+    <string name="delete_book">Smazat knihu</string>
+    <string name="save_book">Uložit knihu / román</string>
+    <string name="saved_book">Uložená kniha</string>
+    <string name="this_book">Tato kniha</string>
+    <string name="download_option_whole_book">Celá kniha / román</string>
+    <string name="download_option_all_parts">Všechny části (%s)</string>
+    <string name="book_parts_selection_hint">Podržením části v seznamu vyberete konkrétní části ke stažení</string>
+    <string name="delete_read_parts">Smazat přečtené části</string>
+    <string name="no_parts_deleted">Žádné části nebyly smazány</string>
+    <string name="parts_will_removed_background">Vybrané části budou odstraněny na pozadí</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d stažení</item>
+        <item quantity="other">%1$d stažení</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">Vybráno %1$d</item>
+        <item quantity="other">Vybráno %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Smazat %1$d mangu?</item>
+        <item quantity="other">Smazat %1$d mang?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Smazat %1$d knihu nebo román?</item>
+        <item quantity="other">Smazat %1$d knih a románů?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Smazat %1$d stažení?</item>
+        <item quantity="other">Smazat %1$d stažení?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d stažení bude z tohoto zařízení odstraněno, čímž se uvolní %2$s. Tuto akci nelze vrátit zpět.</item>
+        <item quantity="other">%1$d stažení bude z tohoto zařízení odstraněno, čímž se uvolní %2$s. Tuto akci nelze vrátit zpět.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Smazat %1$d kapitolu</item>
+        <item quantity="other">Smazat %1$d kapitol</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Smazat %1$d část</item>
+        <item quantity="other">Smazat %1$d částí</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Smazána %1$d manga · uvolněno %2$s</item>
+        <item quantity="other">Smazáno %1$d mang · uvolněno %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Smazána %1$d kniha nebo román · uvolněno %2$s</item>
+        <item quantity="other">Smazáno %1$d knih a románů · uvolněno %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Smazáno %1$d stažení · uvolněno %2$s</item>
+        <item quantity="other">Smazáno %1$d stažení · uvolněno %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d se nepodařilo smazat</item>
+        <item quantity="other">%1$d se nepodařilo smazat</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Vyčištěna %1$d přečtená kapitola</item>
+        <item quantity="other">Vyčištěno %1$d přečtených kapitol</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Vyčištěna %1$d přečtená kapitola nebo část</item>
+        <item quantity="other">Vyčištěno %1$d přečtených kapitol a částí</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Smazána %1$d kapitola · uvolněno %2$s</item>
+        <item quantity="other">Smazáno %1$d kapitol · uvolněno %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Smazána %1$d část · uvolněno %2$s</item>
+        <item quantity="other">Smazáno %1$d částí · uvolněno %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d část</item>
+        <item quantity="other">%1$d částí</item>
+    </plurals>
 </resources>

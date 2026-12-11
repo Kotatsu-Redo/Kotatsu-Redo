@@ -59,6 +59,69 @@
 		<item name="android:gravity">center_vertical|start</item>
 	</style>
 
+	<!--
+		Search and text fields on the Expressive theme (issue #381).
+
+		With includeFontPadding on, which is the default, a line runs from the font's bounding box top
+		to its bottom rather than from its ascent to its descent. Google Sans's box is -989..1263 units
+		against an ascent/descent of 966/286, so a padded line is 2.25em tall, with almost a full em
+		of empty space below the baseline. Roboto's box adds only a sliver, which is why the default
+		themes never showed this. That bottom-heavy line is what puts search text high:
+
+		- AppCompat's SearchView query field (toolbar search in a source, settings, chapters, etc.)
+		  is a fixed 36dp box. The padded line is taller than that, so center_vertical has no room
+		  to work. The field then scrolls to keep the cursor's line in view, which pushes the text
+		  further up, and the magnifier in the hint is bottom-aligned to the empty band, so it drops
+		  below the word.
+		- Where the field is tall enough (the main Material SearchView, the text reader's search
+		  pill, a TextInputLayout box), the padded line does get centred, but the baseline lands
+		  only 0.14em below the middle, so the letters sit about 0.22em above the icons next to them.
+
+		Without the padding a line is ascent + descent, which centres Google Sans's capitals as
+		closely as Roboto's padded line centres Roboto's. Like Widget.Kotatsu.TextView, the attribute
+		has to be on the widget style rather than the text appearance, and each of these widgets
+		resolves its own default style, so each one needs its own entry in ThemeOverlay.Kotatsu.Expressive.
+		The default themes keep the platform default.
+	-->
+	<style name="Widget.Kotatsu.AutoCompleteTextView.Expressive">
+		<item name="android:includeFontPadding">false</item>
+	</style>
+
+	<!-- Bare <EditText>s: the Material SearchView's query field, the text reader's search and
+	     chapter filter fields, and the input fields in preference and alert dialogs. -->
+	<style name="Widget.Kotatsu.EditText.Expressive" parent="Widget.AppCompat.EditText">
+		<item name="android:includeFontPadding">false</item>
+	</style>
+
+	<!-- TextInputLayout sets editTextStyle again in its own materialThemeOverlay, so the field
+	     inside it never sees the theme's editTextStyle. These carry the setting through that
+	     overlay for the two box styles the app reaches through theme attributes: outlined, the
+	     default, used by the text reader's search dialog among others, and dense filled, used by
+	     the genre search sheet. -->
+	<style name="Widget.Kotatsu.TextInputLayout.OutlinedBox.Expressive" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+		<item name="materialThemeOverlay">@style/ThemeOverlay.Kotatsu.TextInputEditText.OutlinedBox.Expressive</item>
+	</style>
+
+	<style name="ThemeOverlay.Kotatsu.TextInputEditText.OutlinedBox.Expressive" parent="ThemeOverlay.Material3.TextInputEditText.OutlinedBox">
+		<item name="editTextStyle">@style/Widget.Kotatsu.TextInputEditText.OutlinedBox.Expressive</item>
+	</style>
+
+	<style name="Widget.Kotatsu.TextInputEditText.OutlinedBox.Expressive" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+		<item name="android:includeFontPadding">false</item>
+	</style>
+
+	<style name="Widget.Kotatsu.TextInputLayout.FilledBox.Dense.Expressive" parent="Widget.Material3.TextInputLayout.FilledBox.Dense">
+		<item name="materialThemeOverlay">@style/ThemeOverlay.Kotatsu.TextInputEditText.FilledBox.Dense.Expressive</item>
+	</style>
+
+	<style name="ThemeOverlay.Kotatsu.TextInputEditText.FilledBox.Dense.Expressive" parent="ThemeOverlay.Material3.TextInputEditText.FilledBox.Dense">
+		<item name="editTextStyle">@style/Widget.Kotatsu.TextInputEditText.FilledBox.Dense.Expressive</item>
+	</style>
+
+	<style name="Widget.Kotatsu.TextInputEditText.FilledBox.Dense.Expressive" parent="Widget.Material3.TextInputEditText.FilledBox.Dense">
+		<item name="android:includeFontPadding">false</item>
+	</style>
+
 	<style name="Widget.Kotatsu.SearchView" parent="@style/Widget.AppCompat.SearchView">
 		<item name="iconifiedByDefault">false</item>
 		<item name="searchIcon">@null</item>

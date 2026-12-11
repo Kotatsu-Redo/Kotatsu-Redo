@@ -51,6 +51,10 @@ abstract class BookmarksDao {
 	@Upsert
 	abstract suspend fun upsert(bookmarks: Collection<BookmarkEntity>)
 
+	/** For a chapter whose id changed while it stayed the same chapter: see ChapterIdRemap. */
+	@Query("UPDATE bookmarks SET chapter_id = :newId WHERE manga_id = :mangaId AND chapter_id = :oldId")
+	abstract suspend fun replaceChapterId(mangaId: Long, oldId: Long, newId: Long): Int
+
 	fun dump(): Flow<Pair<MangaWithTags, List<BookmarkEntity>>> = flow {
 		val window = 4
 		var offset = 0

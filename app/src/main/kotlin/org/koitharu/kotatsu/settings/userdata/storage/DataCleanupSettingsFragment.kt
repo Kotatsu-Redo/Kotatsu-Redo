@@ -77,7 +77,7 @@ class DataCleanupSettingsFragment : BasePreferenceFragment(R.string.data_removal
         }
 
         AppSettings.KEY_PAGES_CACHE_CLEAR -> {
-            viewModel.clearCache(preference.key, CacheDir.PAGES)
+            viewModel.clearCache(preference.key, CacheDir.PAGES, CacheDir.TEXT)
             true
         }
 

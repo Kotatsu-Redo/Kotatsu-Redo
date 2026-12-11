@@ -1,5 +1,6 @@
 package org.koitharu.kotatsu.local.data.output
 
+import android.net.Uri
 import androidx.core.net.toFile
 import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,8 @@ class LocalMangaDirOutput(
 ) : LocalMangaOutput(rootFile) {
 
 	private val chaptersOutput = HashMap<MangaChapter, ZipOutput>()
+	private val pendingChapters = HashMap<MangaChapter, Pair<IndexedValue<MangaChapter>, String>>()
+	private val chapterPageCounts = HashMap<MangaChapter, Int>()
 	private val index = MangaIndex(File(rootFile, ENTRY_NAME_INDEX).takeIfReadable()?.readText())
 	private val mutex = Mutex()
 
@@ -47,7 +50,15 @@ class LocalMangaDirOutput(
 			}
 		}
 		runInterruptible(Dispatchers.IO) {
-			file.copyTo(File(rootFile, name), overwrite = true)
+			val target = File(rootFile, name)
+			val tmp = File(rootFile, "$name$SUFFIX_TMP")
+			try {
+				file.copyTo(tmp, overwrite = true)
+				DownloadIntegrity.replaceFileAtomically(tmp, target)
+			} catch (e: Throwable) {
+				tmp.delete()
+				throw e
+			}
 		}
 		index.setCoverEntry(name)
 		flushIndex()
@@ -55,8 +66,9 @@ class LocalMangaDirOutput(
 
 	override suspend fun addPage(chapter: IndexedValue<MangaChapter>, file: File, pageNumber: Int, type: MimeType?) =
 		mutex.withLock {
+			val fileName = pendingChapters[chapter.value]?.second ?: chapterFileName(chapter)
 			val output = chaptersOutput.getOrPut(chapter.value) {
-				ZipOutput(File(rootFile, chapterFileName(chapter) + SUFFIX_TMP))
+				ZipOutput(File(rootFile, fileName + SUFFIX_TMP))
 			}
 			val name = buildString {
 				append(FILENAME_PATTERN.format(chapter.value.branch.hashCode(), chapter.index + 1, pageNumber))
@@ -68,28 +80,53 @@ class LocalMangaDirOutput(
 			runInterruptible(Dispatchers.IO) {
 				output.put(name, file)
 			}
-			index.addChapter(chapter, chapterFileName(chapter))
+			pendingChapters[chapter.value] = chapter to fileName
+			chapterPageCounts[chapter.value] = (chapterPageCounts[chapter.value] ?: 0) + 1
 		}
 
 	override suspend fun flushChapter(chapter: MangaChapter): Boolean = mutex.withLock {
 		val output = chaptersOutput.remove(chapter) ?: return@withLock false
-		output.flushAndFinish()
+		val pending = pendingChapters.remove(chapter)
+		val pageCount = chapterPageCounts.remove(chapter) ?: 0
+		output.flushAndFinish(minEntries = pageCount.coerceAtLeast(1))
+		if (pending != null) {
+			index.addChapter(pending.first, pending.second)
+		}
 		flushIndex()
 		true
 	}
 
+	override suspend fun discardChapter(chapter: MangaChapter) = mutex.withLock {
+		pendingChapters.remove(chapter)
+		chapterPageCounts.remove(chapter)
+		val output = chaptersOutput.remove(chapter) ?: return@withLock
+		output.closeQuietly()
+		output.file.deleteAwait()
+	}
+
 	override suspend fun finish() = mutex.withLock {
-		flushIndex()
-		for (output in chaptersOutput.values) {
-			output.flushAndFinish()
+		for ((chapter, output) in chaptersOutput) {
+			val pending = pendingChapters[chapter]
+			val pageCount = chapterPageCounts[chapter] ?: 0
+			output.flushAndFinish(minEntries = pageCount.coerceAtLeast(1))
+			if (pending != null) {
+				index.addChapter(pending.first, pending.second)
+			}
 		}
 		chaptersOutput.clear()
+		pendingChapters.clear()
+		chapterPageCounts.clear()
+		flushIndex()
 	}
 
 	override suspend fun cleanup() = mutex.withLock {
 		for (output in chaptersOutput.values) {
+			output.closeQuietly()
 			output.file.deleteAwait()
 		}
+		chaptersOutput.clear()
+		pendingChapters.clear()
+		chapterPageCounts.clear()
 	}
 
 	override fun close() {
@@ -111,7 +148,11 @@ class LocalMangaDirOutput(
 			}
 			val chapterFile = index.getChapterFileName(chapter.value.id)?.let {
 				File(rootFile, it)
-			} ?: chapter.value.url.toUri().toFile()
+			} ?: chapter.value.url.toUri().chapterFile()
+			// Never the manga itself: a chapter address that resolved to the whole folder took every chapter with it
+			check(chapterFile.canonicalPath != rootFile.canonicalPath && chapterFile.canonicalPath.startsWith(rootFile.canonicalPath + File.separator)) {
+				"Chapter ${chapter.value.id} does not resolve to a file inside ${rootFile.name}"
+			}
 			chapterFile.deleteAwait()
 			index.removeChapter(chapter.value.id)
 		}
@@ -120,11 +161,21 @@ class LocalMangaDirOutput(
 		}
 	}
 
+	/**
+	 * The file of a chapter found without an index: the manga's folder with the chapter's own path in the fragment
+	 * (`file:///.../Manga#Chapter 1.cbz`), so the path alone is the whole manga.
+	 */
+	private fun Uri.chapterFile(): File {
+		val base = toFile()
+		val entry = fragment
+		return if (entry.isNullOrEmpty()) base else File(base, entry)
+	}
+
 	fun setIndex(newIndex: MangaIndex) {
 		index.setFrom(newIndex)
 	}
 
-	private suspend fun ZipOutput.flushAndFinish() = runInterruptible(Dispatchers.IO) {
+	private suspend fun ZipOutput.flushAndFinish(minEntries: Int) = runInterruptible(Dispatchers.IO) {
 		val e: Throwable? = try {
 			finish()
 			null
@@ -134,8 +185,14 @@ class LocalMangaDirOutput(
 			close()
 		}
 		if (e == null) {
-			val resFile = File(file.absolutePath.removeSuffix(SUFFIX_TMP))
-			file.renameTo(resFile)
+			try {
+				DownloadIntegrity.verifyZipArchive(file, minEntries = minEntries)
+				val resFile = File(file.absolutePath.removeSuffix(SUFFIX_TMP))
+				DownloadIntegrity.replaceFileAtomically(file, resFile)
+			} catch (verifyError: Throwable) {
+				file.delete()
+				throw verifyError
+			}
 		} else {
 			file.delete()
 			throw e
@@ -167,7 +224,7 @@ class LocalMangaDirOutput(
 	}
 
 	private suspend fun flushIndex() = runInterruptible(Dispatchers.IO) {
-		File(rootFile, ENTRY_NAME_INDEX).writeText(index.toString())
+		DownloadIntegrity.writeTextAtomically(File(rootFile, ENTRY_NAME_INDEX), index.toString())
 	}
 
 	companion object {

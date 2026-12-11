@@ -78,6 +78,68 @@ abstract class StatsDao {
 		query: SupportSQLiteQuery
 	): Map<@MapColumn("manga") MangaEntity, @MapColumn("d") Long>
 
+	suspend fun getSessionRows(
+		fromDate: Long,
+		toDate: Long?,
+		favouriteCategories: Set<Long>,
+	): List<StatsSessionRow> {
+		val conditions = ArrayList<String>()
+		conditions.add("IFNULL(history.deleted_at, 0) = 0")
+		conditions.add("stats.started_at >= $fromDate")
+		if (toDate != null) {
+			conditions.add("stats.started_at < $toDate")
+		}
+		if (favouriteCategories.isNotEmpty()) {
+			val ids = favouriteCategories.joinToString(",")
+			conditions.add("stats.manga_id IN (SELECT manga_id FROM favourites WHERE category_id IN ($ids))")
+		}
+		val where = conditions.joinToString(separator = " AND ")
+		val query = SimpleSQLiteQuery(
+			"""
+			SELECT stats.manga_id AS mangaId,
+				stats.started_at AS startedAt,
+				stats.duration AS duration,
+				stats.pages AS pages,
+				IFNULL(manga.title, '') AS title,
+				IFNULL(manga.cover_url, '') AS coverUrl,
+				IFNULL(manga.source, '') AS source,
+				IFNULL(history.chapters, 0) AS chapters,
+				IFNULL(history.percent, 0.0) AS historyPercent
+			FROM stats
+			INNER JOIN manga ON manga.manga_id = stats.manga_id
+			LEFT JOIN history ON history.manga_id = stats.manga_id
+			WHERE $where
+			ORDER BY stats.started_at DESC
+			""".trimIndent(),
+		)
+		return getSessionRowsImpl(query)
+	}
+
+	@RawQuery
+	protected abstract suspend fun getSessionRowsImpl(
+		query: SupportSQLiteQuery,
+	): List<StatsSessionRow>
+
+	@Query("SELECT started_at FROM stats WHERE duration > 0 ORDER BY started_at ASC")
+	abstract suspend fun getAllSessionTimestamps(): List<Long>
+
+	@Query("SELECT MIN(started_at) FROM stats WHERE duration > 0")
+	abstract suspend fun getEarliestSessionTimestamp(): Long?
+
+	@Query("SELECT MIN(started_at) FROM stats WHERE duration > 0")
+	abstract fun observeEarliestSessionTimestamp(): Flow<Long?>
+
+	@Query(
+		"""
+		SELECT history.manga_id FROM history
+		INNER JOIN manga ON manga.manga_id = history.manga_id
+		WHERE history.deleted_at = 0
+		ORDER BY history.updated_at DESC
+		LIMIT :limit
+		""",
+	)
+	abstract suspend fun findSampleMangaIds(limit: Int): List<Long>
+
 	@Query("SELECT * FROM stats ORDER BY started_at LIMIT :limit OFFSET :offset")
 	protected abstract suspend fun findAll(offset: Int, limit: Int): List<StatsEntity>
 	fun dumpEnabled(): Flow<StatsEntity> = flow {
@@ -95,3 +157,15 @@ abstract class StatsDao {
 }
 
 data class MangaPagesRead(val mangaId: Long, val pages: Int)
+
+data class StatsSessionRow(
+	val mangaId: Long,
+	val startedAt: Long,
+	val duration: Long,
+	val pages: Int,
+	val title: String,
+	val coverUrl: String,
+	val source: String,
+	val chapters: Int,
+	val historyPercent: Float,
+)

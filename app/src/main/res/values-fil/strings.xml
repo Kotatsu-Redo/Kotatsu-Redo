@@ -859,4 +859,149 @@
     <string name="enter_name">Ipasok ang pangalan</string>
     <string name="reader_chapter_toast">Ipakita ang popup sa pagpalit ng kabanata</string>
     <string name="reader_chapter_toast_summary">Magpakita ng pop-up na mensahe na may pamagat ng kabanata kapag binago ito</string>
+
+    <string name="manage_downloaded_content">Pamahalaan ang mga na-download na content</string>
+    <string name="manage_downloaded_content_summary">Mag-browse, mag-ayos, at maglinis ng mga na-download na manga, aklat, at nobela</string>
+    <string name="manage_downloads_scanning">Sinusuri ang mga na-download na content…</string>
+    <string name="manage_downloads_empty_title">Walang na-download na content</string>
+    <string name="manage_downloads_empty_summary">Lalabas dito ang mga na-download na manga, aklat, at nobela para makita mo kung ano ang kumukuha ng espasyo at mapalaya ito.</string>
+    <string name="manage_downloads_hero_label">Na-download sa device na ito</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Mga aklat at nobela</string>
+    <string name="manage_downloads_type_novel">Nobela</string>
+    <string name="manage_downloads_type_book">Aklat</string>
+    <string name="manage_downloads_type_book_format">Aklat na %1$s</string>
+    <string name="manage_downloads_storage_split">Espasyong nagamit ng manga at ng mga aklat at nobela</string>
+    <string name="manage_downloads_clean_read">Linisin ang mga nabasang kabanata</string>
+    <string name="manage_downloads_clean_read_parts">Linisin ang mga nabasang kabanata at bahagi</string>
+    <string name="manage_downloads_delete_all">Tanggalin lahat</string>
+    <string name="manage_downloads_search_hint">Maghanap ng mga download</string>
+    <string name="manage_downloads_filter_all">Lahat</string>
+    <string name="manage_downloads_sort_oldest">Pinakaluma muna</string>
+    <string name="manage_downloads_sort_largest">Pinakamalaki</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Piliin</string>
+    <string name="manage_downloads_select_all">Piliin lahat</string>
+    <string name="manage_downloads_deselect_all">Alisin lahat ng napili</string>
+    <string name="manage_downloads_select_item">Piliin ang %1$s</string>
+    <string name="manage_downloads_delete_item">Tanggalin ang %1$s</string>
+    <string name="manage_downloads_no_match_title">Walang tumutugmang download</string>
+    <string name="manage_downloads_no_match_summary">Sumubok ng ibang paghahanap o uri.</string>
+    <string name="manage_downloads_show_everything">Ipakita lahat ng download</string>
+    <string name="manage_downloads_full_book_file">Buong file ng aklat</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d nabasa</string>
+    <string name="manage_downloads_manage_chapters">Pamahalaan ang mga kabanata</string>
+    <string name="manage_downloads_manage_parts">Pamahalaan ang mga bahagi</string>
+    <string name="manage_downloads_show_book_file">Ipakita ang file ng aklat</string>
+    <string name="manage_downloads_to_free">%1$s ang malilibre</string>
+    <string name="manage_downloads_clear_selection">Alisin ang napili</string>
+    <string name="manage_downloads_delete_manga_title">Tanggalin ang manga?</string>
+    <string name="manage_downloads_delete_novel_title">Tanggalin ang nobela?</string>
+    <string name="manage_downloads_delete_book_title">Tanggalin ang aklat?</string>
+    <string name="manage_downloads_delete_item_message">Aalisin ang “%1$s” sa device na ito, na magpapalaya ng %2$s. Hindi na ito mababawi.</string>
+    <string name="manage_downloads_delete_all_title">Tanggalin ang lahat ng download?</string>
+    <string name="manage_downloads_delete_all_manga_title">Tanggalin ang lahat ng na-download na manga?</string>
+    <string name="manage_downloads_delete_all_books_title">Tanggalin ang lahat ng na-download na aklat at nobela?</string>
+    <string name="manage_downloads_select_read">Piliin ang nabasa</string>
+    <string name="manage_downloads_oldest_half">Pinakalumang kalahati</string>
+    <string name="manage_downloads_selected_of">%1$d sa %2$d ang napili</string>
+    <string name="manage_downloads_no_chapters">Walang nahanap na hiwalay na kabanata sa download na ito.</string>
+    <string name="manage_downloads_no_parts">Walang nahanap na hiwalay na bahagi sa download na ito.</string>
+    <string name="manage_downloads_single_file_summary">Nakaimbak ang aklat na ito bilang iisang file, kaya bilang kabuuan lang ito matatanggal.</string>
+    <string name="manage_downloads_delete_entire_manga">Tanggalin ang buong manga</string>
+    <string name="manage_downloads_delete_entire_novel">Tanggalin ang buong nobela</string>
+    <string name="manage_downloads_pick_chapters">Piliin ang mga kabanatang tatanggalin</string>
+    <string name="manage_downloads_pick_parts">Piliin ang mga bahaging tatanggalin</string>
+    <string name="manage_downloads_deleting">Tinatanggal…</string>
+    <string name="manage_downloads_delete_failed">Hindi matanggal ang mga napiling download</string>
+    <string name="manage_downloads_deleted_item">Natanggal ang “%1$s” · %2$s ang napalaya</string>
+    <string name="manage_downloads_delete_item_failed">Hindi matanggal ang “%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Walang nabasang lilinisin</string>
+    <string name="manage_downloads_clean_failed">Hindi malinis ang mga nabasang kabanata</string>
+    <string name="manage_downloads_delete_chapters_failed">Hindi matanggal ang mga napiling kabanata</string>
+    <string name="manage_downloads_delete_parts_failed">Hindi matanggal ang mga napiling bahagi</string>
+    <string name="book_parts">Mga bahagi</string>
+    <string name="book_format">Aklat</string>
+    <string name="single_book_file">Buong aklat</string>
+    <string name="part_d_of_d">Bahagi %1$d ng %2$d</string>
+    <string name="no_book_parts">Walang mga bahagi</string>
+    <string name="book_parts_all">Lahat ng bahagi</string>
+    <string name="delete_book">Tanggalin ang aklat</string>
+    <string name="save_book">I-save ang aklat / nobela</string>
+    <string name="saved_book">Na-save na aklat</string>
+    <string name="this_book">Ang aklat na ito</string>
+    <string name="download_option_whole_book">Buong aklat / nobela</string>
+    <string name="download_option_all_parts">Lahat ng bahagi (%s)</string>
+    <string name="book_parts_selection_hint">Pindutin nang matagal ang isang bahagi sa listahan upang pumili ng mga tiyak na bahaging ida-download</string>
+    <string name="delete_read_parts">Tanggalin ang mga nabasang bahagi</string>
+    <string name="no_parts_deleted">Walang natanggal na bahagi</string>
+    <string name="parts_will_removed_background">Aalisin ang mga napiling bahagi sa background</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d download</item>
+        <item quantity="other">%1$d na download</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d napili</item>
+        <item quantity="other">%1$d na napili</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Tanggalin ang %1$d manga?</item>
+        <item quantity="other">Tanggalin ang %1$d na manga?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Tanggalin ang %1$d aklat o nobela?</item>
+        <item quantity="other">Tanggalin ang %1$d na aklat at nobela?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Tanggalin ang %1$d download?</item>
+        <item quantity="other">Tanggalin ang %1$d na download?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">Aalisin ang %1$d download sa device na ito, na magpapalaya ng %2$s. Hindi na ito mababawi.</item>
+        <item quantity="other">Aalisin ang %1$d na download sa device na ito, na magpapalaya ng %2$s. Hindi na ito mababawi.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Tanggalin ang %1$d kabanata</item>
+        <item quantity="other">Tanggalin ang %1$d na kabanata</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Tanggalin ang %1$d bahagi</item>
+        <item quantity="other">Tanggalin ang %1$d na bahagi</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Natanggal ang %1$d manga · %2$s ang napalaya</item>
+        <item quantity="other">Natanggal ang %1$d na manga · %2$s ang napalaya</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Natanggal ang %1$d aklat o nobela · %2$s ang napalaya</item>
+        <item quantity="other">Natanggal ang %1$d na aklat at nobela · %2$s ang napalaya</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Natanggal ang %1$d download · %2$s ang napalaya</item>
+        <item quantity="other">Natanggal ang %1$d na download · %2$s ang napalaya</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">Hindi matanggal ang %1$d</item>
+        <item quantity="other">Hindi matanggal ang %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Nalinis ang %1$d nabasang kabanata</item>
+        <item quantity="other">Nalinis ang %1$d na nabasang kabanata</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Nalinis ang %1$d nabasang kabanata o bahagi</item>
+        <item quantity="other">Nalinis ang %1$d na nabasang kabanata at bahagi</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Natanggal ang %1$d kabanata · %2$s ang napalaya</item>
+        <item quantity="other">Natanggal ang %1$d na kabanata · %2$s ang napalaya</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Natanggal ang %1$d bahagi · %2$s ang napalaya</item>
+        <item quantity="other">Natanggal ang %1$d na bahagi · %2$s ang napalaya</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d bahagi</item>
+        <item quantity="other">%1$d na bahagi</item>
+    </plurals>
 </resources>

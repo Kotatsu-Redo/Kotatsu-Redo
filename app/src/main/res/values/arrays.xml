@@ -57,6 +57,18 @@
 		<item>@string/status_on_hold</item>
 		<item>@string/status_dropped</item>
 	</string-array>
+	<string-array name="tracker_test_scenarios" translatable="false">
+		<item>Mixed (Auto-match + Ambiguous + Non-downgrade)</item>
+		<item>Always Auto-Match</item>
+		<item>Always Ambiguous Popup</item>
+		<item>Always No Match</item>
+	</string-array>
+	<string-array name="values_tracker_test_scenarios" translatable="false">
+		<item>mixed</item>
+		<item>auto</item>
+		<item>ambiguous</item>
+		<item>no_match</item>
+	</string-array>
 	<string-array name="proxy_types" translatable="false">
 		<item>@string/disabled</item>
 		<item>HTTP</item>
@@ -146,5 +158,21 @@
 		<item>@string/enable</item>
 		<item>@string/ask_every_time</item>
 		<item>@string/disable</item>
+	</string-array>
+	<string-array name="text_cache_percent_entries" translatable="false">
+		<item>1%</item>
+		<item>2%</item>
+		<item>5%</item>
+		<item>10%</item>
+		<item>15%</item>
+		<item>20%</item>
+	</string-array>
+	<string-array name="text_cache_percent_values" translatable="false">
+		<item>1</item>
+		<item>2</item>
+		<item>5</item>
+		<item>10</item>
+		<item>15</item>
+		<item>20</item>
 	</string-array>
 </resources>

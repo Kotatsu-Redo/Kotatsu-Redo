@@ -18,13 +18,13 @@ import org.koitharu.kotatsu.core.util.ext.isLowRamDevice
 import org.koitharu.kotatsu.core.util.ext.isZipUri
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.ramAvailable
+import org.koitharu.kotatsu.core.zip.ZipFilePool
 import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.SequenceInputStream
 import java.nio.ByteBuffer
-import java.util.zip.ZipFile
 import javax.inject.Inject
 
 /**
@@ -36,10 +36,22 @@ import javax.inject.Inject
  */
 internal object AnimatedImageSniffer {
 
-	/** Enough for a WebP, which says at its start whether it holds an animation. */
-	private const val HEADER_LENGTH = 21
+	/**
+	 * Enough for a WebP, which says at its start whether it holds an animation, and for the list an AVIF starts
+	 * with of what it holds, which is seldom half as long.
+	 */
+	private const val HEADER_LENGTH = 96
 	private const val WEBP_FLAGS_AT = 20
 	private const val WEBP_FLAG_ANIMATION = 0x02
+
+	/** An AVIF starts with how long its list is, `ftyp`, what it mainly is, a version, and what else it is. */
+	private const val BRANDS_BOX_NAME_AT = 4
+	private const val MAIN_BRAND_AT = 8
+	private const val OTHER_BRANDS_AT = 16
+	private const val BRAND_LENGTH = 4
+
+	/** A sequence of pictures in an AVIF. A file with only the one picture never names this. */
+	private const val BRAND_AVIF_SEQUENCE = "avis"
 
 	private const val GIF_SCREEN_END = 13
 	private const val GIF_FLAGS_AT = 10
@@ -57,9 +69,12 @@ internal object AnimatedImageSniffer {
 	 *
 	 * This is asked of every page there is, on every phone, so for all but a GIF it costs one read of the first
 	 * [HEADER_LENGTH] bytes and nothing more.
+	 *
+	 * @param playsAvif whether an AVIF that moves counts. Where the system cannot play one it is a still picture
+	 * like any other, and is to be treated as one from here on.
 	 */
 	@Throws(IOException::class)
-	fun isAnimated(input: InputStream): Boolean {
+	fun isAnimated(input: InputStream, playsAvif: Boolean = true): Boolean {
 		val header = ByteArray(HEADER_LENGTH)
 		val length = input.readUpTo(header)
 		return when {
@@ -79,8 +94,32 @@ internal object AnimatedImageSniffer {
 					header[WEBP_FLAGS_AT].toInt() and WEBP_FLAG_ANIMATION != 0
 			}
 
+			header.startsWith("ftyp", BRANDS_BOX_NAME_AT, length) -> playsAvif && namesAvifSequence(header, length)
+
 			else -> false
 		}
+	}
+
+	/**
+	 * Whether the list a file starts with, of what it holds, names a sequence of AVIF pictures. Sites that turn a
+	 * GIF into an AVIF serve it as one of these.
+	 */
+	private fun namesAvifSequence(header: ByteArray, length: Int): Boolean {
+		if (header.startsWith(BRAND_AVIF_SEQUENCE, MAIN_BRAND_AT, length)) {
+			return true
+		}
+		// As long as the list says it is, and no longer than what was read of it
+		val said = ((header[0].toInt() and 0xFF) shl 24) or ((header[1].toInt() and 0xFF) shl 16) or
+			((header[2].toInt() and 0xFF) shl 8) or (header[3].toInt() and 0xFF)
+		val end = if (said in OTHER_BRANDS_AT..length) said else length
+		var at = OTHER_BRANDS_AT
+		while (at + BRAND_LENGTH <= end) {
+			if (header.startsWith(BRAND_AVIF_SEQUENCE, at, end)) {
+				return true
+			}
+			at += BRAND_LENGTH
+		}
+		return false
 	}
 
 	/**
@@ -189,8 +228,8 @@ class AnimatedPage(
 }
 
 /**
- * Opens the pages that move: an animated GIF or WebP. They are played by the system, which has only been able to
- * since Android 9; before that they stay as still as they always were.
+ * Opens the pages that move: an animated GIF, WebP or AVIF. They are played by the system, which has only been
+ * able to since Android 9, and an AVIF since Android 12; before that they stay as still as they always were.
  */
 @Reusable
 class AnimatedPages @Inject constructor(
@@ -200,13 +239,17 @@ class AnimatedPages @Inject constructor(
 	val isSupported: Boolean
 		get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
 
+	/** The system opens an AVIF since Android 12, and plays one that moves since then too. */
+	private val playsAvif: Boolean
+		get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
 	/**
 	 * Whether the page file at [uri] is one that moves. Nothing of it is decoded, and for nearly every page no more
 	 * is read than how it starts. Never fails: a file that cannot be read is no animation.
 	 */
 	suspend fun isAnimated(uri: Uri): Boolean = withContext(Dispatchers.IO) {
 		try {
-			open(uri)?.use { AnimatedImageSniffer.isAnimated(it) } == true
+			open(uri)?.use { AnimatedImageSniffer.isAnimated(it, playsAvif) } == true
 		} catch (e: IOException) {
 			false
 		} catch (e: RuntimeException) {
@@ -266,14 +309,9 @@ class AnimatedPages @Inject constructor(
 
 	private fun open(uri: Uri): InputStream? = when {
 		uri.isZipUri() -> {
-			val zip = ZipFile(uri.schemeSpecificPart)
-			val entry = zip.getEntry(uri.fragment)
-			if (entry == null) {
-				zip.close()
-				null
-			} else {
-				ZipEntryStream(zip, zip.getInputStream(entry))
-			}
+			val path = uri.schemeSpecificPart ?: return null
+			val entry = uri.fragment ?: return null
+			ZipFilePool.openEntryStream(path, entry)
 		}
 
 		uri.isFileUri() -> uri.toFile().inputStream()
@@ -285,43 +323,35 @@ class AnimatedPages @Inject constructor(
 	 * as it plays. Held outside the memory the app's own objects live in. Read into that, a megabyte or so for each
 	 * page that moves had the app stop to tidy up after it, which is felt as the screen stuttering.
 	 */
-	private fun readZipEntry(uri: Uri): ByteBuffer? = ZipFile(uri.schemeSpecificPart).use { zip ->
-		val entry = zip.getEntry(uri.fragment) ?: return null
-		val size = entry.size
-		if (size <= 0 || size > MAX_ZIPPED_FILE_BYTES || context.ramAvailable < size + RAM_TO_LEAVE) {
-			return null
-		}
-		val buffer = ByteBuffer.allocateDirect(size.toInt())
-		val chunk = ByteArray(ZIP_CHUNK_BYTES)
-		zip.getInputStream(entry).use { input ->
-			while (true) {
-				val read = input.read(chunk)
-				if (read < 0) {
-					break
-				}
-				if (read > buffer.remaining()) {
-					// Longer than the archive says it is: not something to go on with
-					return null
-				}
-				buffer.put(chunk, 0, read)
+	private fun readZipEntry(uri: Uri): ByteBuffer? {
+		val path = uri.schemeSpecificPart ?: return null
+		val entryName = uri.fragment ?: return null
+		return ZipFilePool.withZip(path) { zip ->
+			val entry = zip.getEntry(entryName) ?: return@withZip null
+			val size = entry.size
+			if (size <= 0 || size > MAX_ZIPPED_FILE_BYTES || context.ramAvailable < size + RAM_TO_LEAVE) {
+				return@withZip null
 			}
-		}
-		if (buffer.hasRemaining()) {
-			return null
-		}
-		buffer.flip()
-		buffer
-	}
-
-	/** Closes the archive along with the one file read out of it. */
-	private class ZipEntryStream(private val zip: ZipFile, private val stream: InputStream) : InputStream() {
-
-		override fun read(): Int = stream.read()
-
-		override fun read(b: ByteArray, off: Int, len: Int): Int = stream.read(b, off, len)
-
-		override fun close() {
-			stream.use { zip.close() }
+			val buffer = ByteBuffer.allocateDirect(size.toInt())
+			val chunk = ByteArray(ZIP_CHUNK_BYTES)
+			zip.getInputStream(entry).use { input ->
+				while (true) {
+					val read = input.read(chunk)
+					if (read < 0) {
+						break
+					}
+					if (read > buffer.remaining()) {
+						// Longer than the archive says it is: not something to go on with
+						return@withZip null
+					}
+					buffer.put(chunk, 0, read)
+				}
+			}
+			if (buffer.hasRemaining()) {
+				return@withZip null
+			}
+			buffer.flip()
+			buffer
 		}
 	}
 

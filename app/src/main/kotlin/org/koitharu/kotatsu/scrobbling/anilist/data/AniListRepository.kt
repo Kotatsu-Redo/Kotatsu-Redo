@@ -10,6 +10,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.db.MangaDatabase
+import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.parsers.exception.GraphQLException
 import org.koitharu.kotatsu.parsers.util.await
 import org.koitharu.kotatsu.parsers.util.json.getStringOrNull
@@ -19,11 +20,13 @@ import org.koitharu.kotatsu.parsers.util.toIntUp
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerRepository
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblerStorage
 import org.koitharu.kotatsu.scrobbling.common.data.ScrobblingEntity
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerLibraryEntry
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerManga
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerMangaInfo
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerType
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerUser
+import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblingStatus
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
@@ -42,17 +45,21 @@ class AniListRepository @Inject constructor(
 	@ScrobblerType(ScrobblerService.ANILIST) private val okHttp: OkHttpClient,
 	@ScrobblerType(ScrobblerService.ANILIST) private val storage: ScrobblerStorage,
 	private val db: MangaDatabase,
+	private val settings: AppSettings,
 ) : ScrobblerRepository {
 
 	private val clientId = context.getString(R.string.anilist_clientId)
 	private val clientSecret = context.getString(R.string.anilist_clientSecret)
+
+	override val isTestSandbox: Boolean
+		get() = storage.accessToken == null && settings.isTrackerTestMode
 
 	override val oauthUrl: String
 		get() = "${BASE_URL}oauth/authorize?client_id=$clientId&" +
 			"redirect_uri=${REDIRECT_URI}&response_type=code"
 
 	override val isAuthorized: Boolean
-		get() = storage.accessToken != null
+		get() = storage.accessToken != null || settings.isTrackerTestMode
 
 	private val shrinkRegex = Regex("\\t+")
 
@@ -77,6 +84,7 @@ class AniListRepository @Inject constructor(
 	}
 
 	override suspend fun loadUser(): ScrobblerUser {
+		if (isTestSandbox) return TEST_MODE_USER
 		val response = doRequest(
 			REQUEST_QUERY,
 			"""
@@ -101,7 +109,7 @@ class AniListRepository @Inject constructor(
 
 	override val cachedUser: ScrobblerUser?
 		get() {
-			return storage.user
+			return storage.user ?: if (isTestSandbox) TEST_MODE_USER else null
 		}
 
 	override suspend fun unregister(mangaId: Long) {
@@ -120,10 +128,16 @@ class AniListRepository @Inject constructor(
 			Page(page: $page, perPage: ${MANGA_PAGE_SIZE}) {
 				media(type: MANGA, sort: SEARCH_MATCH, search: ${JSONObject.quote(query)}) {
 					id
+					idMal
+					format
+					popularity
 					title {
 						userPreferred
+						romaji
+						english
 						native
 					}
+					synonyms
 					coverImage {
 						medium
 					}
@@ -137,6 +151,24 @@ class AniListRepository @Inject constructor(
 	}
 
 	override suspend fun createRate(mangaId: Long, scrobblerMangaId: Long) {
+		if (isTestSandbox) {
+			val existing = db.getScrobblingDao().find(ScrobblerService.ANILIST.id, mangaId)
+			if (existing != null) return
+			val syntheticId = -(kotlin.math.abs(scrobblerMangaId.toInt()).coerceAtLeast(1))
+			db.getScrobblingDao().upsert(
+				ScrobblingEntity(
+					scrobbler = ScrobblerService.ANILIST.id,
+					id = syntheticId,
+					mangaId = mangaId,
+					targetId = scrobblerMangaId,
+					status = "CURRENT",
+					chapter = 0,
+					comment = null,
+					rating = 0f,
+				),
+			)
+			return
+		}
 		val response = doRequest(
 			REQUEST_MUTATION,
 			"""
@@ -154,6 +186,11 @@ class AniListRepository @Inject constructor(
 	}
 
 	override suspend fun updateRate(rateId: Int, mangaId: Long, chapter: Int) {
+		if (isTestSandbox) {
+			val existing = db.getScrobblingDao().find(ScrobblerService.ANILIST.id, mangaId) ?: return
+			db.getScrobblingDao().upsert(existing.copy(chapter = chapter))
+			return
+		}
 		val response = doRequest(
 			REQUEST_MUTATION,
 			"""
@@ -171,6 +208,17 @@ class AniListRepository @Inject constructor(
 	}
 
 	override suspend fun updateRate(rateId: Int, mangaId: Long, rating: Float, status: String?, comment: String?) {
+		if (isTestSandbox) {
+			val existing = db.getScrobblingDao().find(ScrobblerService.ANILIST.id, mangaId) ?: return
+			db.getScrobblingDao().upsert(
+				existing.copy(
+					rating = rating.coerceIn(0f, 1f),
+					status = status ?: existing.status,
+					comment = comment ?: existing.comment,
+				),
+			)
+			return
+		}
 		val scoreRaw = (rating * 100f).roundToInt()
 		val statusString = status?.let { ", status: $it" }.orEmpty()
 		val notesString = comment?.let { ", notes: ${JSONObject.quote(it)}" }.orEmpty()
@@ -210,6 +258,15 @@ class AniListRepository @Inject constructor(
 		return ScrobblerMangaInfo(response.getJSONObject("data").getJSONObject("Media"))
 	}
 
+	override suspend fun fetchUserList(): List<ScrobblerLibraryEntry> {
+		if (isTestSandbox) {
+			return fetchUserListWithClient(okHttp, TEST_PUBLIC_USER_ID, ScoreFormat.POINT_10)
+		}
+		val userId = (cachedUser ?: loadUser()).id
+		val scoreFormat = ScoreFormat.of(storage[KEY_SCORE_FORMAT])
+		return fetchUserListWithClient(okHttp, userId, scoreFormat)
+	}
+
 	private suspend fun saveRate(json: JSONObject, mangaId: Long) {
 		val scoreFormat = ScoreFormat.of(storage[KEY_SCORE_FORMAT])
 		val entity = ScrobblingEntity(
@@ -227,29 +284,52 @@ class AniListRepository @Inject constructor(
 
 	private fun ScrobblerManga(json: JSONObject, sourceTitle: String): ScrobblerManga {
 		val title = json.getJSONObject("title")
+		val preferred = title.getStringOrNull("english")
+			?: title.getStringOrNull("userPreferred")
+			?: title.getStringOrNull("romaji")
+			?: title.getString("native")
+		val romaji = title.getStringOrNull("romaji")?.takeIf { !it.equals(preferred, ignoreCase = true) }
+		val userPref = title.getStringOrNull("userPreferred")?.takeIf { !it.equals(preferred, ignoreCase = true) }
+		val nativeTitle = title.getStringOrNull("native")?.takeIf { !it.equals(preferred, ignoreCase = true) }
+		val synonymsArr = json.optJSONArray("synonyms")
+		val extras = buildList {
+			userPref?.let(::add)
+			romaji?.let(::add)
+			nativeTitle?.let(::add)
+			if (synonymsArr != null) {
+				for (i in 0 until synonymsArr.length()) {
+					synonymsArr.optString(i)?.takeIf { it.isNotBlank() }?.let(::add)
+				}
+			}
+		}.distinct()
+		val displayAlt = romaji ?: userPref ?: nativeTitle
+		val format = json.getStringOrNull("format")
 		return ScrobblerManga(
 			id = json.getLong("id"),
-			name = title.getString("userPreferred"),
-			altName = title.getStringOrNull("native"),
-			cover = json.getJSONObject("coverImage").getString("medium"),
+			name = preferred,
+			altName = displayAlt,
+			cover = json.optJSONObject("coverImage")?.getStringOrNull("medium"),
 			url = json.getString("siteUrl"),
-			isBestMatch = sourceTitle.let {
-				title.keys().forEach { key ->
-					if (title.getStringOrNull(key)?.equals(it, ignoreCase = true) == true) {
-						return@let true
-					}
-				}
-				false
-			},
+			isBestMatch = preferred.equals(sourceTitle, ignoreCase = true) ||
+				extras.any { it.equals(sourceTitle, ignoreCase = true) },
+			extraTitles = extras,
+			isNovel = format.equals("NOVEL", ignoreCase = true),
+			popularity = json.optInt("popularity", 0),
+			externalIds = json.optLong("idMal", 0L).takeIf { it > 0L }?.let { malId ->
+				mapOf(
+					ScrobblerService.MAL to malId,
+					ScrobblerService.SHIKIMORI to malId,
+				)
+			}.orEmpty(),
 		)
 	}
 
 	private fun ScrobblerMangaInfo(json: JSONObject) = ScrobblerMangaInfo(
 		id = json.getLong("id"),
 		name = json.getJSONObject("title").getString("userPreferred"),
-		cover = json.getJSONObject("coverImage").getString("large"),
+		cover = json.optJSONObject("coverImage")?.getStringOrNull("large").orEmpty(),
 		url = json.getString("siteUrl"),
-		descriptionHtml = json.getString("description"),
+		descriptionHtml = json.getStringOrNull("description").orEmpty(),
 	)
 
 	@Suppress("FunctionName")
@@ -278,4 +358,118 @@ class AniListRepository @Inject constructor(
 	}
 
 	private fun String.shrink() = replace(shrinkRegex, " ")
+
+	companion object {
+		private val tabRegex = Regex("\\t+")
+		private const val TEST_PUBLIC_USER_ID = 635028L
+		private val TEST_MODE_USER = ScrobblerUser(
+			id = TEST_PUBLIC_USER_ID,
+			nickname = "Test Mode (Live AniList)",
+			avatar = null,
+			service = ScrobblerService.ANILIST,
+		)
+
+		internal suspend fun fetchUserListWithClient(
+			okHttp: OkHttpClient,
+			userId: Long,
+			scoreFormat: ScoreFormat,
+		): List<ScrobblerLibraryEntry> {
+			val payload = """
+				MediaListCollection(userId: $userId, type: MANGA) {
+					lists {
+						entries {
+							id
+							mediaId
+							status
+							score
+							progress
+							media {
+								title {
+									userPreferred
+									romaji
+									english
+									native
+								}
+								synonyms
+								coverImage {
+									large
+									medium
+								}
+								siteUrl
+							}
+						}
+					}
+				}
+			""".replace(tabRegex, " ")
+			val body = JSONObject().put("query", "$REQUEST_QUERY { $payload }")
+			val request = Request.Builder()
+				.post(body.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
+				.url(ENDPOINT)
+				.build()
+			val json = okHttp.newCall(request).await().parseJson()
+			json.optJSONArray("errors")?.let {
+				if (it.length() != 0) throw GraphQLException(it)
+			}
+			return parseUserListResponse(json, scoreFormat)
+		}
+
+		internal fun parseUserListResponse(
+			response: JSONObject,
+			scoreFormat: ScoreFormat,
+		): List<ScrobblerLibraryEntry> {
+			val collection = response.optJSONObject("data")?.optJSONObject("MediaListCollection") ?: return emptyList()
+			val lists = collection.optJSONArray("lists") ?: return emptyList()
+			val seen = LinkedHashMap<Long, ScrobblerLibraryEntry>()
+			for (i in 0 until lists.length()) {
+				val entries = lists.optJSONObject(i)?.optJSONArray("entries") ?: continue
+				for (j in 0 until entries.length()) {
+					val entry = entries.optJSONObject(j) ?: continue
+					val mediaId = entry.optLong("mediaId", 0L)
+					if (mediaId == 0L || mediaId in seen) continue
+					val media = entry.optJSONObject("media") ?: continue
+					val titleObj = media.optJSONObject("title")
+					val preferred = titleObj?.getStringOrNull("userPreferred")
+						?: titleObj?.getStringOrNull("romaji")
+						?: titleObj?.getStringOrNull("english")
+						?: continue
+					val alts = buildList {
+						titleObj?.getStringOrNull("romaji")?.let(::add)
+						titleObj?.getStringOrNull("english")?.let(::add)
+						titleObj?.getStringOrNull("native")?.let(::add)
+						val synonyms = media.optJSONArray("synonyms")
+						if (synonyms != null) {
+							for (k in 0 until synonyms.length()) {
+								synonyms.optString(k)?.takeIf { it.isNotBlank() }?.let(::add)
+							}
+						}
+					}.filter { it != preferred }.distinct()
+					val coverObj = media.optJSONObject("coverImage")
+					val coverUrl = coverObj?.getStringOrNull("large") ?: coverObj?.getStringOrNull("medium")
+					seen[mediaId] = ScrobblerLibraryEntry(
+						service = ScrobblerService.ANILIST,
+						rateId = entry.optInt("id", 0),
+						targetId = mediaId,
+						title = preferred,
+						altTitles = alts,
+						coverUrl = coverUrl,
+						status = parseAniListStatus(entry.getStringOrNull("status")),
+						chaptersRead = entry.optInt("progress", 0),
+						rating = scoreFormat.normalize(entry.optDouble("score", 0.0).toFloat()).coerceIn(0f, 1f),
+						externalUrl = media.getStringOrNull("siteUrl").orEmpty(),
+					)
+				}
+			}
+			return seen.values.toList()
+		}
+
+		private fun parseAniListStatus(raw: String?): ScrobblingStatus? = when (raw) {
+			"PLANNING" -> ScrobblingStatus.PLANNED
+			"CURRENT" -> ScrobblingStatus.READING
+			"REPEATING" -> ScrobblingStatus.RE_READING
+			"COMPLETED" -> ScrobblingStatus.COMPLETED
+			"PAUSED" -> ScrobblingStatus.ON_HOLD
+			"DROPPED" -> ScrobblingStatus.DROPPED
+			else -> null
+		}
+	}
 }

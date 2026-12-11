@@ -45,20 +45,61 @@ abstract class MangaListQuickFilter(
 		appliedFilter.value = emptySet()
 	}
 
+	fun selectedTagTitles(): Set<String> = appliedFilter.value
+		.filterIsInstance<ListFilterOption.TagTitle>()
+		.mapTo(LinkedHashSet()) { it.titleText }
+
+	fun setTagTitles(titles: Set<String>) {
+		appliedFilter.value = ArraySet<ListFilterOption>(appliedFilter.value.size + titles.size).also { next ->
+			for (existing in appliedFilter.value) {
+				if (existing !is ListFilterOption.TagTitle) {
+					next.add(existing)
+				}
+			}
+			for (title in titles) {
+				next.add(ListFilterOption.TagTitle(title))
+			}
+		}
+	}
+
 	suspend fun filterItem(
 		selectedOptions: Set<ListFilterOption>,
 	): QuickFilter? {
 		if (!settings.isQuickFilterEnabled) {
 			return null
 		}
-		val availableOptions = availableFilterOptions.getOrNull()?.map { option ->
-			option.toChipModel(isChecked = option in selectedOptions)
-		}.orEmpty()
-		return if (availableOptions.isNotEmpty()) {
-			QuickFilter(availableOptions)
-		} else {
-			null
+		val rawAvailable = availableFilterOptions.getOrNull().orEmpty()
+		if (rawAvailable.isEmpty()) {
+			return null
 		}
+		val hasSelectedGenre = selectedOptions.any {
+			it is ListFilterOption.TagTitle || it is ListFilterOption.Tag
+		}
+		val extraSelectedGenres = selectedOptions
+			.filterIsInstance<ListFilterOption.TagTitle>()
+			.filter { it !in rawAvailable }
+		val chips = ArrayList<org.koitharu.kotatsu.core.ui.widgets.ChipsView.ChipModel>(
+			rawAvailable.size + extraSelectedGenres.size,
+		)
+		for (option in rawAvailable) {
+			val isChecked = if (option == ListFilterOption.Genres) {
+				hasSelectedGenre
+			} else {
+				option in selectedOptions
+			}
+			chips.add(option.toChipModel(isChecked = isChecked))
+			if (option == ListFilterOption.Genres) {
+				for (extra in extraSelectedGenres) {
+					chips.add(extra.toChipModel(isChecked = true))
+				}
+			}
+		}
+		if (ListFilterOption.Genres !in rawAvailable) {
+			for (extra in extraSelectedGenres) {
+				chips.add(extra.toChipModel(isChecked = true))
+			}
+		}
+		return QuickFilter(chips)
 	}
 
 	protected abstract suspend fun getAvailableFilterOptions(): List<ListFilterOption>

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import androidx.annotation.FloatRange
 import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationChannelCompat
@@ -39,18 +40,21 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.exceptions.CloudFlareException
 import org.koitharu.kotatsu.core.exceptions.resolve.CaptchaHandler
 import org.koitharu.kotatsu.core.model.MangaHistory
 import org.koitharu.kotatsu.core.model.getLocale
 import org.koitharu.kotatsu.core.model.isNsfw
+import org.koitharu.kotatsu.core.model.isTextSource
 import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.nav.ReaderIntent
 import org.koitharu.kotatsu.core.parser.MangaRepository
@@ -69,6 +73,7 @@ import org.koitharu.kotatsu.core.util.ext.toBitmapOrNull
 import org.koitharu.kotatsu.core.util.ext.trySetForeground
 import org.koitharu.kotatsu.discover.domain.DiscoverRanking
 import org.koitharu.kotatsu.discover.domain.ReaderProfiles
+import org.koitharu.kotatsu.discover.domain.TextReaders
 import org.koitharu.kotatsu.discover.data.DiscoverDismissals
 import org.koitharu.kotatsu.discover.data.DismissedIndex
 import org.koitharu.kotatsu.explore.data.MangaSourcesRepository
@@ -83,17 +88,27 @@ import org.koitharu.kotatsu.parsers.util.almostEquals
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.parsers.util.sizeOrZero
 import org.koitharu.kotatsu.settings.work.PeriodicWorkScheduler
+import org.koitharu.kotatsu.sourcescore.data.CommunityDatabase
+import org.koitharu.kotatsu.suggestions.data.ListEvent
+import org.koitharu.kotatsu.suggestions.data.ListItem
+import org.koitharu.kotatsu.suggestions.data.OpenEvent
+import org.koitharu.kotatsu.suggestions.data.ShownEvent
+import org.koitharu.kotatsu.suggestions.data.SuggestionLog
+import org.koitharu.kotatsu.suggestions.data.SuggestionSurface
 import org.koitharu.kotatsu.suggestions.domain.CommunitySuggestionsSource
+import org.koitharu.kotatsu.suggestions.domain.HistoryFact
 import org.koitharu.kotatsu.suggestions.domain.MangaSuggestion
 import org.koitharu.kotatsu.suggestions.domain.SeedCandidate
+import org.koitharu.kotatsu.suggestions.domain.SuggestionLogSummary
 import org.koitharu.kotatsu.suggestions.domain.SuggestionRanking
 import org.koitharu.kotatsu.suggestions.domain.SuggestionRepository
 import org.koitharu.kotatsu.suggestions.domain.TagStatistics
 import org.koitharu.kotatsu.suggestions.domain.TagsBlacklist
 import java.time.Instant
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
-import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.random.Random
 import androidx.appcompat.R as appcompatR
 
@@ -114,6 +129,9 @@ class SuggestionsWorker @AssistedInject constructor(
 	private val tagStatistics: TagStatistics,
 	private val readerProfiles: ReaderProfiles,
 	private val dismissals: DiscoverDismissals,
+	private val suggestionLog: SuggestionLog,
+	private val textReaders: TextReaders,
+	private val communityDatabase: CommunityDatabase,
 ) : CoroutineWorker(appContext, params) {
 
 	private val notificationManager by lazy { NotificationManagerCompat.from(appContext) }
@@ -130,6 +148,9 @@ class SuggestionsWorker @AssistedInject constructor(
 			return Result.success()
 		}
 		val count = doWorkImpl()
+		if (BuildConfig.DEBUG) {
+			runCatchingCancellable { logSummary() }.onFailure { it.printStackTraceDebug() }
+		}
 		val outputData = workDataOf(DATA_COUNT to count)
 		return Result.success(outputData)
 	}
@@ -207,24 +228,56 @@ class SuggestionsWorker @AssistedInject constructor(
 		val dismissed = runCatchingCancellable { dismissals.get() }.onFailure { it.printStackTraceDebug() }.getOrDefault(DismissedIndex.EMPTY)
 		val taste = DiscoverRanking.applyDismissals(profile?.taste.orEmpty(), dismissed.tagLists)
 		val history = historyRepository.getListWithProgress(0, MAX_SEED_POOL)
+		val historyIds = history.mapTo(HashSet()) { it.manga.id }
 		val favourites = favouritesRepository.getLastManga(20)
 		val favouriteIds = favourites.mapTo(HashSet()) { it.id }
-		// Opened, barely read and left for weeks: what the reader turned away from, not a taste to
-		// echo. A favourite is never that, however little of it has been read.
-		val dropped = history.filter { (manga, progress) ->
-			manga.id !in favouriteIds && progress.isDropped()
-		}.map { it.manga }
+		val ratingsByEntry = runCatchingCancellable {
+			communityDatabase.getUserRatingDao().findEntryRatings().associate { (it.source to it.sourceKey) to it.value }
+		}.onFailure { it.printStackTraceDebug() }.getOrDefault(emptyMap())
+		fun ratingOf(manga: Manga): Int? = ratingsByEntry[manga.source.name to manga.url]
+		fun isLowRated(manga: Manga): Boolean = (ratingOf(manga) ?: Int.MAX_VALUE) <= SuggestionRanking.LOW_RATING_MAX
+		// Opened, barely read and left for weeks, or rated <= 2.5 stars: what the reader turned away
+		// from, not a taste to echo. An unrated/well-rated favourite is never treated as dropped.
+		val dropped = (
+			history.filter { (manga, progress) ->
+				isLowRated(manga) || (manga.id !in favouriteIds && progress.isDropped())
+			}.map { it.manga } + favourites.filter { it.id !in historyIds && isLowRated(it) }
+			).distinctBy { it.id }
 		val droppedIds = dropped.mapTo(HashSet()) { it.id }
 		// What they have been enjoying and not all alike, since only so many can be asked about
 		val candidates = history.mapIndexed { index, (manga, progress) ->
-			SeedCandidate(manga, DiscoverRanking.tagsOf(manga), SuggestionRanking.seedWeight(index, progress.percent, manga.id in favouriteIds, pagesRead = profile?.pagesRead?.get(manga.id) ?: 0))
+			SeedCandidate(
+				manga,
+				DiscoverRanking.tagsOf(manga),
+				SuggestionRanking.seedWeight(
+					recency = index,
+					percent = progress.percent,
+					isFavourite = manga.id in favouriteIds,
+					pagesRead = profile?.pagesRead?.get(manga.id) ?: 0,
+					chapters = progress.chaptersCount,
+					userRating = ratingOf(manga),
+				),
+			)
 		} + favourites.mapIndexed { index, manga ->
-			SeedCandidate(manga, DiscoverRanking.tagsOf(manga), SuggestionRanking.seedWeight(index, -1f, isFavourite = true))
+			val recency = if (manga.id in historyIds) index else index + UNREAD_FAVOURITE_RECENCY_OFFSET
+			SeedCandidate(
+				manga,
+				DiscoverRanking.tagsOf(manga),
+				SuggestionRanking.seedWeight(
+					recency = recency,
+					percent = -1f,
+					isFavourite = true,
+					userRating = ratingOf(manga),
+				),
+			)
 		}
-		val seed = SuggestionRanking.pickSeeds(
-			candidates.distinctBy { it.item.id }.filterNot { it.item.id in droppedIds },
+		val picked = SuggestionRanking.pickSeedCandidates(
+			candidates.distinctBy { it.item.id }.filter { it.weight > 0.0 && it.item.id !in droppedIds },
 			MAX_SEED_CANDIDATES,
 		)
+		val seed = picked.map { it.item }
+		// What the picking made of each, so an answer about a title read for hours counts for more than a glance
+		val seedWeights = picked.associate { it.item.id to it.weight }
 		val sources = getSources()
 		if (seed.isEmpty() || sources.isEmpty()) {
 			return 0
@@ -237,14 +290,15 @@ class SuggestionsWorker @AssistedInject constructor(
 		// It is asked first, and everything below remains exactly as it was for when it cannot
 		// answer: community features off, no network, a library nobody else has opened.
 		val remote = runCatchingCancellable {
-			communitySuggestions.getSuggestions(seed, dropped, MAX_RESULTS, tagsBlacklist, excludeNsfw, taste, dismissed) { work ->
+			communitySuggestions.getSuggestions(seed, dropped, MAX_RESULTS, tagsBlacklist, excludeNsfw, taste, dismissed, seedWeights) { work ->
 				profile?.knows(work.title, work.sources.map { it.source to it.key }) == true
 			}
 		}.onFailure { it.printStackTraceDebug() }.getOrDefault(emptyList())
 			// The server only knows its own name for a work and the addresses it has seen
 			.filterNot { profile?.knows(it.manga) == true || dismissed.matches(it.manga) }
 
-		val suggestions = if (remote.size >= MIN_REMOTE_RESULTS) {
+		val isRemote = remote.size >= MIN_REMOTE_RESULTS
+		val suggestions = if (isRemote) {
 			remote
 		} else {
 			val local = localSuggestions(seed, sources, tagsBlacklist)
@@ -256,7 +310,29 @@ class SuggestionsWorker @AssistedInject constructor(
 			local.mapIndexed { index, suggestion -> suggestion.copy(relevance = relevances[index]) }
 				.sortedByDescending { it.relevance }
 		}
-		return publish(suggestions, tagsBlacklist)
+		return publish(suggestions, tagsBlacklist, if (isRemote) PATH_REMOTE else PATH_LOCAL)
+	}
+
+	/** A line in logcat of how earlier suggestions did, for whoever is changing the ranking. Debug builds only. */
+	private suspend fun logSummary() {
+		val events = suggestionLog.readAll()
+		val ids = events.flatMapTo(HashSet()) { event ->
+			when (event) {
+				is ListEvent -> event.items.map { it.id }
+				is ShownEvent -> event.items.map { it.id }
+				is OpenEvent -> listOf(event.id)
+			}
+		}
+		val facts = HashMap<Long, HistoryFact>()
+		for (id in ids) {
+			val history = historyRepository.observeOne(id).first() ?: continue
+			// Progress times chapters is a coarse count, only good for telling a glance from reading on
+			facts[id] = HistoryFact(
+				createdAt = history.createdAt.toEpochMilli(),
+				chaptersRead = (history.percent.coerceIn(0f, 1f) * history.chaptersCount).roundToInt(),
+			)
+		}
+		Log.d("SuggestionLog", SuggestionLogSummary.of(events, facts).oneLine())
 	}
 
 	/**
@@ -282,13 +358,14 @@ class SuggestionsWorker @AssistedInject constructor(
 
 		val semaphore = Semaphore(MAX_PARALLELISM)
 		val producer = channelFlow {
-			for (it in sources) {
-				if (it.isNsfw() && (appSettings.isSuggestionsExcludeNsfw || appSettings.isNsfwContentDisabled)) {
-					continue
+			sources.forEachIndexed { index, source ->
+				if (source.isNsfw() && (appSettings.isSuggestionsExcludeNsfw || appSettings.isNsfwContentDisabled)) {
+					return@forEachIndexed
 				}
 				launch {
 					semaphore.withPermit {
-						send(getList(it, tags, tagsBlacklist))
+						// Each source starts at another place in the list, so together they cover more of the reader's tastes
+						send(getList(source, SuggestionRanking.rotated(tags, index), tagsBlacklist))
 					}
 				}
 			}
@@ -304,15 +381,30 @@ class SuggestionsWorker @AssistedInject constructor(
 			}.toList()
 			// Best first: higher is a closer tag match, and only the first MAX_RESULTS are kept
 			.sortedByDescending { it.relevance }
+			// After the sorting, so that of one work found on two sources the better scored copy stays
+			.let { list -> DiscoverRanking.distinctWorks(list) { listOf(it.manga.title) + it.manga.altTitles } }
 			.take(MAX_RESULTS)
 	}
 
 	/** Stores the list and, if the reader asked for it, picks one of the best to notify about. */
-	private suspend fun publish(suggestions: List<MangaSuggestion>, tagsBlacklist: TagsBlacklist): Int {
+	private suspend fun publish(suggestions: List<MangaSuggestion>, tagsBlacklist: TagsBlacklist, path: String): Int {
 		if (suggestions.isEmpty()) {
 			return 0
 		}
 		suggestionRepository.replace(suggestions)
+		suggestionLog.logList(
+			run = UUID.randomUUID().toString(),
+			path = path,
+			items = suggestions.mapIndexed { index, suggestion ->
+				ListItem(
+					id = suggestion.manga.id,
+					src = suggestion.manga.source.name,
+					title = suggestion.manga.title,
+					rank = index,
+					score = suggestion.relevance.toDouble(),
+				)
+			},
+		)
 		if (appSettings.isSuggestionsNotificationAvailable
 			&& applicationContext.checkNotificationPermission(MANGA_CHANNEL_ID)
 		) {
@@ -346,15 +438,20 @@ class SuggestionsWorker @AssistedInject constructor(
 		return suggestions.size
 	}
 
+	// Novel and book sources are only used for readers who read them: to everyone else these are suggestions of manga
 	private suspend fun getSources(): List<MangaSource> {
+		val readsText = runCatchingCancellable { textReaders.readsText() }.getOrDefault(false)
 		if (appSettings.isSuggestionsIncludeDisabledSources) {
 			val result = sourcesRepository.allMangaSources.toMutableList<MangaSource>()
 			result.addAll(sourcesRepository.getExternalSources())
+			if (!readsText) {
+				result.removeAll { it.isTextSource() }
+			}
 			result.shuffle()
 			result.sortWith(compareBy(nullsLast(LocaleComparator())) { it.getLocale() })
 			return result
 		} else {
-			return sourcesRepository.getEnabledSources().shuffled()
+			return sourcesRepository.getEnabledSources().filter { readsText || !it.isTextSource() }.shuffled()
 		}
 	}
 
@@ -453,7 +550,9 @@ class SuggestionsWorker @AssistedInject constructor(
 				style.setBigContentTitle(title)
 				setStyle(style)
 			}
+			// Read by the details screen, which logs that the reader opened a suggestion from here
 			val intent = AppRouter.detailsIntent(applicationContext, manga)
+			SuggestionLog.markOpenedFrom(intent, SuggestionSurface.NOTIFICATION, manga.id, manga.title)
 			setContentIntent(
 				PendingIntentCompat.getActivity(
 					applicationContext,
@@ -497,18 +596,22 @@ class SuggestionsWorker @AssistedInject constructor(
 	}
 
 	@FloatRange(from = 0.0, to = 1.0)
-	private fun MangaHistory.isDropped(): Boolean = SuggestionRanking.isDropped(percent, updatedAt, Instant.now())
+	private fun MangaHistory.isDropped(): Boolean = SuggestionRanking.isDropped(percent, updatedAt, Instant.now(), chaptersCount)
 
-	private fun computeRelevance(mangaTags: Set<MangaTag>, allTags: List<String>): Float {
-		val maxWeight = (allTags.size + allTags.size + 1 - mangaTags.size) * mangaTags.size / 2.0
-		val weight = mangaTags.sumOf { tag ->
-			val index = allTags.inexactIndexOf(tag.title, TAG_EQ_THRESHOLD)
-			if (index < 0) 0 else allTags.size - index
-		}
-		return (weight / maxWeight).pow(2.0).toFloat()
-	}
+	private fun computeRelevance(mangaTags: Set<MangaTag>, allTags: List<String>): Float =
+		SuggestionRanking.tagRelevance(mangaTags.map { it.title }, allTags.size) { title ->
+			allTags.inexactIndexOf(title, TAG_EQ_THRESHOLD)
+		}.toFloat()
 
+	/** The same genre under any spelling counts first, as when a source is searched for it; then going by how alike the words are. */
 	private fun Iterable<String>.inexactIndexOf(element: String, threshold: Float): Int {
+		val canonical = DiscoverRanking.canonicalTag(element)
+		if (canonical != null) {
+			val exact = indexOfFirst { DiscoverRanking.canonicalTag(it) == canonical }
+			if (exact >= 0) {
+				return exact
+			}
+		}
 		forEachIndexed { i, t ->
 			if (t.almostEquals(element, threshold)) {
 				return i
@@ -572,6 +675,8 @@ class SuggestionsWorker @AssistedInject constructor(
 		const val TAG = "suggestions"
 		const val TAG_ONESHOT = "suggestions_oneshot"
 		const val DATA_COUNT = "count"
+		const val PATH_REMOTE = "remote"
+		const val PATH_LOCAL = "local"
 		const val WORKER_CHANNEL_ID = "suggestion_worker"
 		const val MANGA_CHANNEL_ID = "suggestions"
 		const val GROUP_SUGGESTION = "org.koitharu.kotatsu.SUGGESTIONS"
@@ -583,6 +688,9 @@ class SuggestionsWorker @AssistedInject constructor(
 
 		/** Deep enough that a long series they went back to matters, without reading the whole history. */
 		const val MAX_SEED_POOL = 40
+
+		/** Recency penalty for unread "plan-to-read" favourites so actively-read titles lead. */
+		const val UNREAD_FAVOURITE_RECENCY_OFFSET = 12
 
 		/**
 		 * Below this the server has told us too little to be worth showing on its own - a library of

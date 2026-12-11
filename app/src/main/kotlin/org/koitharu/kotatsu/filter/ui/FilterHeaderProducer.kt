@@ -61,7 +61,8 @@ class FilterHeaderProducer @Inject constructor(
                 searchRepository.getTagsSuggestion(selectedTags).take(limit)
             }
             if (tags.size < limit) {
-                tags = tags + tagsProperty.availableItems.take(limit - tags.size)
+                // The suggestions are often among the available tags too: in a small library every tag is both
+                tags = (tags + tagsProperty.availableItems).distinctBy { it.title.lowercase() }.take(limit)
             }
             if (tags.isEmpty() && selectedTags.isEmpty()) {
                 return emptyList()

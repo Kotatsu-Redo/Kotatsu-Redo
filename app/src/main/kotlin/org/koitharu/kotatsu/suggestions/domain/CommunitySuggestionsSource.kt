@@ -22,6 +22,7 @@ import org.koitharu.kotatsu.sourcescore.data.CommunityApi
 import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
 import org.koitharu.kotatsu.sourcescore.data.SimilarWorkDto
 import org.koitharu.kotatsu.sourcescore.domain.CommunityWorkResolver
+import org.koitharu.kotatsu.sourcescore.domain.SourceRanker
 import javax.inject.Inject
 
 /**
@@ -50,10 +51,12 @@ class CommunitySuggestionsSource @Inject constructor(
 	private val workResolver: CommunityWorkResolver,
 	private val linkResolver: MangaLinkResolver,
 	private val sourcesRepository: MangaSourcesRepository,
+	private val sourceRanker: SourceRanker,
 ) {
 
 	/**
 	 * @param seed what the reader has been reading, most recent first
+	 * @param seedWeights how much each seed counts, by manga id, as [SuggestionRanking.seedWeight] worked it out
 	 * @param dropped what the reader opened and left early: never suggested, and works like it are
 	 *  ranked down rather than out, because leaving one title says little about a whole genre
 	 * @return suggestions ranked by how much of the seed they echo, or empty when the server has
@@ -67,6 +70,7 @@ class CommunitySuggestionsSource @Inject constructor(
 		excludeNsfw: Boolean,
 		taste: Map<String, Double> = emptyMap(),
 		dismissed: DismissedIndex = DismissedIndex.EMPTY,
+		seedWeights: Map<Long, Double> = emptyMap(),
 		isKnown: (SimilarWorkDto) -> Boolean = { false },
 	): List<MangaSuggestion> {
 		if (seed.isEmpty()) {
@@ -77,7 +81,7 @@ class CommunitySuggestionsSource @Inject constructor(
 			return emptyList()
 		}
 
-		val candidates = gather(seed.filterAskable(excludeNsfw).take(MAX_SEEDS), excludeNsfw)
+		val candidates = gather(seed.filterAskable(excludeNsfw).take(MAX_SEEDS), seedWeights, excludeNsfw)
 		if (candidates.isEmpty()) {
 			return emptyList()
 		}
@@ -174,6 +178,7 @@ class CommunitySuggestionsSource @Inject constructor(
 				RankedWork(it, DiscoverRanking.personalize(SuggestionRanking.dampPopularity(it.weight, it.readers), it.genres, taste))
 			},
 			limit,
+			enforceTopCaps = false,
 		)
 		if (picked.isEmpty()) {
 			return emptyList()
@@ -222,9 +227,9 @@ class CommunitySuggestionsSource @Inject constructor(
 		}
 		return if (settings.isEnabled) {
 			val workId = workResolver.workIdFor(manga) ?: return null
-			Lookup(workId, api.fetchSimilar(workId))
+			Lookup(manga, workId, api.fetchSimilar(workId))
 		} else {
-			api.fetchSimilarPublic(manga.source.name, manga.url)?.let { Lookup(it.workId, it.similar) }
+			api.fetchSimilarPublic(manga.source.name, manga.url)?.let { Lookup(manga, it.workId, it.similar) }
 		}
 	}
 
@@ -245,30 +250,23 @@ class CommunitySuggestionsSource @Inject constructor(
 			.distinctBy { it.workId }
 	}
 
-	private suspend fun gather(seed: List<Manga>, excludeNsfw: Boolean): Map<String, RankedWork> {
+	private suspend fun gather(
+		seed: List<Manga>,
+		seedWeights: Map<Long, Double>,
+		excludeNsfw: Boolean,
+	): Map<String, RankedWork> {
 		val answers = lookupAll(seed)
 		val seeds = answers.mapTo(HashSet()) { it.workId }
-		val candidates = HashMap<String, RankedWork>()
-		answers.forEachIndexed { index, (_, similar) ->
-			// Earlier seeds are what the reader touched most recently, so let them weigh more.
-			val seedWeight = 1.0 / (1.0 + index)
-			similar.forEach { dto ->
-				if (dto.workId in seeds) return@forEach
-				if (excludeNsfw && dto.nsfw) return@forEach
-				if (dto.sources.isEmpty()) return@forEach
-				val existing = candidates[dto.workId]
-				candidates[dto.workId] = RankedWork(
-					dto = existing?.dto ?: dto,
-					// Agreement across several seeds is the strongest signal available here, so the
-					// scores add rather than compete. The server's weight is used rather than the
-					// count of shared genres: two works sharing `villainess` are far more alike than
-					// two sharing `action`, and counting alone cannot tell them apart. An older
-					// server sends no weight, so fall back to the count it does send.
-					score = (existing?.score ?: 0.0) + dto.weight * seedWeight,
-				)
-			}
-		}
-		return candidates
+		return SuggestionRanking.combineAnswers(
+			answers = answers.map { lookup ->
+				// What the picking made of each seed. Without it, earlier seeds are what the reader touched
+				// most recently, so they weigh more.
+				val weight = seedWeights[lookup.manga.id] ?: (1.0 / (1.0 + seed.indexOf(lookup.manga).coerceAtLeast(0)))
+				SuggestionRanking.SeedAnswer(weight, lookup.similar, lookup.manga.id)
+			},
+			seeds = seeds,
+			excludeNsfw = excludeNsfw,
+		)
 	}
 
 	/**
@@ -292,38 +290,57 @@ class CommunitySuggestionsSource @Inject constructor(
 		maxFetches: Int,
 		parallelism: Int,
 		preferred: String? = null,
-	): List<Manga?> = resolveWorks(
-		works = works,
-		maxFetches = maxFetches,
-		parallelism = parallelism,
-		addresses = { dto ->
-			val ordered = if (preferred == null) dto.sources else dto.sources.sortedByDescending { it.source == preferred }
-			ordered.mapNotNull { address ->
-				enabledSources[address.source]?.takeUnless { it == UnknownMangaSource }?.let { WorkAddress(it, address.key) }
-			}
-		},
-		// What this device has, then what the server can say about it: either way the site is spared a request
-		known = { dto, address ->
-			linkResolver.findKnown(address.source, address.key, dto.title)
-				?: dto.sources.firstOrNull { it.source == address.source.name && it.key == address.key }
-					?.coverUrl
-					?.takeIf { it.startsWith("https://", ignoreCase = true) }
-					?.let { linkResolver.fromServer(address.source, address.key, dto.title, it, dto.genres) }
-		},
-		fetch = { dto, address -> linkResolver.resolveExact(address.source, address.key, dto.title) },
-		isOnlyThisPageMissing = { it is NotFoundException },
-	)
+	): List<Manga?> {
+		val health = runCatchingCancellable { sourceRanker.snapshot() }
+			.onFailure { it.printStackTraceDebug() }
+			.getOrNull()
+		val now = System.currentTimeMillis()
+		return resolveWorks(
+			works = works,
+			maxFetches = maxFetches,
+			parallelism = parallelism,
+			addresses = { dto ->
+				dto.sources.mapNotNull { address ->
+					val source = enabledSources[address.source]?.takeUnless { it == UnknownMangaSource } ?: return@mapNotNull null
+					val ranked = health?.rank(source, now = now)
+					Triple(address, source, ranked)
+				}.sortedWith(
+					compareByDescending<Triple<org.koitharu.kotatsu.sourcescore.data.WorkSourceDto, MangaSource, org.koitharu.kotatsu.sourcescore.domain.RankedSource?>> { (addr, _, ranked) ->
+						preferred != null && addr.source == preferred && ranked?.isCircuitOpen != true
+					}.thenByDescending { (_, _, ranked) ->
+						ranked?.isCircuitOpen != true
+					}.thenByDescending { (addr, _, _) ->
+						!addr.coverUrl.isNullOrBlank()
+					}.thenByDescending { (_, _, ranked) ->
+						ranked?.composite ?: 0.5
+					}.thenByDescending { (addr, _, _) ->
+						addr.reporters
+					},
+				).map { (addr, source, _) -> WorkAddress(source, addr.key) }
+			},
+			// What this device has, then what the server can say about it: either way the site is spared a request
+			known = { dto, address ->
+				linkResolver.findKnown(address.source, address.key, dto.title)
+					?: dto.sources.firstOrNull { it.source == address.source.name && it.key == address.key }
+						?.coverUrl
+						?.takeIf { it.startsWith("https://", ignoreCase = true) }
+						?.let { linkResolver.fromServer(address.source, address.key, dto.title, it, dto.genres) }
+			},
+			fetch = { dto, address -> linkResolver.resolveExact(address.source, address.key, dto.title) },
+			isOnlyThisPageMissing = { it is NotFoundException },
+		)
+	}
 
 	/** A work the server names, by its title, its work id, or any address it has seen it at. */
 	private fun DismissedIndex.matches(work: SimilarWorkDto): Boolean =
 		matches(work.title, emptyList(), null, null, work.workId) ||
 			work.sources.any { matches(work.title, emptyList(), it.source, it.key, work.workId) }
 
-	private data class Lookup(val workId: String, val similar: List<SimilarWorkDto>)
+	private data class Lookup(val manga: Manga, val workId: String, val similar: List<SimilarWorkDto>)
 
 	/** The server's rarity weight, or the shared-genre count when talking to an older server. */
 	private val SimilarWorkDto.weight: Double
-		get() = if (score > 0.0) score else sharedGenres.toDouble()
+		get() = SuggestionRanking.rawWeight(this)
 
 	/** Accounts seen reading the work, summed over its sources - how widely read it is. */
 	private val SimilarWorkDto.readers: Int
@@ -331,7 +348,7 @@ class CommunitySuggestionsSource @Inject constructor(
 
 	private companion object {
 		/** Enough to describe a taste; more would be a slow worker and a bigger request burst. */
-		const val MAX_SEEDS = 8
+		const val MAX_SEEDS = 16
 
 		/** Each one costs a details fetch on its source, so the list is cut before it is resolved. */
 		const val MAX_CANDIDATES = 60

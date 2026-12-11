@@ -26,6 +26,9 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.core.view.updatePaddingRelative
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.transition.TransitionManager
 import coil3.ImageLoader
 import coil3.request.ImageRequest
@@ -46,6 +49,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.bookmarks.domain.Bookmark
 import org.koitharu.kotatsu.core.image.CoilMemoryCacheKey
@@ -54,6 +58,8 @@ import org.koitharu.kotatsu.core.model.LocalMangaSource
 import org.koitharu.kotatsu.core.model.UnknownMangaSource
 import org.koitharu.kotatsu.core.model.getSummary
 import org.koitharu.kotatsu.core.model.getTitle
+import org.koitharu.kotatsu.core.model.isBookOrNovel
+import org.koitharu.kotatsu.core.model.isSingleFileBook
 import org.koitharu.kotatsu.core.model.titleResId
 import org.koitharu.kotatsu.core.nav.ReaderIntent
 import org.koitharu.kotatsu.core.nav.router
@@ -114,7 +120,10 @@ import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.parsers.util.ifNullOrEmpty
 import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import org.koitharu.kotatsu.parsers.util.toTitleCase
+import org.koitharu.kotatsu.scrobbling.common.data.TrackingPendingStore
+import org.koitharu.kotatsu.scrobbling.common.domain.Scrobbler
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblingInfo
+import org.koitharu.kotatsu.scrobbling.common.ui.pending.PendingTrackerMatchSheet
 import javax.inject.Inject
 import kotlin.math.roundToInt
 import com.google.android.material.R as materialR
@@ -126,6 +135,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.sourcescore.data.RatingResponse
+import org.koitharu.kotatsu.suggestions.data.SuggestionLog
 import java.util.Locale
 
 @AndroidEntryPoint
@@ -155,6 +165,17 @@ class DetailsActivity :
 	@Inject
 	lateinit var settings: AppSettings
 
+	@Inject
+	lateinit var suggestionLog: SuggestionLog
+
+	@Inject
+	lateinit var trackingPendingStore: TrackingPendingStore
+
+	@Inject
+	lateinit var scrobblers: Set<@JvmSuppressWildcards Scrobbler>
+
+	private var pendingCheckedForMangaId: Long = 0L
+
 	private val viewModel: DetailsViewModel by viewModels()
 	private lateinit var menuProvider: DetailsMenuProvider
 	private lateinit var infoBinding: LayoutDetailsTableBinding
@@ -164,6 +185,10 @@ class DetailsActivity :
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
+		if (savedInstanceState == null) {
+			// Only set by a tap on a suggestion notification; a recreated screen is not a second opening
+			lifecycleScope.launch { suggestionLog.logOpenedFrom(intent) }
+		}
 		setContentView(ActivityDetailsBinding.inflate(layoutInflater))
 		infoBinding = LayoutDetailsTableBinding.bind(viewBinding.root)
 		configureTransparentAppBar()
@@ -233,6 +258,15 @@ class DetailsActivity :
 			appShortcutManager = shortcutManager,
 		)
 		addMenuProvider(menuProvider)
+		lifecycleScope.launch {
+			repeatOnLifecycle(Lifecycle.State.RESUMED) {
+				trackingPendingStore.enqueued.collect { match ->
+					if (viewModel.getMangaOrNull()?.id == match.mangaId) {
+						checkPendingTrackerMatch(match.mangaId)
+					}
+				}
+			}
+		}
 	}
 
 	override fun onProvideAssistContent(outContent: AssistContent) {
@@ -296,12 +330,14 @@ class DetailsActivity :
 			}
 
 			R.id.textView_title -> {
-				val title = viewModel.getMangaOrNull()?.title?.nullIfEmpty() ?: return
+				val manga = viewModel.getMangaOrNull() ?: return
+				val title = manga.title.nullIfEmpty() ?: return
 				buildAlertDialog(this) {
 					setMessage(title)
 					setNegativeButton(R.string.close, null)
 					setPositiveButton(androidx.preference.R.string.copy) { _, _ ->
-						copyToClipboard(getString(R.string.content_type_manga), title)
+						val labelRes = if (manga.isBookOrNovel()) R.string.content_type_book else R.string.content_type_manga
+						copyToClipboard(getString(labelRes), title)
 					}
 				}.show()
 			}
@@ -439,8 +475,22 @@ class DetailsActivity :
 		}
 	}
 
+	override fun onResume() {
+		super.onResume()
+		viewModel.getMangaOrNull()?.let { checkPendingTrackerMatch(it.id) }
+	}
+
+	private fun checkPendingTrackerMatch(mangaId: Long) {
+		if (mangaId == 0L || pendingCheckedForMangaId == mangaId) return
+		val enabledIds = scrobblers.filter { it.isEnabled }.mapTo(HashSet()) { it.scrobblerService.id }
+		val pending = trackingPendingStore.peekForManga(mangaId).firstOrNull { it.serviceId in enabledIds } ?: return
+		pendingCheckedForMangaId = mangaId
+		PendingTrackerMatchSheet.show(supportFragmentManager, mangaId, pending.serviceId)
+	}
+
 	private fun onMangaUpdated(details: MangaDetails) {
 		val manga = details.toManga()
+		checkPendingTrackerMatch(manga.id)
 		with(viewBinding) {
 			textViewTitle.text = manga.title
 			// Alternative titles are hidden here. Sources often carry a translation per language, so
@@ -504,6 +554,7 @@ class DetailsActivity :
 				.enqueueWith(coil)
 		}
 		title = manga.title
+		onHistoryChanged(viewModel.historyInfo.value, viewModel.isLoading.value)
 		invalidateOptionsMenu()
 	}
 
@@ -517,18 +568,33 @@ class DetailsActivity :
 	}
 
 	private fun onHistoryChanged(info: HistoryInfo, isLoading: Boolean) = with(infoBinding) {
+		val manga = viewModel.getMangaOrNull()
+		val isBook = manga?.isBookOrNovel() == true
+		val isSingleBook = manga?.isSingleFileBook() == true
+		textViewChaptersLabel.setText(
+			when {
+				isSingleBook && info.totalChapters <= 1 -> R.string.book_format
+				isBook -> R.string.book_parts
+				else -> R.string.chapters
+			},
+		)
 		textViewChapters.text = when {
 			isLoading -> getString(R.string.loading_)
+			isSingleBook && info.totalChapters <= 1 -> getString(R.string.single_book_file).withEstimatedTime(info.estimatedTime)
 			info.currentChapter >= 0 -> getString(
-				R.string.chapter_d_of_d,
+				if (isBook) R.string.part_d_of_d else R.string.chapter_d_of_d,
 				info.currentChapter + 1,
 				info.totalChapters,
 			).withEstimatedTime(info.estimatedTime)
 
-			info.totalChapters == 0 -> getString(R.string.no_chapters)
+			info.totalChapters == 0 -> getString(if (isBook) R.string.no_book_parts else R.string.no_chapters)
 			info.totalChapters == -1 -> getString(R.string.error_occurred)
-			else -> resources.getQuantityStringSafe(R.plurals.chapters, info.totalChapters, info.totalChapters)
-				.withEstimatedTime(info.estimatedTime)
+			isBook && info.totalChapters == 1 -> getString(R.string.single_book_file).withEstimatedTime(info.estimatedTime)
+			else -> resources.getQuantityStringSafe(
+				if (isBook) R.plurals.book_parts else R.plurals.chapters,
+				info.totalChapters,
+				info.totalChapters,
+			).withEstimatedTime(info.estimatedTime)
 		}
 		textViewProgress.textAndVisible = if (info.percent <= 0f) {
 			null

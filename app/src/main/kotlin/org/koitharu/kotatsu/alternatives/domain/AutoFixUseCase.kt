@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.koitharu.kotatsu.core.model.chaptersCount
+import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.model.parcelable.ParcelableManga
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.parser.MangaRepository
@@ -32,6 +33,9 @@ class AutoFixUseCase @Inject constructor(
 		val seed = checkNotNull(
 			mangaDataRepository.findMangaById(mangaId, withChapters = true),
 		) { "Manga $mangaId not found" }.getDetailsSafe()
+		if (seed.isLocal) {
+			return seed to null // a file on this device has no alternative to move to
+		}
 		if (seed.isHealthy()) {
 			return seed to null // no fix required
 		}

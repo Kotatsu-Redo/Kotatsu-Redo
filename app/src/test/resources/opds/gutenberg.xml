@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/2010/catalog" xml:base="https://www.gutenberg.example/ebooks/">
+	<title>Popular Books</title>
+	<id>https://www.gutenberg.example/ebooks/search.opds/</id>
+	<link rel="search" type="application/opensearchdescription+xml" href="https://www.gutenberg.example/ebooks.opensearch" />
+	<link rel="next" type="application/atom+xml;profile=opds-catalog" href="/ebooks/search.opds/?start_index=26" />
+	<entry>
+		<title>Pride and Prejudice</title>
+		<id>https://www.gutenberg.example/ebooks/1342.opds</id>
+		<author><name>Austen, Jane</name></author>
+		<summary>An old favourite.</summary>
+		<link type="image/jpeg" rel="http://opds-spec.org/image/thumbnail" href="https://www.gutenberg.example/cache/epub/1342/pg1342.cover.small.jpg" />
+		<link type="image/jpeg" rel="http://opds-spec.org/image" href="https://www.gutenberg.example/cache/epub/1342/pg1342.cover.medium.jpg" />
+		<link type="application/epub+zip" rel="http://opds-spec.org/acquisition/open-access" href="https://www.gutenberg.example/ebooks/1342.epub3.images" title="EPUB3 with images" />
+		<link type="application/x-mobipocket-ebook" rel="http://opds-spec.org/acquisition/open-access" href="https://www.gutenberg.example/ebooks/1342.kindle.noimages" />
+	</entry>
+	<entry>
+		<title>Authors</title>
+		<id>https://www.gutenberg.example/ebooks/authors</id>
+		<link type="application/atom+xml;profile=opds-catalog" rel="subsection" href="https://www.gutenberg.example/ebooks/authors/" />
+	</entry>
+</feed>

@@ -9,6 +9,7 @@ import org.junit.Test
 import org.koitharu.kotatsu.sourcescore.data.ApiErrorDto
 import org.koitharu.kotatsu.sourcescore.data.CommentDto
 import org.koitharu.kotatsu.sourcescore.data.CommentPageDto
+import org.koitharu.kotatsu.sourcescore.data.FingerprintDto
 import org.koitharu.kotatsu.sourcescore.data.NotificationsResponse
 import org.koitharu.kotatsu.sourcescore.data.PassRequest
 import org.koitharu.kotatsu.sourcescore.data.PassResponse
@@ -249,5 +250,41 @@ class CommunityWireFormatTest {
 		val unknown = communityJson.decodeFromString<PassResponse>("""{"work_id":null,"recorded":false}""")
 		assertNull(unknown.workId)
 		assertFalse(unknown.recorded)
+	}
+
+	@Test
+	fun `similar works decode optional Stage 2 reasons, relation and creators with legacy defaults`() {
+		val payload = """
+			{"work_id":"100","similar":[
+				{"work_id":"201","title":"Sequel Work","score":2.9,"sources":[],
+				"reasons":["co_read","same_creator"],"relation":"sequel","creators":["a1b2c3d4"]},
+				{"work_id":"202","title":"Legacy Work","score":1.1,"sources":[]}
+			]}
+		""".trimIndent().replace("\n", "")
+		val response = communityJson.decodeFromString<SimilarWorksResponse>(payload)
+		val rich = response.similar.first()
+		assertEquals(listOf("co_read", "same_creator"), rich.reasons)
+		assertEquals("sequel", rich.relation)
+		assertEquals(listOf("a1b2c3d4"), rich.creators)
+
+		val legacy = response.similar.last()
+		assertTrue(legacy.reasons.isEmpty())
+		assertNull(legacy.relation)
+		assertTrue(legacy.creators.isEmpty())
+	}
+
+	@Test
+	fun `fingerprint encodes alt_titles and authors`() {
+		val encoded = communityJson.encodeToString(
+			FingerprintDto(
+				source = "MANGADEX",
+				key = "/title/1",
+				title = "Main",
+				altTitles = listOf("Alt 1", "Alt 2"),
+				authors = listOf("Author A", "Author B"),
+			),
+		)
+		assertTrue(encoded.contains(""""alt_titles":["Alt 1","Alt 2"]"""))
+		assertTrue(encoded.contains(""""authors":["Author A","Author B"]"""))
 	}
 }

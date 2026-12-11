@@ -47,6 +47,35 @@
 					android:title="@string/hide_empty_sources" />
 
 			</group>
+
+			<group android:id="@+id/group_search_states">
+
+				<item
+					android:id="@+id/action_state_ongoing"
+					android:checkable="true"
+					android:title="@string/state_ongoing" />
+
+				<item
+					android:id="@+id/action_state_finished"
+					android:checkable="true"
+					android:title="@string/state_finished" />
+
+				<item
+					android:id="@+id/action_state_paused"
+					android:checkable="true"
+					android:title="@string/state_paused" />
+
+				<item
+					android:id="@+id/action_state_abandoned"
+					android:checkable="true"
+					android:title="@string/state_abandoned" />
+
+				<item
+					android:id="@+id/action_state_upcoming"
+					android:checkable="true"
+					android:title="@string/state_upcoming" />
+
+			</group>
 		</menu>
 
 	</item>

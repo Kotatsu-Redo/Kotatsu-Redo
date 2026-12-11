@@ -21,7 +21,7 @@ class ZipOutput(
 
 	private val entryNames = ArraySet<String>()
 	private var cachedOutput: ZipOutputStream? = null
-	private var append: Boolean = false
+	private var isOpened: Boolean = false
 
 	@Blocking
 	fun put(name: String, file: File): Boolean = withOutput { output ->
@@ -134,14 +134,14 @@ class ZipOutput(
 
 	@Synchronized
 	private fun <T> withOutput(block: (ZipOutputStream) -> T): T {
-		return try {
-			(cachedOutput ?: newOutput(append)).withOutputImpl(block).also {
-				append = true // after 1st success write
+		val stream = cachedOutput ?: run {
+			if (isOpened) {
+				throw java.io.IOException("ZipOutput stream for ${file.name} was already closed")
 			}
-		} catch (e: NullPointerException) { // probably NullPointerException: Deflater has been closed
-			e.printStackTraceDebug()
-			newOutput(append).withOutputImpl(block)
+			isOpened = true
+			newOutput()
 		}
+		return stream.withOutputImpl(block)
 	}
 
 	private fun <T> ZipOutputStream.withOutputImpl(block: (ZipOutputStream) -> T): T {
@@ -150,10 +150,12 @@ class ZipOutput(
 		return res
 	}
 
-	private fun newOutput(append: Boolean) = ZipOutputStream(FileOutputStream(file, append)).also {
-		it.setLevel(compressionLevel)
-		cachedOutput?.closeSafe()
-		cachedOutput = it
+	private fun newOutput(): ZipOutputStream {
+		file.parentFile?.mkdirs()
+		return ZipOutputStream(FileOutputStream(file, false)).also {
+			it.setLevel(compressionLevel)
+			cachedOutput = it
+		}
 	}
 
 	private fun Closeable.closeSafe() {

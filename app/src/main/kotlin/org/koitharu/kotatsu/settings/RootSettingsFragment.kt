@@ -13,8 +13,10 @@ import androidx.preference.Preference
 import dagger.hilt.android.AndroidEntryPoint
 import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.ColorScheme
+import org.koitharu.kotatsu.wrap.domain.WrapAvailability
 import org.koitharu.kotatsu.core.ui.BasePreferenceFragment
 import org.koitharu.kotatsu.core.util.ext.addMenuProvider
 import org.koitharu.kotatsu.core.util.ext.getQuantityStringSafe
@@ -41,6 +43,10 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 		bindPreferenceSummary("privacy", R.string.adult_content, R.string.app_security, R.string.your_activity)
 		bindPreferenceSummary("network", R.string.mobile_data, R.string.proxy, R.string.dns_over_https)
 		findPreference<Preference>("about")?.summary = getString(R.string.app_version, BuildConfig.VERSION_NAME)
+		findPreference<Preference>(KEY_WRAP)?.apply {
+			isVisible = false
+			title = getString(R.string.wrap_banner_title, WrapAvailability.WRAP_YEAR)
+		}
 		applyExpressiveIconBackgrounds()
 	}
 
@@ -56,6 +62,11 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 				}
 			}
 		}
+		findPreference<Preference>(KEY_WRAP)?.let { pref ->
+			viewModel.isWrapVisible.observe(viewLifecycleOwner) { visible ->
+				pref.isVisible = visible
+			}
+		}
 		addMenuProvider(SettingsSearchMenuProvider(activityViewModel))
 	}
 
@@ -64,6 +75,15 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 		findPreference<Preference>(AppSettings.KEY_SUGGESTIONS)?.setSummary(
 			if (settings.isSuggestionsEnabled) R.string.enabled else R.string.disabled,
 		)
+	}
+
+	override fun onPreferenceTreeClick(preference: Preference): Boolean = when (preference.key) {
+		KEY_WRAP -> {
+			router.showWrapAnnouncement()
+			true
+		}
+
+		else -> super.onPreferenceTreeClick(preference)
 	}
 
 	override fun setTitle(title: CharSequence?) {
@@ -82,6 +102,7 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 		}
 		val context = requireContext()
 		val iconColors = arrayOf(
+			KEY_WRAP to R.color.settings_icon_suggestions,
 			"reader" to R.color.settings_icon_reader,
 			"appearance" to R.color.settings_icon_appearance,
 			AppSettings.KEY_REMOTE_SOURCES to R.color.settings_icon_sources,
@@ -115,5 +136,10 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 				setLayerInset(1, iconInset, iconInset, iconInset, iconInset)
 			}
 		}
+	}
+
+	private companion object {
+
+		const val KEY_WRAP = "wrap"
 	}
 }

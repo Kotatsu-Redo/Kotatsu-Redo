@@ -91,12 +91,15 @@ import org.koitharu.kotatsu.parsers.util.mapToArray
 import org.koitharu.kotatsu.reader.ui.colorfilter.ColorFilterConfigActivity
 import org.koitharu.kotatsu.reader.ui.config.ReaderConfigSheet
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
+import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.config.ScrobblerConfigActivity
+import org.koitharu.kotatsu.scrobbling.common.ui.importer.TrackerImportActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.selector.ScrobblingSelectorSheet
 import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.search.ui.MangaListActivity
 import org.koitharu.kotatsu.search.ui.multi.SearchActivity
 import org.koitharu.kotatsu.settings.SettingsActivity
+import org.koitharu.kotatsu.opds.ui.OpdsCataloguesActivity
 import org.koitharu.kotatsu.settings.about.AppUpdateActivity
 import org.koitharu.kotatsu.settings.override.OverrideConfigActivity
 import org.koitharu.kotatsu.settings.reader.ReaderTapGridConfigActivity
@@ -105,7 +108,9 @@ import org.koitharu.kotatsu.settings.sources.catalog.SourcesCatalogActivity
 import org.koitharu.kotatsu.settings.storage.MangaDirectorySelectDialog
 import org.koitharu.kotatsu.settings.storage.directories.MangaDirectoriesActivity
 import org.koitharu.kotatsu.settings.tracker.categories.TrackerCategoriesConfigSheet
+import org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsActivity
 import org.koitharu.kotatsu.stats.ui.StatsActivity
+import org.koitharu.kotatsu.wrap.ui.WrapActivity
 import org.koitharu.kotatsu.stats.ui.sheet.MangaStatsSheet
 import org.koitharu.kotatsu.suggestions.ui.SuggestionsActivity
 import org.koitharu.kotatsu.tracker.ui.updates.UpdatesActivity
@@ -227,6 +232,8 @@ class AppRouter private constructor(
 
     fun openDirectoriesSettings() = startActivity(MangaDirectoriesActivity::class.java)
 
+    fun openOpdsCatalogues() = startActivity(OpdsCataloguesActivity::class.java)
+
     fun openBrowser(url: String, source: MangaSource?, title: String?) {
         startActivity(browserIntent(contextOrNull() ?: return, url, source, title))
     }
@@ -313,6 +320,10 @@ class AppRouter private constructor(
         startActivity(discordSettingsIntent(contextOrNull() ?: return))
     }
 
+    fun openAccountsSettings() {
+        startActivity(accountsSettingsIntent(contextOrNull() ?: return))
+    }
+
     fun openReaderTapGridSettings() = startActivity(ReaderTapGridConfigActivity::class.java)
 
     fun openScrobblerSettings(scrobbler: ScrobblerService) {
@@ -320,6 +331,18 @@ class AppRouter private constructor(
             Intent(contextOrNull() ?: return, ScrobblerConfigActivity::class.java)
                 .putExtra(KEY_ID, scrobbler.id),
         )
+    }
+
+    fun openTrackerBackfill(scrobbler: ScrobblerService? = null) {
+        startActivity(TrackerBackfillActivity.newIntent(contextOrNull() ?: return, scrobbler))
+    }
+
+    fun openTrackerImport(scrobbler: ScrobblerService? = null) {
+        startActivity(TrackerImportActivity.newIntent(contextOrNull() ?: return, scrobbler))
+    }
+
+    fun openManageDownloads() {
+        startActivity(ManageDownloadsActivity.newIntent(contextOrNull() ?: return))
     }
 
     fun openSourceAuth(source: MangaSource) {
@@ -333,6 +356,11 @@ class AppRouter private constructor(
     }
 
     fun openStatistic() = startActivity(StatsActivity::class.java)
+
+    /** The Wrap announcement sheet over the current screen; it opens the story. */
+    fun showWrapAnnouncement(skipAnnouncement: Boolean = false) {
+        startActivity(WrapActivity.newIntent(contextOrNull() ?: return, skipAnnouncement = skipAnnouncement))
+    }
 
     @CheckResult
     fun openExternalBrowser(url: String, chooserTitle: CharSequence? = null): Boolean {
@@ -787,6 +815,10 @@ class AppRouter private constructor(
             Intent(context, SettingsActivity::class.java)
                 .setAction(ACTION_MANAGE_DISCORD)
 
+        fun accountsSettingsIntent(context: Context) =
+            Intent(context, SettingsActivity::class.java)
+                .setAction(ACTION_MANAGE_ACCOUNTS)
+
         fun proxySettingsIntent(context: Context) =
             Intent(context, SettingsActivity::class.java)
                 .setAction(ACTION_PROXY)
@@ -872,6 +904,7 @@ class AppRouter private constructor(
         const val ACTION_SOURCE = "${BuildConfig.APPLICATION_ID}.action.MANAGE_SOURCE_SETTINGS"
         const val ACTION_SOURCES = "${BuildConfig.APPLICATION_ID}.action.MANAGE_SOURCES"
         const val ACTION_MANAGE_DISCORD = "${BuildConfig.APPLICATION_ID}.action.MANAGE_DISCORD"
+        const val ACTION_MANAGE_ACCOUNTS = "${BuildConfig.APPLICATION_ID}.action.MANAGE_ACCOUNTS"
         const val ACTION_SUGGESTIONS = "${BuildConfig.APPLICATION_ID}.action.MANAGE_SUGGESTIONS"
         const val ACTION_TRACKER = "${BuildConfig.APPLICATION_ID}.action.MANAGE_TRACKER"
         const val ACTION_PERIODIC_BACKUP = "${BuildConfig.APPLICATION_ID}.action.MANAGE_PERIODIC_BACKUP"

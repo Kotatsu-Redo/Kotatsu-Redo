@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/terms/">
+	<title>Newest books</title>
+	<id>urn:calibre:new</id>
+	<link rel="self" href="/opds/new" type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+	<link rel="next" href="new?offset=25" type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+	<link rel="search" href="/opds/search/{searchTerms}" type="application/atom+xml" />
+	<entry>
+		<title>Two Authors &amp; a Book</title>
+		<id>urn:uuid:1111</id>
+		<author><name>Ann Writer</name></author>
+		<author><name>Bob Writer</name></author>
+		<content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>A <b>great</b> story.</p><p>Second paragraph.</p></div></content>
+		<link rel="http://opds-spec.org/image" href="/get/cover/1" type="image/jpeg" />
+		<link rel="http://opds-spec.org/image/thumbnail" href="/get/thumb/1" type="image/jpeg" />
+		<link rel="http://opds-spec.org/acquisition" href="/get/PDF/1.pdf" type="application/pdf" length="1000" />
+		<link rel="http://opds-spec.org/acquisition" href="/get/EPUB/1.epub" type="application/epub+zip" length="2048" />
+		<link rel="http://opds-spec.org/acquisition" href="../get/CBZ/1.cbz" type="application/x-cbz" />
+	</entry>
+	<entry>
+		<title>Paid Book</title>
+		<id>urn:uuid:2222</id>
+		<link rel="http://opds-spec.org/acquisition/buy" href="/buy/2" type="text/html" />
+	</entry>
+	<entry>
+		<title>Only a PDF</title>
+		<id>urn:uuid:3333</id>
+		<summary>Plain summary</summary>
+		<link rel="http://opds-spec.org/acquisition" href="/get/pdf/3" type="application/pdf" />
+	</entry>
+</feed>

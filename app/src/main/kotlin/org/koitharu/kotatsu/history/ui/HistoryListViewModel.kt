@@ -51,6 +51,7 @@ import org.koitharu.kotatsu.local.domain.model.LocalManga
 import kotlinx.coroutines.flow.SharedFlow
 
 private const val PAGE_SIZE = 16
+private const val GENRES_PICKER_LIMIT = 200
 
 @HiltViewModel
 class HistoryListViewModel @Inject constructor(
@@ -109,6 +110,12 @@ class HistoryListViewModel @Inject constructor(
 	override fun onRefresh() = Unit
 
 	override fun onRetry() = Unit
+
+	suspend fun getAvailableGenres(): List<String> = repository.findPopularTagTitles(GENRES_PICKER_LIMIT)
+
+	fun getSelectedGenres(): Set<String> = quickFilter.selectedTagTitles()
+
+	fun setSelectedGenres(genres: Set<String>) = quickFilter.setTagTitles(genres)
 
 	fun clearHistory(minDate: Instant?) {
 		launchJob(Dispatchers.Default) {

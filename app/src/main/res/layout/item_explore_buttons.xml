@@ -38,11 +38,19 @@
 		android:text="@string/downloads"
 		app:icon="@drawable/ic_download" />
 
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/button_catalogues"
+		style="@style/Widget.Kotatsu.ExploreButton"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:text="@string/opds_catalogues_short"
+		app:icon="@drawable/ic_book_page" />
+
 	<androidx.constraintlayout.helper.widget.Flow
 		android:id="@+id/flow"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		app:constraint_referenced_ids="button_local,button_bookmarks,button_random,button_downloads"
+		app:constraint_referenced_ids="button_local,button_bookmarks,button_random,button_downloads,button_catalogues"
 		app:flow_horizontalGap="12dp"
 		app:flow_maxElementsWrap="@integer/explore_buttons_columns"
 		app:flow_verticalGap="8dp"

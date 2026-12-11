@@ -4,6 +4,13 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto">
 	<PreferenceCategory android:title="@string/settings_group_reading">
 
+		<Preference
+			android:icon="@drawable/ic_wrap"
+			android:key="wrap"
+			android:persistent="false"
+			android:summary="@string/wrap_settings_summary"
+			android:title="@string/wrap" />
+
 		<PreferenceScreen
 			android:fragment="org.koitharu.kotatsu.settings.ReaderSettingsFragment"
 			android:icon="@drawable/ic_book_page"

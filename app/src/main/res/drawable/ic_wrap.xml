@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reading Wrap: a large sparkle with a small one, for the year-in-review entry points. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="24dp"
+	android:height="24dp"
+	android:tint="?attr/colorControlNormal"
+	android:viewportWidth="24"
+	android:viewportHeight="24">
+	<path
+		android:fillColor="@android:color/white"
+		android:pathData="M10,3C10.55,7.9 13.1,10.45 18,11C13.1,11.55 10.55,14.1 10,19C9.45,14.1 6.9,11.55 2,11C6.9,10.45 9.45,7.9 10,3Z" />
+	<path
+		android:fillColor="@android:color/white"
+		android:pathData="M18.5,14C18.75,16.1 19.9,17.25 22,17.5C19.9,17.75 18.75,18.9 18.5,21C18.25,18.9 17.1,17.75 15,17.5C17.1,17.25 18.25,16.1 18.5,14Z" />
+</vector>

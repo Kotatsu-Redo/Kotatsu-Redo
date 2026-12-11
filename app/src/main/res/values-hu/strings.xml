@@ -639,4 +639,149 @@
     <string name="search_suggestions">Keresési javaslatok</string>
     <string name="recent_queries">Legutóbbi lekérdezések</string>
     <string name="less_frequently">Ritkábban</string>
+
+    <string name="manage_downloaded_content">Letöltött tartalom kezelése</string>
+    <string name="manage_downloaded_content_summary">Letöltött mangák, könyvek és regények böngészése, rendezése és tisztítása</string>
+    <string name="manage_downloads_scanning">Letöltött tartalom vizsgálata…</string>
+    <string name="manage_downloads_empty_title">Nincs letöltött tartalom</string>
+    <string name="manage_downloads_empty_summary">A letöltött mangák, könyvek és regények itt jelennek meg, így láthatod, mi foglal helyet, és felszabadíthatod azt.</string>
+    <string name="manage_downloads_hero_label">Letöltve ezen az eszközön</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Könyvek és regények</string>
+    <string name="manage_downloads_type_novel">Regény</string>
+    <string name="manage_downloads_type_book">Könyv</string>
+    <string name="manage_downloads_type_book_format">%1$s könyv</string>
+    <string name="manage_downloads_storage_split">A mangák, valamint a könyvek és regények által használt tárhely</string>
+    <string name="manage_downloads_clean_read">Elolvasott fejezetek törlése</string>
+    <string name="manage_downloads_clean_read_parts">Elolvasott fejezetek és részek törlése</string>
+    <string name="manage_downloads_delete_all">Összes törlése</string>
+    <string name="manage_downloads_search_hint">Letöltések keresése</string>
+    <string name="manage_downloads_filter_all">Összes</string>
+    <string name="manage_downloads_sort_oldest">Legrégebbi elöl</string>
+    <string name="manage_downloads_sort_largest">Legnagyobb</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Kijelölés</string>
+    <string name="manage_downloads_select_all">Összes kijelölése</string>
+    <string name="manage_downloads_deselect_all">Kijelölés megszüntetése</string>
+    <string name="manage_downloads_select_item">%1$s kijelölése</string>
+    <string name="manage_downloads_delete_item">%1$s törlése</string>
+    <string name="manage_downloads_no_match_title">Nincs egyező letöltés</string>
+    <string name="manage_downloads_no_match_summary">Próbálj meg másik keresést vagy típust.</string>
+    <string name="manage_downloads_show_everything">Összes letöltés megjelenítése</string>
+    <string name="manage_downloads_full_book_file">Teljes könyvfájl</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d elolvasva</string>
+    <string name="manage_downloads_manage_chapters">Fejezetek kezelése</string>
+    <string name="manage_downloads_manage_parts">Részek kezelése</string>
+    <string name="manage_downloads_show_book_file">Könyvfájl megjelenítése</string>
+    <string name="manage_downloads_to_free">%1$s felszabadítható</string>
+    <string name="manage_downloads_clear_selection">Kijelölés törlése</string>
+    <string name="manage_downloads_delete_manga_title">Törlöd a mangát?</string>
+    <string name="manage_downloads_delete_novel_title">Törlöd a regényt?</string>
+    <string name="manage_downloads_delete_book_title">Törlöd a könyvet?</string>
+    <string name="manage_downloads_delete_item_message">A(z) „%1$s” el lesz távolítva erről az eszközről, amivel %2$s szabadul fel. Ez nem vonható vissza.</string>
+    <string name="manage_downloads_delete_all_title">Törlöd az összes letöltést?</string>
+    <string name="manage_downloads_delete_all_manga_title">Törlöd az összes letöltött mangát?</string>
+    <string name="manage_downloads_delete_all_books_title">Törlöd az összes letöltött könyvet és regényt?</string>
+    <string name="manage_downloads_select_read">Elolvasottak kijelölése</string>
+    <string name="manage_downloads_oldest_half">Legrégebbi fele</string>
+    <string name="manage_downloads_selected_of">%1$d / %2$d kijelölve</string>
+    <string name="manage_downloads_no_chapters">Nem találhatók külön fejezetek ebben a letöltésben.</string>
+    <string name="manage_downloads_no_parts">Nem találhatók külön részek ebben a letöltésben.</string>
+    <string name="manage_downloads_single_file_summary">Ez a könyv egyetlen fájlként van tárolva, ezért csak egyben törölhető.</string>
+    <string name="manage_downloads_delete_entire_manga">Teljes manga törlése</string>
+    <string name="manage_downloads_delete_entire_novel">Teljes regény törlése</string>
+    <string name="manage_downloads_pick_chapters">Törlendő fejezetek kijelölése</string>
+    <string name="manage_downloads_pick_parts">Törlendő részek kijelölése</string>
+    <string name="manage_downloads_deleting">Törlés…</string>
+    <string name="manage_downloads_delete_failed">Nem sikerült törölni a kijelölt letöltéseket</string>
+    <string name="manage_downloads_deleted_item">„%1$s” törölve · %2$s felszabadítva</string>
+    <string name="manage_downloads_delete_item_failed">Nem sikerült törölni a következőt: „%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Nincs elolvasott elem, amit törölni lehetne</string>
+    <string name="manage_downloads_clean_failed">Nem sikerült törölni az elolvasott fejezeteket</string>
+    <string name="manage_downloads_delete_chapters_failed">Nem sikerült törölni a kijelölt fejezeteket</string>
+    <string name="manage_downloads_delete_parts_failed">Nem sikerült törölni a kijelölt részeket</string>
+    <string name="book_parts">Részek</string>
+    <string name="book_format">Könyv</string>
+    <string name="single_book_file">Teljes könyv</string>
+    <string name="part_d_of_d">%1$d. rész / %2$d</string>
+    <string name="no_book_parts">Nincsenek részek</string>
+    <string name="book_parts_all">Összes rész</string>
+    <string name="delete_book">Könyv törlése</string>
+    <string name="save_book">Könyv / regény mentése</string>
+    <string name="saved_book">Mentett könyv</string>
+    <string name="this_book">Ez a könyv</string>
+    <string name="download_option_whole_book">Teljes könyv / regény</string>
+    <string name="download_option_all_parts">Összes rész (%s)</string>
+    <string name="book_parts_selection_hint">Tartsd lenyomva a lista egyik részét a letöltendő részek kijelöléséhez</string>
+    <string name="delete_read_parts">Elolvasott részek törlése</string>
+    <string name="no_parts_deleted">Egyetlen rész sem lett törölve</string>
+    <string name="parts_will_removed_background">A kijelölt részek a háttérben lesznek eltávolítva</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d letöltés</item>
+        <item quantity="other">%1$d letöltés</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d kijelölve</item>
+        <item quantity="other">%1$d kijelölve</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Törölsz %1$d mangát?</item>
+        <item quantity="other">Törölsz %1$d mangát?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Törölsz %1$d könyvet vagy regényt?</item>
+        <item quantity="other">Törölsz %1$d könyvet és regényt?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Törölsz %1$d letöltést?</item>
+        <item quantity="other">Törölsz %1$d letöltést?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d letöltés el lesz távolítva erről az eszközről, amivel %2$s szabadul fel. Ez nem vonható vissza.</item>
+        <item quantity="other">%1$d letöltés el lesz távolítva erről az eszközről, amivel %2$s szabadul fel. Ez nem vonható vissza.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$d fejezet törlése</item>
+        <item quantity="other">%1$d fejezet törlése</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$d rész törlése</item>
+        <item quantity="other">%1$d rész törlése</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d manga törölve · %2$s felszabadítva</item>
+        <item quantity="other">%1$d manga törölve · %2$s felszabadítva</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d könyv vagy regény törölve · %2$s felszabadítva</item>
+        <item quantity="other">%1$d könyv és regény törölve · %2$s felszabadítva</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d letöltés törölve · %2$s felszabadítva</item>
+        <item quantity="other">%1$d letöltés törölve · %2$s felszabadítva</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d elemet nem sikerült törölni</item>
+        <item quantity="other">%1$d elemet nem sikerült törölni</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$d elolvasott fejezet törölve</item>
+        <item quantity="other">%1$d elolvasott fejezet törölve</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$d elolvasott fejezet vagy rész törölve</item>
+        <item quantity="other">%1$d elolvasott fejezet és rész törölve</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d fejezet törölve · %2$s felszabadítva</item>
+        <item quantity="other">%1$d fejezet törölve · %2$s felszabadítva</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d rész törölve · %2$s felszabadítva</item>
+        <item quantity="other">%1$d rész törölve · %2$s felszabadítva</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d rész</item>
+        <item quantity="other">%1$d rész</item>
+    </plurals>
 </resources>

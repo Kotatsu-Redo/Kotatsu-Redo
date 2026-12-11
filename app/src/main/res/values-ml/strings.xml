@@ -25,4 +25,149 @@
     <string name="passwords_mismatch">പൊരുത്തപ്പെടാത്ത പാസ്‌വേഡുകൾ</string>
     <string name="password_length_hint">പാസ്‌വേഡിൽ കുറഞ്ഞത് നാലു അക്ഷരങ്ങൾ ഉണ്ടായിരിക്കണം</string>
     <string name="welcome">സ്വാഗതം</string>
+
+    <string name="manage_downloaded_content">ഡൗൺലോഡ് ചെയ്തവ നിയന്ത്രിക്കുക</string>
+    <string name="manage_downloaded_content_summary">ഡൗൺലോഡ് ചെയ്ത മാംഗ, പുസ്തകങ്ങൾ, നോവലുകൾ എന്നിവ ബ്രൗസ് ചെയ്യുക, അടുക്കുക, വൃത്തിയാക്കുക</string>
+    <string name="manage_downloads_scanning">ഡൗൺലോഡ് ചെയ്തവ പരിശോധിക്കുന്നു…</string>
+    <string name="manage_downloads_empty_title">ഡൗൺലോഡ് ചെയ്തവ ഒന്നുമില്ല</string>
+    <string name="manage_downloads_empty_summary">ഡൗൺലോഡ് ചെയ്ത മാംഗയും പുസ്തകങ്ങളും നോവലുകളും ഇവിടെ കാണാം; സ്ഥലം എടുക്കുന്നവ കണ്ട് ഒഴിവാക്കാനാകും.</string>
+    <string name="manage_downloads_hero_label">ഈ ഉപകരണത്തിൽ ഡൗൺലോഡ് ചെയ്തവ</string>
+    <string name="manage_downloads_type_manga">മാംഗ</string>
+    <string name="manage_downloads_type_books">പുസ്തകങ്ങളും നോവലുകളും</string>
+    <string name="manage_downloads_type_novel">നോവൽ</string>
+    <string name="manage_downloads_type_book">പുസ്തകം</string>
+    <string name="manage_downloads_type_book_format">%1$s പുസ്തകം</string>
+    <string name="manage_downloads_storage_split">മാംഗയും പുസ്തകങ്ങളും നോവലുകളും ഉപയോഗിക്കുന്ന സംഭരണ സ്ഥലം</string>
+    <string name="manage_downloads_clean_read">വായിച്ച അധ്യായങ്ങൾ നീക്കം ചെയ്യുക</string>
+    <string name="manage_downloads_clean_read_parts">വായിച്ച അധ്യായങ്ങളും ഭാഗങ്ങളും നീക്കം ചെയ്യുക</string>
+    <string name="manage_downloads_delete_all">എല്ലാം ഇല്ലാതാക്കുക</string>
+    <string name="manage_downloads_search_hint">ഡൗൺലോഡുകളിൽ തിരയുക</string>
+    <string name="manage_downloads_filter_all">എല്ലാം</string>
+    <string name="manage_downloads_sort_oldest">പഴയത് ആദ്യം</string>
+    <string name="manage_downloads_sort_largest">വലുത്</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">തിരഞ്ഞെടുക്കുക</string>
+    <string name="manage_downloads_select_all">എല്ലാം തിരഞ്ഞെടുക്കുക</string>
+    <string name="manage_downloads_deselect_all">എല്ലാം ഒഴിവാക്കുക</string>
+    <string name="manage_downloads_select_item">%1$s തിരഞ്ഞെടുക്കുക</string>
+    <string name="manage_downloads_delete_item">%1$s ഇല്ലാതാക്കുക</string>
+    <string name="manage_downloads_no_match_title">പൊരുത്തപ്പെടുന്ന ഡൗൺലോഡുകളൊന്നുമില്ല</string>
+    <string name="manage_downloads_no_match_summary">മറ്റൊരു തിരച്ചിൽ അല്ലെങ്കിൽ തരം പരീക്ഷിക്കുക.</string>
+    <string name="manage_downloads_show_everything">എല്ലാ ഡൗൺലോഡുകളും കാണിക്കുക</string>
+    <string name="manage_downloads_full_book_file">മുഴുവൻ പുസ്തക ഫയൽ</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d വായിച്ചു</string>
+    <string name="manage_downloads_manage_chapters">അധ്യായങ്ങൾ നിയന്ത്രിക്കുക</string>
+    <string name="manage_downloads_manage_parts">ഭാഗങ്ങൾ നിയന്ത്രിക്കുക</string>
+    <string name="manage_downloads_show_book_file">പുസ്തക ഫയൽ കാണിക്കുക</string>
+    <string name="manage_downloads_to_free">%1$s ഒഴിവാക്കാനുണ്ട്</string>
+    <string name="manage_downloads_clear_selection">തിരഞ്ഞെടുക്കൽ മായ്ക്കുക</string>
+    <string name="manage_downloads_delete_manga_title">മാംഗ ഇല്ലാതാക്കണോ?</string>
+    <string name="manage_downloads_delete_novel_title">നോവൽ ഇല്ലാതാക്കണോ?</string>
+    <string name="manage_downloads_delete_book_title">പുസ്തകം ഇല്ലാതാക്കണോ?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” ഈ ഉപകരണത്തിൽ നിന്ന് നീക്കം ചെയ്യപ്പെടും, %2$s സ്ഥലം ഒഴിവാകും. ഇത് പഴയപടിയാക്കാനാകില്ല.</string>
+    <string name="manage_downloads_delete_all_title">എല്ലാ ഡൗൺലോഡുകളും ഇല്ലാതാക്കണോ?</string>
+    <string name="manage_downloads_delete_all_manga_title">ഡൗൺലോഡ് ചെയ്ത എല്ലാ മാംഗയും ഇല്ലാതാക്കണോ?</string>
+    <string name="manage_downloads_delete_all_books_title">ഡൗൺലോഡ് ചെയ്ത എല്ലാ പുസ്തകങ്ങളും നോവലുകളും ഇല്ലാതാക്കണോ?</string>
+    <string name="manage_downloads_select_read">വായിച്ചവ തിരഞ്ഞെടുക്കുക</string>
+    <string name="manage_downloads_oldest_half">ഏറ്റവും പഴയ പകുതി</string>
+    <string name="manage_downloads_selected_of">%2$d-ൽ %1$d തിരഞ്ഞെടുത്തു</string>
+    <string name="manage_downloads_no_chapters">ഈ ഡൗൺലോഡിൽ പ്രത്യേക അധ്യായങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</string>
+    <string name="manage_downloads_no_parts">ഈ ഡൗൺലോഡിൽ പ്രത്യേക ഭാഗങ്ങളൊന്നും കണ്ടെത്തിയില്ല.</string>
+    <string name="manage_downloads_single_file_summary">ഈ പുസ്തകം ഒരൊറ്റ ഫയലായാണ് സംഭരിച്ചിരിക്കുന്നത്, അതിനാൽ മുഴുവനായേ ഇല്ലാതാക്കാനാകൂ.</string>
+    <string name="manage_downloads_delete_entire_manga">മാംഗ മുഴുവൻ ഇല്ലാതാക്കുക</string>
+    <string name="manage_downloads_delete_entire_novel">നോവൽ മുഴുവൻ ഇല്ലാതാക്കുക</string>
+    <string name="manage_downloads_pick_chapters">ഇല്ലാതാക്കേണ്ട അധ്യായങ്ങൾ തിരഞ്ഞെടുക്കുക</string>
+    <string name="manage_downloads_pick_parts">ഇല്ലാതാക്കേണ്ട ഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക</string>
+    <string name="manage_downloads_deleting">ഇല്ലാതാക്കുന്നു…</string>
+    <string name="manage_downloads_delete_failed">തിരഞ്ഞെടുത്ത ഡൗൺലോഡുകൾ ഇല്ലാതാക്കാനായില്ല</string>
+    <string name="manage_downloads_deleted_item">“%1$s” ഇല്ലാതാക്കി · %2$s ഒഴിവായി</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s” ഇല്ലാതാക്കാനായില്ല</string>
+    <string name="manage_downloads_nothing_to_clean">വൃത്തിയാക്കാൻ വായിച്ചവയൊന്നുമില്ല</string>
+    <string name="manage_downloads_clean_failed">വായിച്ച അധ്യായങ്ങൾ നീക്കം ചെയ്യാനായില്ല</string>
+    <string name="manage_downloads_delete_chapters_failed">തിരഞ്ഞെടുത്ത അധ്യായങ്ങൾ ഇല്ലാതാക്കാനായില്ല</string>
+    <string name="manage_downloads_delete_parts_failed">തിരഞ്ഞെടുത്ത ഭാഗങ്ങൾ ഇല്ലാതാക്കാനായില്ല</string>
+    <string name="book_parts">ഭാഗങ്ങൾ</string>
+    <string name="book_format">പുസ്തകം</string>
+    <string name="single_book_file">മുഴുവൻ പുസ്തകം</string>
+    <string name="part_d_of_d">%2$d-ൽ ഭാഗം %1$d</string>
+    <string name="no_book_parts">ഭാഗങ്ങളില്ല</string>
+    <string name="book_parts_all">എല്ലാ ഭാഗങ്ങളും</string>
+    <string name="delete_book">പുസ്തകം ഇല്ലാതാക്കുക</string>
+    <string name="save_book">പുസ്തകം / നോവൽ സംരക്ഷിക്കുക</string>
+    <string name="saved_book">സംരക്ഷിച്ച പുസ്തകം</string>
+    <string name="this_book">ഈ പുസ്തകം</string>
+    <string name="download_option_whole_book">മുഴുവൻ പുസ്തകം / നോവൽ</string>
+    <string name="download_option_all_parts">എല്ലാ ഭാഗങ്ങളും (%s)</string>
+    <string name="book_parts_selection_hint">ഡൗൺലോഡ് ചെയ്യാനായി പ്രത്യേക ഭാഗങ്ങൾ തിരഞ്ഞെടുക്കാൻ ലിസ്റ്റിലെ ഒരു ഭാഗം അമർത്തിപ്പിടിക്കുക</string>
+    <string name="delete_read_parts">വായിച്ച ഭാഗങ്ങൾ ഇല്ലാതാക്കുക</string>
+    <string name="no_parts_deleted">ഭാഗങ്ങളൊന്നും ഇല്ലാതാക്കിയില്ല</string>
+    <string name="parts_will_removed_background">തിരഞ്ഞെടുത്ത ഭാഗങ്ങൾ പശ്ചാത്തലത്തിൽ നീക്കം ചെയ്യപ്പെടും</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d ഡൗൺലോഡ്</item>
+        <item quantity="other">%1$d ഡൗൺലോഡുകൾ</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d തിരഞ്ഞെടുത്തു</item>
+        <item quantity="other">%1$d തിരഞ്ഞെടുത്തു</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">%1$d മാംഗ ഇല്ലാതാക്കണോ?</item>
+        <item quantity="other">%1$d മാംഗകൾ ഇല്ലാതാക്കണോ?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">%1$d പുസ്തകമോ നോവലോ ഇല്ലാതാക്കണോ?</item>
+        <item quantity="other">%1$d പുസ്തകങ്ങളും നോവലുകളും ഇല്ലാതാക്കണോ?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">%1$d ഡൗൺലോഡ് ഇല്ലാതാക്കണോ?</item>
+        <item quantity="other">%1$d ഡൗൺലോഡുകൾ ഇല്ലാതാക്കണോ?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d ഡൗൺലോഡ് ഈ ഉപകരണത്തിൽ നിന്ന് നീക്കം ചെയ്യപ്പെടും, %2$s സ്ഥലം ഒഴിവാകും. ഇത് പഴയപടിയാക്കാനാകില്ല.</item>
+        <item quantity="other">%1$d ഡൗൺലോഡുകൾ ഈ ഉപകരണത്തിൽ നിന്ന് നീക്കം ചെയ്യപ്പെടും, %2$s സ്ഥലം ഒഴിവാകും. ഇത് പഴയപടിയാക്കാനാകില്ല.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$d അധ്യായം ഇല്ലാതാക്കുക</item>
+        <item quantity="other">%1$d അധ്യായങ്ങൾ ഇല്ലാതാക്കുക</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$d ഭാഗം ഇല്ലാതാക്കുക</item>
+        <item quantity="other">%1$d ഭാഗങ്ങൾ ഇല്ലാതാക്കുക</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d മാംഗ ഇല്ലാതാക്കി · %2$s ഒഴിവായി</item>
+        <item quantity="other">%1$d മാംഗകൾ ഇല്ലാതാക്കി · %2$s ഒഴിവായി</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d പുസ്തകമോ നോവലോ ഇല്ലാതാക്കി · %2$s ഒഴിവായി</item>
+        <item quantity="other">%1$d പുസ്തകങ്ങളും നോവലുകളും ഇല്ലാതാക്കി · %2$s ഒഴിവായി</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d ഡൗൺലോഡ് ഇല്ലാതാക്കി · %2$s ഒഴിവായി</item>
+        <item quantity="other">%1$d ഡൗൺലോഡുകൾ ഇല്ലാതാക്കി · %2$s ഒഴിവായി</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d എണ്ണം ഇല്ലാതാക്കാനായില്ല</item>
+        <item quantity="other">%1$d എണ്ണം ഇല്ലാതാക്കാനായില്ല</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">വായിച്ച %1$d അധ്യായം നീക്കം ചെയ്തു</item>
+        <item quantity="other">വായിച്ച %1$d അധ്യായങ്ങൾ നീക്കം ചെയ്തു</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">വായിച്ച %1$d അധ്യായമോ ഭാഗമോ നീക്കം ചെയ്തു</item>
+        <item quantity="other">വായിച്ച %1$d അധ്യായങ്ങളും ഭാഗങ്ങളും നീക്കം ചെയ്തു</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d അധ്യായം ഇല്ലാതാക്കി · %2$s ഒഴിവായി</item>
+        <item quantity="other">%1$d അധ്യായങ്ങൾ ഇല്ലാതാക്കി · %2$s ഒഴിവായി</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d ഭാഗം ഇല്ലാതാക്കി · %2$s ഒഴിവായി</item>
+        <item quantity="other">%1$d ഭാഗങ്ങൾ ഇല്ലാതാക്കി · %2$s ഒഴിവായി</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d ഭാഗം</item>
+        <item quantity="other">%1$d ഭാഗങ്ങൾ</item>
+    </plurals>
 </resources>

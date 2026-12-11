@@ -15,6 +15,8 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.model.isNsfw
+import org.koitharu.kotatsu.core.model.isTextContent
+import org.koitharu.kotatsu.core.model.unwrap
 import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
@@ -68,6 +70,7 @@ class DiscoverRepository @Inject constructor(
 	private val communitySource: CommunitySuggestionsSource,
 	private val profiles: ReaderProfiles,
 	private val dismissals: DiscoverDismissals,
+	private val textReaders: TextReaders,
 ) {
 
 	/** Every row asks the same few sites, which should not see that as a burst. */
@@ -78,13 +81,31 @@ class DiscoverRepository @Inject constructor(
 
 	private val sourcesLock = Mutex()
 
-	@Volatile
-	private var sources: Timed<List<MangaSource>>? = null
+	/** The sources to ask, for each type picked on the screen (none picked is the empty name). */
+	private val sources = ConcurrentHashMap<String, Timed<List<MangaSource>>>()
 
 	private val blacklist: TagsBlacklist
 		get() = TagsBlacklist(settings.suggestionsTagsBlacklist, TAG_MATCH_THRESHOLD)
 
-	suspend fun hasSources(): Boolean = sourcesRepository.getEnabledSources().isNotEmpty()
+	suspend fun hasSources(): Boolean {
+		val readsText = readsText()
+		return sourcesRepository.getEnabledSources().any { TextReading.usesSource(it.contentTypeOrNull(), null, readsText) }
+	}
+
+	/** The type chips: what is always there, and novels and books too for a reader who reads them. */
+	suspend fun getExploreTypes(): List<ContentType> {
+		if (!readsText()) {
+			return TextReading.COMIC_TYPES
+		}
+		return runCatchingCancellable {
+			TextReading.exploreTypes(true, sourcesRepository.getEnabledSources().mapNotNullTo(HashSet()) { it.contentTypeOrNull() })
+		}.onFailure { it.printStackTraceDebug() }.getOrDefault(TextReading.COMIC_TYPES)
+	}
+
+	private suspend fun readsText(): Boolean =
+		runCatchingCancellable { textReaders.readsText() }.onFailure { it.printStackTraceDebug() }.getOrDefault(false)
+
+	private fun MangaSource.contentTypeOrNull(): ContentType? = (unwrap() as? ParserMangaSource)?.contentType
 
 	/** What the reader reads most first, then the genres everyone looks for. */
 	suspend fun getGenres(): List<String> {
@@ -110,7 +131,8 @@ class DiscoverRepository @Inject constructor(
 	/** Asks for everything again, however recently it was fetched. */
 	fun invalidate() {
 		profiles.invalidate()
-		sources = null
+		textReaders.invalidate()
+		sources.clear()
 		charts.clear()
 	}
 
@@ -131,7 +153,7 @@ class DiscoverRepository @Inject constructor(
 			val ranks = coroutineScope {
 				val chart = async { chartRanks() }
 				coroutineScope {
-					for (source in chartSources().take(MAX_CATEGORY_SOURCES)) {
+					for (source in chartSources(type).take(MAX_CATEGORY_SOURCES)) {
 						launch {
 							val list = fetchCategory(source, category, type, known)
 							if (list.isEmpty()) return@launch
@@ -179,10 +201,10 @@ class DiscoverRepository @Inject constructor(
 			.getOrDefault(emptyList())
 			.filterNot { (manga, progress) ->
 				manga.isLocal || manga.isNsfw() || DiscoverRanking.isAdult(manga) ||
-					SuggestionRanking.isDropped(progress.percent, progress.updatedAt, now)
+					SuggestionRanking.isDropped(progress.percent, progress.updatedAt, now, progress.chaptersCount)
 			}
 			.mapIndexed { index, (manga, progress) ->
-				SeedCandidate(manga, DiscoverRanking.tagsOf(manga), SuggestionRanking.seedWeight(index, progress.percent, isFavourite = false, pagesRead = pagesRead[manga.id] ?: 0))
+				SeedCandidate(manga, DiscoverRanking.tagsOf(manga), SuggestionRanking.seedWeight(index, progress.percent, isFavourite = false, pagesRead = pagesRead[manga.id] ?: 0, chapters = progress.chaptersCount))
 			}
 		val picks = SuggestionRanking.pickSeeds(candidates, MAX_LIKE_POOL)
 		if (picks.isEmpty()) {
@@ -209,7 +231,7 @@ class DiscoverRepository @Inject constructor(
 			coroutineScope {
 				val chart = async { chartWorks(window).filter { DiscoverRanking.fits(it, filter) } }
 				val semaphore = Semaphore(MAX_PARALLELISM)
-				chartSources().map { source ->
+				chartSources(filter.type).map { source ->
 					launch {
 						semaphore.withPermit {
 							fetchSourceChart(source, window, filter)?.let { sourceChart ->
@@ -252,7 +274,7 @@ class DiscoverRepository @Inject constructor(
 			val mutex = Mutex()
 			coroutineScope {
 				val semaphore = Semaphore(MAX_PARALLELISM)
-				for (source in chartSources()) {
+				for (source in chartSources(filter.type)) {
 					launch {
 						semaphore.withPermit {
 							val list = fetchNewest(source, filter) ?: return@withPermit
@@ -280,9 +302,11 @@ class DiscoverRepository @Inject constructor(
 		val list = runCatchingCancellable { suggestions.getTopList(MAX_FOR_YOU * 4) }
 			.onFailure { it.printStackTraceDebug() }
 			.getOrDefault(emptyList())
-		return list.applyReaderFilters().asSequence()
+		val readsText = readsText()
+		// Stored while they read text, and not wanted by someone who has stopped
+		return list.filter { readsText || !it.isTextContent() }.applyReaderFilters().asSequence()
 			.filter { DiscoverRanking.matchesGenre(it, filter.genre) }
-			.filter { DiscoverRanking.matchesType(it, filter.type, (it.source as? ParserMangaSource)?.contentType) }
+			.filter { DiscoverRanking.matchesType(it, filter.type, (it.source.unwrap() as? ParserMangaSource)?.contentType) }
 			.take(MAX_FOR_YOU)
 			.toList()
 	}
@@ -529,19 +553,25 @@ class DiscoverRepository @Inject constructor(
 	 * parsers' default, which also covers mixed catalogues, so that alone counts as an answer for manga.
 	 */
 	private fun MangaSource.servesOnly(type: ContentType): Boolean {
-		val own = (this as? ParserMangaSource)?.contentType ?: return false
-		return own == type
+		return DiscoverRanking.servesOnly(this, type)
 	}
 
-	/** The sources the reader actually reads on first: what is there is what they would open anyway. */
-	private suspend fun chartSources(): List<MangaSource> = sourcesLock.withLock {
-		sources?.takeIf { it.isYoungerThan(SOURCES_MAX_AGE_MS) }?.value?.let { return it }
-		val enabled = sourcesRepository.getEnabledSources().filterNot { it.isNsfw() }
+	/**
+	 * The sources the reader actually reads on first: what is there is what they would open anyway. Novel and book
+	 * sources are among them only for a reader who reads novels and books, and are all there is for their own chips.
+	 */
+	private suspend fun chartSources(type: ContentType?): List<MangaSource> = sourcesLock.withLock {
+		val key = type?.name.orEmpty()
+		sources[key]?.takeIf { it.isYoungerThan(SOURCES_MAX_AGE_MS) }?.value?.let { return it }
+		val readsText = readsText()
+		val enabled = sourcesRepository.getEnabledSources().filter {
+			!it.isNsfw() && TextReading.usesSource(it.contentTypeOrNull(), type, readsText)
+		}
 		val used = runCatchingCancellable { history.getPopularSources(MAX_SOURCES) }.getOrDefault(emptyList())
 		// By name: enabled sources come wrapped with their settings, so they never equal the plain ones from history
 		val enabledByName = enabled.associateBy { it.name }
 		(used.mapNotNull { enabledByName[it.name] } + enabled).distinctBy { it.name }.take(MAX_SOURCES)
-			.also { sources = if (it.isEmpty()) null else Timed(it) }
+			.also { if (it.isEmpty()) sources.remove(key) else sources[key] = Timed(it) }
 	}
 
 	/**

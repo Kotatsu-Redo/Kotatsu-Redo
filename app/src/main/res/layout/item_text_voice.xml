@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	style="@style/Widget.Material3.CardView.Filled"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:layout_marginHorizontal="12dp"
+	android:layout_marginVertical="1dp"
+	android:clickable="true"
+	android:focusable="true"
+	app:cardBackgroundColor="@android:color/transparent"
+	app:cardCornerRadius="16dp">
+
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical"
+		android:minHeight="56dp"
+		android:orientation="horizontal"
+		android:paddingHorizontal="12dp">
+
+		<com.google.android.material.radiobutton.MaterialRadioButton
+			android:id="@+id/radio"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:clickable="false"
+			android:focusable="false"
+			android:importantForAccessibility="no"
+			android:minWidth="0dp"
+			android:minHeight="0dp" />
+
+		<LinearLayout
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginVertical="8dp"
+			android:layout_marginStart="8dp"
+			android:layout_weight="1"
+			android:orientation="vertical">
+
+			<TextView
+				android:id="@+id/text_name"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:ellipsize="end"
+				android:singleLine="true"
+				android:textAppearance="?textAppearanceBodyLarge"
+				tools:text="Daniel" />
+
+			<TextView
+				android:id="@+id/text_detail"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:ellipsize="end"
+				android:singleLine="true"
+				android:textAppearance="?textAppearanceBodySmall"
+				android:textColor="?colorOnSurfaceVariant"
+				android:visibility="gone"
+				tools:text="Warm storyteller"
+				tools:visibility="visible" />
+
+		</LinearLayout>
+
+		<TextView
+			android:id="@+id/badge"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="8dp"
+			android:background="@drawable/bg_text_pill"
+			android:singleLine="true"
+			android:textAppearance="?textAppearanceLabelSmall"
+			android:textColor="?colorOnSecondaryContainer"
+			android:visibility="gone"
+			tools:text="M5"
+			tools:visibility="visible" />
+
+	</LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

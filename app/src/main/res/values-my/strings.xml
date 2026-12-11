@@ -32,4 +32,149 @@
     <string name="search">ရှာဖွေ</string>
     <string name="search_manga">Manga ကိုရှာမည်</string>
     <string name="manga_downloading_">Donwload လုပ်နေ…</string>
+
+    <string name="manage_downloaded_content">ဒေါင်းလုဒ်လုပ်ထားသည်များ စီမံခန့်ခွဲမည်</string>
+    <string name="manage_downloaded_content_summary">ဒေါင်းလုဒ်လုပ်ထားသော မန်ဂါ၊ စာအုပ်နှင့် ဝတ္ထုများကို ကြည့်ရှု၊ စီစဉ်ပြီး ရှင်းလင်းပါ</string>
+    <string name="manage_downloads_scanning">ဒေါင်းလုဒ်လုပ်ထားသည်များကို စစ်ဆေးနေသည်…</string>
+    <string name="manage_downloads_empty_title">ဒေါင်းလုဒ်လုပ်ထားသည် မရှိပါ</string>
+    <string name="manage_downloads_empty_summary">ဒေါင်းလုဒ်လုပ်ထားသော မန်ဂါ၊ စာအုပ်နှင့် ဝတ္ထုများကို ဤနေရာတွင် မြင်ရမည်ဖြစ်ပြီး နေရာယူထားသည်များကို ကြည့်ရှုဖယ်ရှားနိုင်ပါသည်။</string>
+    <string name="manage_downloads_hero_label">ဤစက်တွင် ဒေါင်းလုဒ်လုပ်ထားသည်</string>
+    <string name="manage_downloads_type_manga">မန်ဂါ</string>
+    <string name="manage_downloads_type_books">စာအုပ်နှင့် ဝတ္ထုများ</string>
+    <string name="manage_downloads_type_novel">ဝတ္ထု</string>
+    <string name="manage_downloads_type_book">စာအုပ်</string>
+    <string name="manage_downloads_type_book_format">%1$s စာအုပ်</string>
+    <string name="manage_downloads_storage_split">မန်ဂါနှင့် စာအုပ်၊ ဝတ္ထုများ အသုံးပြုထားသော သိုလှောင်မှုနေရာ</string>
+    <string name="manage_downloads_clean_read">ဖတ်ပြီးသား အခန်းများ ရှင်းလင်းမည်</string>
+    <string name="manage_downloads_clean_read_parts">ဖတ်ပြီးသား အခန်းနှင့် အပိုင်းများ ရှင်းလင်းမည်</string>
+    <string name="manage_downloads_delete_all">အားလုံးဖျက်မည်</string>
+    <string name="manage_downloads_search_hint">ဒေါင်းလုဒ်များ ရှာဖွေမည်</string>
+    <string name="manage_downloads_filter_all">အားလုံး</string>
+    <string name="manage_downloads_sort_oldest">အဟောင်းဆုံးအရင်</string>
+    <string name="manage_downloads_sort_largest">အကြီးဆုံး</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">ရွေးချယ်မည်</string>
+    <string name="manage_downloads_select_all">အားလုံးရွေးမည်</string>
+    <string name="manage_downloads_deselect_all">ရွေးချယ်မှုအားလုံး ဖြုတ်မည်</string>
+    <string name="manage_downloads_select_item">%1$s ကို ရွေးမည်</string>
+    <string name="manage_downloads_delete_item">%1$s ကို ဖျက်မည်</string>
+    <string name="manage_downloads_no_match_title">ကိုက်ညီသော ဒေါင်းလုဒ် မရှိပါ</string>
+    <string name="manage_downloads_no_match_summary">အခြားရှာဖွေမှု သို့မဟုတ် အမျိုးအစားကို စမ်းကြည့်ပါ။</string>
+    <string name="manage_downloads_show_everything">ဒေါင်းလုဒ်အားလုံး ပြမည်</string>
+    <string name="manage_downloads_full_book_file">စာအုပ်အပြည့် ဖိုင်</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d ဖတ်ပြီး</string>
+    <string name="manage_downloads_manage_chapters">အခန်းများ စီမံမည်</string>
+    <string name="manage_downloads_manage_parts">အပိုင်းများ စီမံမည်</string>
+    <string name="manage_downloads_show_book_file">စာအုပ်ဖိုင် ပြမည်</string>
+    <string name="manage_downloads_to_free">%1$s နေရာလွတ်မည်</string>
+    <string name="manage_downloads_clear_selection">ရွေးချယ်မှု ရှင်းမည်</string>
+    <string name="manage_downloads_delete_manga_title">မန်ဂါကို ဖျက်မည်လား?</string>
+    <string name="manage_downloads_delete_novel_title">ဝတ္ထုကို ဖျက်မည်လား?</string>
+    <string name="manage_downloads_delete_book_title">စာအုပ်ကို ဖျက်မည်လား?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” ကို ဤစက်မှ ဖယ်ရှားမည်ဖြစ်ပြီး %2$s နေရာလွတ်လာမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။</string>
+    <string name="manage_downloads_delete_all_title">ဒေါင်းလုဒ်အားလုံး ဖျက်မည်လား?</string>
+    <string name="manage_downloads_delete_all_manga_title">ဒေါင်းလုဒ်လုပ်ထားသော မန်ဂါအားလုံး ဖျက်မည်လား?</string>
+    <string name="manage_downloads_delete_all_books_title">ဒေါင်းလုဒ်လုပ်ထားသော စာအုပ်နှင့် ဝတ္ထုအားလုံး ဖျက်မည်လား?</string>
+    <string name="manage_downloads_select_read">ဖတ်ပြီးသား ရွေးမည်</string>
+    <string name="manage_downloads_oldest_half">အဟောင်းဆုံး တစ်ဝက်</string>
+    <string name="manage_downloads_selected_of">%2$d ခုအနက် %1$d ခု ရွေးထားသည်</string>
+    <string name="manage_downloads_no_chapters">ဤဒေါင်းလုဒ်တွင် သီးခြားအခန်းများ မတွေ့ပါ။</string>
+    <string name="manage_downloads_no_parts">ဤဒေါင်းလုဒ်တွင် သီးခြားအပိုင်းများ မတွေ့ပါ။</string>
+    <string name="manage_downloads_single_file_summary">ဤစာအုပ်ကို ဖိုင်တစ်ခုတည်းအဖြစ် သိမ်းထားသောကြောင့် တစ်အုပ်လုံးသာ ဖျက်နိုင်ပါသည်။</string>
+    <string name="manage_downloads_delete_entire_manga">မန်ဂါတစ်ခုလုံး ဖျက်မည်</string>
+    <string name="manage_downloads_delete_entire_novel">ဝတ္ထုတစ်ခုလုံး ဖျက်မည်</string>
+    <string name="manage_downloads_pick_chapters">ဖျက်မည့် အခန်းများ ရွေးပါ</string>
+    <string name="manage_downloads_pick_parts">ဖျက်မည့် အပိုင်းများ ရွေးပါ</string>
+    <string name="manage_downloads_deleting">ဖျက်နေသည်…</string>
+    <string name="manage_downloads_delete_failed">ရွေးချယ်ထားသော ဒေါင်းလုဒ်များကို ဖျက်၍မရပါ</string>
+    <string name="manage_downloads_deleted_item">“%1$s” ကို ဖျက်ပြီး · %2$s လွတ်သွားသည်</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s” ကို ဖျက်၍မရပါ</string>
+    <string name="manage_downloads_nothing_to_clean">ရှင်းလင်းရန် ဖတ်ပြီးသား မရှိပါ</string>
+    <string name="manage_downloads_clean_failed">ဖတ်ပြီးသား အခန်းများကို ရှင်းလင်း၍မရပါ</string>
+    <string name="manage_downloads_delete_chapters_failed">ရွေးချယ်ထားသော အခန်းများကို ဖျက်၍မရပါ</string>
+    <string name="manage_downloads_delete_parts_failed">ရွေးချယ်ထားသော အပိုင်းများကို ဖျက်၍မရပါ</string>
+    <string name="book_parts">အပိုင်းများ</string>
+    <string name="book_format">စာအုပ်</string>
+    <string name="single_book_file">စာအုပ်အပြည့်</string>
+    <string name="part_d_of_d">%2$d ပိုင်း၏ အပိုင်း %1$d</string>
+    <string name="no_book_parts">အပိုင်း မရှိပါ</string>
+    <string name="book_parts_all">အပိုင်းအားလုံး</string>
+    <string name="delete_book">စာအုပ် ဖျက်မည်</string>
+    <string name="save_book">စာအုပ် / ဝတ္ထု သိမ်းမည်</string>
+    <string name="saved_book">သိမ်းထားသော စာအုပ်</string>
+    <string name="this_book">ဤစာအုပ်</string>
+    <string name="download_option_whole_book">စာအုပ် / ဝတ္ထု တစ်ခုလုံး</string>
+    <string name="download_option_all_parts">အပိုင်းအားလုံး (%s)</string>
+    <string name="book_parts_selection_hint">ဒေါင်းလုဒ်လုပ်ရန် သတ်မှတ်ထားသော အပိုင်းများကို ရွေးချယ်ရန် စာရင်းထဲရှိ အပိုင်းတစ်ခုကို ဖိထားပါ</string>
+    <string name="delete_read_parts">ဖတ်ပြီးသား အပိုင်းများ ဖျက်မည်</string>
+    <string name="no_parts_deleted">မည်သည့်အပိုင်းမျှ မဖျက်ပါ</string>
+    <string name="parts_will_removed_background">ရွေးချယ်ထားသော အပိုင်းများကို နောက်ကွယ်တွင် ဖယ်ရှားပါမည်</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">ဒေါင်းလုဒ် %1$d ခု</item>
+        <item quantity="other">ဒေါင်းလုဒ် %1$d ခု</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d ခု ရွေးထားသည်</item>
+        <item quantity="other">%1$d ခု ရွေးထားသည်</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">မန်ဂါ %1$d ခု ဖျက်မည်လား?</item>
+        <item quantity="other">မန်ဂါ %1$d ခု ဖျက်မည်လား?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">စာအုပ် သို့မဟုတ် ဝတ္ထု %1$d ခု ဖျက်မည်လား?</item>
+        <item quantity="other">စာအုပ်နှင့် ဝတ္ထု %1$d ခု ဖျက်မည်လား?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">ဒေါင်းလုဒ် %1$d ခု ဖျက်မည်လား?</item>
+        <item quantity="other">ဒေါင်းလုဒ် %1$d ခု ဖျက်မည်လား?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">ဒေါင်းလုဒ် %1$d ခုကို ဤစက်မှ ဖယ်ရှားမည်ဖြစ်ပြီး %2$s နေရာလွတ်လာမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။</item>
+        <item quantity="other">ဒေါင်းလုဒ် %1$d ခုကို ဤစက်မှ ဖယ်ရှားမည်ဖြစ်ပြီး %2$s နေရာလွတ်လာမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">အခန်း %1$d ခန်း ဖျက်မည်</item>
+        <item quantity="other">အခန်း %1$d ခန်း ဖျက်မည်</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">အပိုင်း %1$d ပိုင်း ဖျက်မည်</item>
+        <item quantity="other">အပိုင်း %1$d ပိုင်း ဖျက်မည်</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">မန်ဂါ %1$d ခု ဖျက်ပြီး · %2$s လွတ်သွားသည်</item>
+        <item quantity="other">မန်ဂါ %1$d ခု ဖျက်ပြီး · %2$s လွတ်သွားသည်</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">စာအုပ် သို့မဟုတ် ဝတ္ထု %1$d ခု ဖျက်ပြီး · %2$s လွတ်သွားသည်</item>
+        <item quantity="other">စာအုပ်နှင့် ဝတ္ထု %1$d ခု ဖျက်ပြီး · %2$s လွတ်သွားသည်</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">ဒေါင်းလုဒ် %1$d ခု ဖျက်ပြီး · %2$s လွတ်သွားသည်</item>
+        <item quantity="other">ဒေါင်းလုဒ် %1$d ခု ဖျက်ပြီး · %2$s လွတ်သွားသည်</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d ခုကို ဖျက်၍မရပါ</item>
+        <item quantity="other">%1$d ခုကို ဖျက်၍မရပါ</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">ဖတ်ပြီးသား အခန်း %1$d ခန်း ရှင်းလင်းပြီး</item>
+        <item quantity="other">ဖတ်ပြီးသား အခန်း %1$d ခန်း ရှင်းလင်းပြီး</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">ဖတ်ပြီးသား အခန်း သို့မဟုတ် အပိုင်း %1$d ခု ရှင်းလင်းပြီး</item>
+        <item quantity="other">ဖတ်ပြီးသား အခန်းနှင့် အပိုင်း %1$d ခု ရှင်းလင်းပြီး</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">အခန်း %1$d ခန်း ဖျက်ပြီး · %2$s လွတ်သွားသည်</item>
+        <item quantity="other">အခန်း %1$d ခန်း ဖျက်ပြီး · %2$s လွတ်သွားသည်</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">အပိုင်း %1$d ပိုင်း ဖျက်ပြီး · %2$s လွတ်သွားသည်</item>
+        <item quantity="other">အပိုင်း %1$d ပိုင်း ဖျက်ပြီး · %2$s လွတ်သွားသည်</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d ပိုင်း</item>
+        <item quantity="other">%1$d ပိုင်း</item>
+    </plurals>
 </resources>

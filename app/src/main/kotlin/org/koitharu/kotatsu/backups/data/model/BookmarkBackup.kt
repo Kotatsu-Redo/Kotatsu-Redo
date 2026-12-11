@@ -9,7 +9,7 @@ import org.koitharu.kotatsu.parsers.util.mapToSet
 @Serializable
 class BookmarkBackup(
 	@SerialName("manga") val manga: MangaBackup,
-	@SerialName("tags") val tags: Set<TagBackup>,
+	@SerialName("tags") val tags: Set<TagBackup> = emptySet(),
 	@SerialName("bookmarks") val bookmarks: List<Bookmark>,
 ) {
 

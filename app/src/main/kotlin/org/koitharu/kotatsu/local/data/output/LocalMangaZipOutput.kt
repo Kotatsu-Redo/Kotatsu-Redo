@@ -72,15 +72,21 @@ class LocalMangaZipOutput(
 
 	override suspend fun flushChapter(chapter: MangaChapter): Boolean = false
 
+	override suspend fun discardChapter(chapter: MangaChapter) = Unit
+
 	override suspend fun finish() = mutex.withLock {
 		runInterruptible(Dispatchers.IO) {
 			output.use { output ->
 				output.put(ENTRY_NAME_INDEX, index.toString())
 				output.finish()
 			}
+			DownloadIntegrity.verifyZipArchive(
+				file = output.file,
+				minEntries = 1,
+				requireEntry = ENTRY_NAME_INDEX,
+			)
+			DownloadIntegrity.replaceFileAtomically(output.file, rootFile)
 		}
-		rootFile.deleteAwait()
-		output.file.renameTo(rootFile)
 		Unit
 	}
 
@@ -155,9 +161,13 @@ class LocalMangaZipOutput(
 						}
 						subject.output.finish()
 						subject.output.close()
-						subject.rootFile.delete()
-						subject.output.file.renameTo(subject.rootFile)
 					}
+					DownloadIntegrity.verifyZipArchive(
+						file = subject.output.file,
+						minEntries = 1,
+						requireEntry = ENTRY_NAME_INDEX,
+					)
+					DownloadIntegrity.replaceFileAtomically(subject.output.file, subject.rootFile)
 				} catch (e: Throwable) {
 					subject.closeQuietly()
 					try {

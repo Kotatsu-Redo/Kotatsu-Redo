@@ -30,6 +30,7 @@ import org.koitharu.kotatsu.core.os.OpenDocumentTreeHelper
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.util.MimeTypes
 import org.koitharu.kotatsu.core.util.ext.isFileUri
+import org.koitharu.kotatsu.local.data.input.pdf.PdfAddress
 import org.koitharu.kotatsu.core.util.ext.isZipUri
 import org.koitharu.kotatsu.core.util.ext.toFileNameSafe
 import org.koitharu.kotatsu.core.util.ext.toFileOrNull
@@ -118,6 +119,10 @@ class PageSaveHelper @AssistedInject constructor(
 	}
 
 	private suspend fun getPageExtension(url: Uri, fileUri: Uri): String {
+		// A page of a PDF is drawn into a PNG, whatever the file it comes from is called
+		if (PdfAddress.isPdfAddress(url.toString())) {
+			return "png"
+		}
 		val name = requireNotNull(
 			if (url.isZipUri()) {
 				url.fragment?.substringAfterLast(File.separatorChar)

@@ -25,6 +25,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -42,7 +43,9 @@ import okio.use
 import org.jetbrains.annotations.Blocking
 import org.koitharu.kotatsu.core.LocalizedAppContext
 import org.koitharu.kotatsu.core.exceptions.resolve.CaptchaAutoResolveCoordinator
+import org.koitharu.kotatsu.core.exceptions.TextPageNotSupportedException
 import org.koitharu.kotatsu.core.image.BitmapDecoderCompat
+import org.koitharu.kotatsu.core.model.isTextPageUrl
 import org.koitharu.kotatsu.core.network.CommonHeaders
 import org.koitharu.kotatsu.core.network.MangaHttpClient
 import org.koitharu.kotatsu.core.network.imageproxy.ImageProxyInterceptor
@@ -70,9 +73,12 @@ import org.koitharu.kotatsu.core.util.ext.toMimeType
 import org.koitharu.kotatsu.core.util.ext.use
 import org.koitharu.kotatsu.core.util.ext.withProgress
 import org.koitharu.kotatsu.core.util.progress.ProgressDeferred
+import org.koitharu.kotatsu.core.zip.ZipFilePool
 import org.koitharu.kotatsu.download.ui.worker.DownloadSlowdownDispatcher
 import org.koitharu.kotatsu.local.data.LocalStorageCache
 import org.koitharu.kotatsu.local.data.PageCache
+import org.koitharu.kotatsu.local.data.input.pdf.PdfAddress
+import org.koitharu.kotatsu.local.data.input.pdf.PdfPageRenderer
 import org.koitharu.kotatsu.parsers.model.MangaPage
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.util.requireBody
@@ -82,7 +88,6 @@ import org.koitharu.kotatsu.reader.ui.pager.ReaderPage
 import java.io.File
 import java.util.LinkedList
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.zip.ZipFile
 import javax.inject.Inject
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
@@ -102,6 +107,7 @@ class PageLoader @Inject constructor(
 	val imageHider: ImageHider,
 	private val preloader: PagePreloader,
 	val animatedPages: AnimatedPages,
+	private val pdfRenderer: PdfPageRenderer,
 ) {
 
 	val loaderScope = lifecycle.lifecycleScope + InternalErrorHandler() + Dispatchers.Default
@@ -125,6 +131,13 @@ class PageLoader @Inject constructor(
 	private val counter = AtomicInteger(0)
 	private var prefetchQueueLimit = PREFETCH_LIMIT_DEFAULT // TODO adaptive
 	private val edgeDetector = EdgeDetector(context)
+	private var predecodeJob: Job? = null
+
+	init {
+		lifecycle.addOnClearedListener {
+			DecodedPageCache.clear()
+		}
+	}
 
 	fun isPrefetchApplicable(): Boolean {
 		return repository is CachingMangaRepository
@@ -306,7 +319,7 @@ class PageLoader @Inject constructor(
 
 	private suspend fun decodeWhole(uri: Uri): Bitmap = runInterruptible(Dispatchers.IO) {
 		if (uri.isZipUri()) {
-			ZipFile(uri.schemeSpecificPart).use { zip ->
+			ZipFilePool.withZip(requireNotNull(uri.schemeSpecificPart)) { zip ->
 				val entry = zip.getEntry(uri.fragment)
 				context.ensureRamAtLeast(entry.size * 2)
 				zip.getInputStream(entry).use {
@@ -330,7 +343,51 @@ class PageLoader @Inject constructor(
 		return getRepository(page.source).getPageUrl(page)
 	}
 
+	/**
+	 * Pre-decodes the next 1–2 already-available pages (local CBZ/files or disk-cached online pages)
+	 * into [DecodedPageCache] so swiping forward renders immediately with zero decode stutter.
+	 * Never initiates network downloads.
+	 */
+	@AnyThread
+	fun predecodeAhead(pages: List<ReaderPage>, config: Bitmap.Config) {
+		predecodeJob?.cancel()
+		if (pages.isEmpty() || context.isPowerSaveMode() || isLowRam()) {
+			return
+		}
+		val count = if (context.ramAvailable >= FileSize.MEGABYTES.convert(PREDECODE_TWO_PAGES_MIN_RAM_MB, FileSize.BYTES)) {
+			2
+		} else {
+			1
+		}
+		val targets = pages.take(count)
+		predecodeJob = loaderScope.launch(Dispatchers.IO) {
+			for (readerPage in targets) {
+				val mangaPage = readerPage.toMangaPage()
+				val uri = resolveLocalOrCachedUri(mangaPage) ?: continue
+				DecodedPageCache.predecode(context, uri, config)
+			}
+		}
+	}
+
+	private suspend fun resolveLocalOrCachedUri(page: MangaPage): Uri? {
+		synchronized(tasks) {
+			tasks[page.id]?.takeIf { it.isValid() }?.getCompletionResultOrNull()?.getOrNull()
+		}?.let { return it }
+		val url = runCatchingCancellable { getPageUrl(page) }.getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+		if (isTextPageUrl(url) || PdfAddress.isPdfAddress(url)) return null
+		cache.get(url)?.let { return it.toUri() }
+		val uri = url.toUri()
+		return when {
+			uri.isZipUri() -> if (uri.scheme == URI_SCHEME_ZIP) uri else uri.buildUpon().scheme(URI_SCHEME_ZIP).build()
+			uri.isFileUri() -> uri
+			else -> null
+		}
+	}
+
 	suspend fun invalidate(clearCache: Boolean) {
+		predecodeJob?.cancel()
+		predecodeJob = null
+		DecodedPageCache.clear()
 		synchronized(tasks) {
 			tasks.clear()
 		}
@@ -440,6 +497,13 @@ class PageLoader @Inject constructor(
 	): Uri {
 		val pageUrl = getPageUrl(page)
 		check(pageUrl.isNotBlank()) { "Cannot obtain full image url for $page" }
+		// Before the cache and the download: the text must not end up in the image cache or be decoded as an image
+		if (isTextPageUrl(pageUrl)) {
+			throw TextPageNotSupportedException("Text pages need the text reader, not the image reader: $pageUrl")
+		}
+		if (PdfAddress.isPdfAddress(pageUrl)) {
+			return loadPdfPage(pageUrl, skipCache)
+		}
 		if (!skipCache) {
 			preloader.awaitDownload(pageUrl)
 			cache.get(pageUrl)?.let { return decodeIfAvif(it.toUri()) }
@@ -465,6 +529,23 @@ class PageLoader @Inject constructor(
 				}
 				decodeIfAvif(file.toUri())
 			}
+		}
+	}
+
+	/**
+	 * A page of a PDF is drawn here, once, and kept in the page cache as a PNG: lossless, so that small text stays
+	 * sharp when zoomed, and the cache already keeps images in that format. Cheaper formats would blur the text of
+	 * exactly the pages (scans, documents) where a PDF is wanted.
+	 */
+	private suspend fun loadPdfPage(pageUrl: String, skipCache: Boolean): Uri {
+		val (file, index) = requireNotNull(PdfAddress.parse(pageUrl)) { "Bad PDF page address $pageUrl" }
+		// The address only names the file: another document saved under the same name must not show the old pages
+		val key = "$pageUrl@${file.lastModified()}:${file.length()}"
+		if (!skipCache) {
+			cache.get(key)?.let { return it.toUri() }
+		}
+		return pdfRenderer.render(file, index).use { bitmap ->
+			cache.set(key, bitmap).toUri()
 		}
 	}
 
@@ -496,7 +577,7 @@ class PageLoader @Inject constructor(
 
 	private fun Deferred<Uri>.isValid(): Boolean {
 		return getCompletionResultOrNull()?.map { uri ->
-			uri.exists() && uri.isTargetNotEmpty()
+			uri.isValidTarget()
 		}?.getOrDefault(false) != false
 	}
 
@@ -514,6 +595,7 @@ class PageLoader @Inject constructor(
 		private const val PREFETCH_LIMIT_DEFAULT = 6
 		private const val ONISAGA_PREFETCH_LIMIT = 5
 		private const val PREFETCH_MIN_RAM_MB = 80L
+		private const val PREDECODE_TWO_PAGES_MIN_RAM_MB = 512L
 
 		/** No address starts like this, so the first frame of a page is never taken for the page. */
 		private const val STILL_KEY_PREFIX = "still:"
@@ -528,22 +610,15 @@ class PageLoader @Inject constructor(
 
 
 		@Blocking
-		private fun Uri.exists(): Boolean = when {
-			isFileUri() -> toFile().exists()
-			isZipUri() -> {
-				val file = File(requireNotNull(schemeSpecificPart))
-				file.exists() && ZipFile(file).use { it.getEntry(fragment) != null }
+		private fun Uri.isValidTarget(): Boolean = when {
+			isFileUri() -> {
+				val file = toFile()
+				file.exists() && file.isNotEmpty()
 			}
-
-			else -> false
-		}
-
-		@Blocking
-		private fun Uri.isTargetNotEmpty(): Boolean = when {
-			isFileUri() -> toFile().isNotEmpty()
 			isZipUri() -> {
-				val file = File(requireNotNull(schemeSpecificPart))
-				file.exists() && ZipFile(file).use { (it.getEntry(fragment)?.size ?: 0L) != 0L }
+				val path = schemeSpecificPart ?: return false
+				val entry = fragment ?: return false
+				ZipFilePool.entrySize(path, entry) > 0L
 			}
 
 			else -> false

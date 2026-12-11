@@ -897,4 +897,149 @@
     <string name="source_replacement_summary_sources">使用的图源</string>
     <string name="source_replacement_summary_mix">替换图源分布</string>
     <string name="source_replacement_summary_source_item">%1$s · %2$d</string>
+
+    <string name="manage_downloaded_content">管理已下载内容</string>
+    <string name="manage_downloaded_content_summary">浏览、排序并清理已下载的漫画、书籍和小说</string>
+    <string name="manage_downloads_scanning">正在扫描已下载内容…</string>
+    <string name="manage_downloads_empty_title">暂无已下载内容</string>
+    <string name="manage_downloads_empty_summary">已下载的漫画、书籍和小说会显示在这里，方便您查看占用空间并进行清理。</string>
+    <string name="manage_downloads_hero_label">此设备已下载</string>
+    <string name="manage_downloads_type_manga">漫画</string>
+    <string name="manage_downloads_type_books">书籍与小说</string>
+    <string name="manage_downloads_type_novel">小说</string>
+    <string name="manage_downloads_type_book">书籍</string>
+    <string name="manage_downloads_type_book_format">%1$s 书籍</string>
+    <string name="manage_downloads_storage_split">漫画与书籍、小说占用的存储空间</string>
+    <string name="manage_downloads_clean_read">清理已读章节</string>
+    <string name="manage_downloads_clean_read_parts">清理已读章节与部分</string>
+    <string name="manage_downloads_delete_all">全部删除</string>
+    <string name="manage_downloads_search_hint">搜索下载内容</string>
+    <string name="manage_downloads_filter_all">全部</string>
+    <string name="manage_downloads_sort_oldest">最早优先</string>
+    <string name="manage_downloads_sort_largest">体积最大</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">选择</string>
+    <string name="manage_downloads_select_all">全选</string>
+    <string name="manage_downloads_deselect_all">取消全选</string>
+    <string name="manage_downloads_select_item">选择 %1$s</string>
+    <string name="manage_downloads_delete_item">删除 %1$s</string>
+    <string name="manage_downloads_no_match_title">没有匹配的下载内容</string>
+    <string name="manage_downloads_no_match_summary">请尝试其他搜索词或类型。</string>
+    <string name="manage_downloads_show_everything">显示所有下载内容</string>
+    <string name="manage_downloads_full_book_file">完整书籍文件</string>
+    <string name="manage_downloads_read_suffix">%1$s · 已读 %2$d</string>
+    <string name="manage_downloads_manage_chapters">管理章节</string>
+    <string name="manage_downloads_manage_parts">管理部分</string>
+    <string name="manage_downloads_show_book_file">显示书籍文件</string>
+    <string name="manage_downloads_to_free">可释放 %1$s</string>
+    <string name="manage_downloads_clear_selection">清除选择</string>
+    <string name="manage_downloads_delete_manga_title">删除漫画？</string>
+    <string name="manage_downloads_delete_novel_title">删除小说？</string>
+    <string name="manage_downloads_delete_book_title">删除书籍？</string>
+    <string name="manage_downloads_delete_item_message">“%1$s”将从此设备中移除，释放 %2$s 空间。此操作无法撤销。</string>
+    <string name="manage_downloads_delete_all_title">删除所有下载内容？</string>
+    <string name="manage_downloads_delete_all_manga_title">删除所有已下载的漫画？</string>
+    <string name="manage_downloads_delete_all_books_title">删除所有已下载的书籍与小说？</string>
+    <string name="manage_downloads_select_read">选择已读</string>
+    <string name="manage_downloads_oldest_half">最早的一半</string>
+    <string name="manage_downloads_selected_of">已选 %1$d/%2$d</string>
+    <string name="manage_downloads_no_chapters">在此下载中未找到独立章节。</string>
+    <string name="manage_downloads_no_parts">在此下载中未找到独立部分。</string>
+    <string name="manage_downloads_single_file_summary">此书籍以单个文件形式存储，因此只能整体删除。</string>
+    <string name="manage_downloads_delete_entire_manga">删除整部漫画</string>
+    <string name="manage_downloads_delete_entire_novel">删除整部小说</string>
+    <string name="manage_downloads_pick_chapters">选择要删除的章节</string>
+    <string name="manage_downloads_pick_parts">选择要删除的部分</string>
+    <string name="manage_downloads_deleting">正在删除…</string>
+    <string name="manage_downloads_delete_failed">无法删除所选的下载内容</string>
+    <string name="manage_downloads_deleted_item">已删除“%1$s” · 释放 %2$s</string>
+    <string name="manage_downloads_delete_item_failed">无法删除“%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">没有可清理的已读内容</string>
+    <string name="manage_downloads_clean_failed">无法清理已读章节</string>
+    <string name="manage_downloads_delete_chapters_failed">无法删除所选章节</string>
+    <string name="manage_downloads_delete_parts_failed">无法删除所选部分</string>
+    <string name="book_parts">部分</string>
+    <string name="book_format">书籍</string>
+    <string name="single_book_file">整本书籍</string>
+    <string name="part_d_of_d">第 %1$d 部分，共 %2$d 部分</string>
+    <string name="no_book_parts">暂无部分</string>
+    <string name="book_parts_all">所有部分</string>
+    <string name="delete_book">删除书籍</string>
+    <string name="save_book">保存书籍 / 小说</string>
+    <string name="saved_book">已保存书籍</string>
+    <string name="this_book">此书籍</string>
+    <string name="download_option_whole_book">整本书籍 / 小说</string>
+    <string name="download_option_all_parts">所有部分 (%s)</string>
+    <string name="book_parts_selection_hint">长按列表中的某一部分即可选择特定部分进行下载</string>
+    <string name="delete_read_parts">删除已读部分</string>
+    <string name="no_parts_deleted">没有部分被删除</string>
+    <string name="parts_will_removed_background">所选部分将在后台删除</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d 项下载</item>
+        <item quantity="other">%1$d 项下载</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">已选择 %1$d 项</item>
+        <item quantity="other">已选择 %1$d 项</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">删除 %1$d 部漫画？</item>
+        <item quantity="other">删除 %1$d 部漫画？</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">删除 %1$d 本书籍或小说？</item>
+        <item quantity="other">删除 %1$d 本书籍与小说？</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">删除 %1$d 项下载？</item>
+        <item quantity="other">删除 %1$d 项下载？</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d 项下载将从此设备中移除，释放 %2$s 空间。此操作无法撤销。</item>
+        <item quantity="other">%1$d 项下载将从此设备中移除，释放 %2$s 空间。此操作无法撤销。</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">删除 %1$d 个章节</item>
+        <item quantity="other">删除 %1$d 个章节</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">删除 %1$d 个部分</item>
+        <item quantity="other">删除 %1$d 个部分</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">已删除 %1$d 部漫画 · 释放 %2$s</item>
+        <item quantity="other">已删除 %1$d 部漫画 · 释放 %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">已删除 %1$d 本书籍或小说 · 释放 %2$s</item>
+        <item quantity="other">已删除 %1$d 本书籍与小说 · 释放 %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">已删除 %1$d 项下载 · 释放 %2$s</item>
+        <item quantity="other">已删除 %1$d 项下载 · 释放 %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">有 %1$d 项无法删除</item>
+        <item quantity="other">有 %1$d 项无法删除</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">已清理 %1$d 个已读章节</item>
+        <item quantity="other">已清理 %1$d 个已读章节</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">已清理 %1$d 个已读章节或部分</item>
+        <item quantity="other">已清理 %1$d 个已读章节与部分</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">已删除 %1$d 个章节 · 释放 %2$s</item>
+        <item quantity="other">已删除 %1$d 个章节 · 释放 %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">已删除 %1$d 个部分 · 释放 %2$s</item>
+        <item quantity="other">已删除 %1$d 个部分 · 释放 %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d 个部分</item>
+        <item quantity="other">%1$d 个部分</item>
+    </plurals>
 </resources>

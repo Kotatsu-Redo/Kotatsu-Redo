@@ -53,16 +53,16 @@ class DetailsLoadUseCase @Inject constructor(
             "Cannot resolve intent $intent"
         }
         val override = mangaDataRepository.getOverride(manga.id)
-        emit(
-            MangaDetails(
-                manga = manga,
-                localManga = null,
-                override = override,
-                description = manga.description?.parseAsHtml(withImages = false),
-                isLoaded = false,
-            ),
-        )
         if (manga.isLocal) {
+            emit(
+                MangaDetails(
+                    manga = manga,
+                    localManga = null,
+                    override = override,
+                    description = manga.description?.parseAsHtml(withImages = false),
+                    isLoaded = false,
+                ),
+            )
             loadLocal(manga, override, force)
         } else {
             loadRemote(manga, override, force)
@@ -118,8 +118,10 @@ class DetailsLoadUseCase @Inject constructor(
     }
 
     /**
-     * Load remote manga + saved one if available
-     * Throw network errors after loading local manga only
+     * Load remote manga + saved one if available.
+     * Local downloaded copies are checked before the first emission so the reader always opens
+     * downloaded chapters from device storage instead of re-fetching pages over the network.
+     * Throw network errors after emitting local/cached manga only.
      */
     private suspend fun FlowCollector<MangaDetails>.loadRemote(
         manga: Manga,
@@ -130,17 +132,15 @@ class DetailsLoadUseCase @Inject constructor(
             getDetails(manga, force)
         }
         val localManga = localMangaRepository.findSavedManga(manga, withDetails = true)
-        if (localManga != null) {
-            emit(
-                MangaDetails(
-                    manga = manga,
-                    localManga = localManga,
-                    override = override,
-                    description = localManga.manga.description?.parseAsHtml(withImages = true),
-                    isLoaded = false,
-                ),
-            )
-        }
+        emit(
+            MangaDetails(
+                manga = manga,
+                localManga = localManga,
+                override = override,
+                description = (localManga?.manga?.description ?: manga.description)?.parseAsHtml(withImages = false),
+                isLoaded = false,
+            ),
+        )
         val remoteDetails = remoteDeferred.await().getOrThrow()
         val mangaDetails = MangaDetails(
             manga = remoteDetails,

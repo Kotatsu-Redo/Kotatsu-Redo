@@ -24,7 +24,19 @@ abstract class ScrobblingDao {
 	@Query("DELETE FROM scrobblings WHERE scrobbler = :scrobbler AND manga_id = :mangaId")
 	abstract suspend fun delete(scrobbler: Int, mangaId: Long)
 
-	@Query("SELECT * FROM scrobblings ORDER BY scrobbler LIMIT :limit OFFSET :offset")
+	@Query("DELETE FROM scrobblings WHERE scrobbler = :scrobbler")
+	abstract suspend fun deleteAllForScrobbler(scrobbler: Int)
+
+	@Query("DELETE FROM scrobblings WHERE id < 0 OR scrobbler = 99")
+	abstract suspend fun deleteTestModeRates()
+
+	@Query("SELECT manga_id FROM scrobblings WHERE scrobbler = :scrobbler")
+	abstract suspend fun findLinkedMangaIds(scrobbler: Int): List<Long>
+
+	@Query("SELECT target_id FROM scrobblings WHERE scrobbler = :scrobbler")
+	abstract suspend fun findLinkedTargetIds(scrobbler: Int): List<Long>
+
+	@Query("SELECT * FROM scrobblings WHERE id >= 0 AND scrobbler != 99 ORDER BY scrobbler LIMIT :limit OFFSET :offset")
 	protected abstract suspend fun findAll(offset: Int, limit: Int): List<ScrobblingEntity>
 
 	fun dumpEnabled(): Flow<ScrobblingEntity> = flow {

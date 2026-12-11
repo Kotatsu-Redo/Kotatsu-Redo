@@ -101,7 +101,7 @@ class SettingsLayoutTest {
 			"enabled", "telemetry", "account", "nickname", "server", "recovery", "export", "delete", "intro",
 			"search_history_clear", "updates_feed_clear", "thumbs_cache_clear", "pages_cache_clear", "http_cache_clear",
 			"manga_data_clear", "cookies_clear", "webview_clear", "chapters_clear", "chapters_clear_auto",
-			"discord_rpc", "discord_token", "discord_rpc_skip_nsfw",
+			"discord_rpc", "discord_status", "discord_rpc_skip_nsfw",
 			"local_manga_dirs", "local_storage", "downloads_format", "downloads_metered_network", "ignore_dose",
 			"pages_dir", "pages_dir_ask", "storage_usage", "prefetch_content", "pages_preload", "proxy", "doh",
 			"images_proxy_2", "ssl_bypass", "no_offline",

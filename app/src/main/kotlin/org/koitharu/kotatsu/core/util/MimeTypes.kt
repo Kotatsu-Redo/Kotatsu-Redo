@@ -23,6 +23,11 @@ object MimeTypes {
 	private const val EXTENSION_AVIF = "avif"
 	val AVIF = MimeType("image/avif")
 
+	// A downloaded novel chapter is stored as an HTML document; the entry must really end in .html whatever the
+	// platform's table says, as the reader recognises text pages by their extension
+	private const val EXTENSION_HTML = "html"
+	val HTML = MimeType("text/html")
+
 	fun getMimeTypeFromExtension(fileName: String): MimeType? {
 		val extension = getNormalizedExtension(fileName) ?: return null
 		if (extension == EXTENSION_JXL) {
@@ -45,6 +50,9 @@ object MimeTypes {
 		}
 		if (mimeType == AVIF) {
 			return EXTENSION_AVIF
+		}
+		if (mimeType == HTML) {
+			return EXTENSION_HTML
 		}
 		return MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType?.toString() ?: return null)?.nullIfEmpty()
 	}

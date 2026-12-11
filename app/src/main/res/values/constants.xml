@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<string name="url_github" translatable="false">https://github.com/Kotatsu-Redo/Kotatsu-Redo</string>
+	<string name="url_download" translatable="false">https://github.com/Kotatsu-Redo/Kotatsu-Redo/releases/latest</string>
 	<string name="url_discord" translatable="false">https://discord.gg/sfPJSQNxfW</string>
 	<string name="url_weblate" translatable="false">https://hosted.weblate.org/engage/kotatsu</string>
 	<string name="url_user_manual" translatable="false">https://kotatsu.app/manuals/guides/getting-started/</string>
@@ -13,6 +14,9 @@
 	<string name="mal_clientId" translatable="false">6cd8e6349e9a36bc1fc1ab97703c9fd1</string>
 	<string name="kitsu_clientId" translatable="false">dd031b32d2f56c990b1425efe6c42ad847e7fe3ab46bf1299f05ecd856bdb7dd</string>
 	<string name="kitsu_clientSecret" translatable="false">54d7307928f63414defd96399fc31ba847961ceaecef3a5fd93144e960c0e151</string>
+	<string name="comick_clientId" translatable="false">eGUzQOGBVsiLOBuxvaoRUjqxtuMUEosL</string>
+	<string name="mangabaka_clientId" translatable="false">VZzxpGpiTTcjWfrpkXkevOrdUKEvUVGm</string>
+	<string name="hardcover_clientId" translatable="false">e7006c34-19cd-485d-9d71-f32bd4e4d55f</string>
     <string name="sync_authority_favourites">io.github.kotatsuredo.kotatsu.favourites</string>
     <string name="sync_authority_history">io.github.kotatsuredo.kotatsu.history</string>
 	<string name="tg_backup_bot_name" translatable="false">kotatsu_backup_bot</string>

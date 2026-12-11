@@ -856,4 +856,149 @@
     <string name="chapters_load_failed">Gagal memuatkan senarai bab</string>
     <string name="telegram_integration">Telegram integrasi</string>
     <string name="test_parser">Ujian manga sumber</string>
+
+    <string name="manage_downloaded_content">Urus kandungan dimuat turun</string>
+    <string name="manage_downloaded_content_summary">Semak imbas, isih dan bersihkan manga, buku dan novel yang dimuat turun</string>
+    <string name="manage_downloads_scanning">Mengimbas kandungan dimuat turun…</string>
+    <string name="manage_downloads_empty_title">Tiada kandungan dimuat turun</string>
+    <string name="manage_downloads_empty_summary">Manga, buku dan novel yang dimuat turun akan dipaparkan di sini supaya anda dapat melihat apa yang menggunakan ruang dan membebaskannya.</string>
+    <string name="manage_downloads_hero_label">Dimuat turun pada peranti ini</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Buku &amp; novel</string>
+    <string name="manage_downloads_type_novel">Novel</string>
+    <string name="manage_downloads_type_book">Buku</string>
+    <string name="manage_downloads_type_book_format">Buku %1$s</string>
+    <string name="manage_downloads_storage_split">Storan digunakan oleh manga dan oleh buku &amp; novel</string>
+    <string name="manage_downloads_clean_read">Bersihkan bab sudah dibaca</string>
+    <string name="manage_downloads_clean_read_parts">Bersihkan bab &amp; bahagian sudah dibaca</string>
+    <string name="manage_downloads_delete_all">Padam semua</string>
+    <string name="manage_downloads_search_hint">Cari muat turun</string>
+    <string name="manage_downloads_filter_all">Semua</string>
+    <string name="manage_downloads_sort_oldest">Paling lama dahulu</string>
+    <string name="manage_downloads_sort_largest">Terbesar</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Pilih</string>
+    <string name="manage_downloads_select_all">Pilih semua</string>
+    <string name="manage_downloads_deselect_all">Nyahpilih semua</string>
+    <string name="manage_downloads_select_item">Pilih %1$s</string>
+    <string name="manage_downloads_delete_item">Padam %1$s</string>
+    <string name="manage_downloads_no_match_title">Tiada muat turun yang sepadan</string>
+    <string name="manage_downloads_no_match_summary">Cuba carian atau jenis lain.</string>
+    <string name="manage_downloads_show_everything">Tunjuk semua muat turun</string>
+    <string name="manage_downloads_full_book_file">Fail buku penuh</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d dibaca</string>
+    <string name="manage_downloads_manage_chapters">Urus bab</string>
+    <string name="manage_downloads_manage_parts">Urus bahagian</string>
+    <string name="manage_downloads_show_book_file">Tunjuk fail buku</string>
+    <string name="manage_downloads_to_free">%1$s untuk dibebaskan</string>
+    <string name="manage_downloads_clear_selection">Kosongkan pilihan</string>
+    <string name="manage_downloads_delete_manga_title">Padam manga?</string>
+    <string name="manage_downloads_delete_novel_title">Padam novel?</string>
+    <string name="manage_downloads_delete_book_title">Padam buku?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” akan dibuang daripada peranti ini, membebaskan %2$s. Tindakan ini tidak boleh dibuat asal.</string>
+    <string name="manage_downloads_delete_all_title">Padam semua muat turun?</string>
+    <string name="manage_downloads_delete_all_manga_title">Padam semua manga yang dimuat turun?</string>
+    <string name="manage_downloads_delete_all_books_title">Padam semua buku &amp; novel yang dimuat turun?</string>
+    <string name="manage_downloads_select_read">Pilih sudah dibaca</string>
+    <string name="manage_downloads_oldest_half">Separuh paling lama</string>
+    <string name="manage_downloads_selected_of">%1$d daripada %2$d dipilih</string>
+    <string name="manage_downloads_no_chapters">Tiada bab berasingan ditemui dalam muat turun ini.</string>
+    <string name="manage_downloads_no_parts">Tiada bahagian berasingan ditemui dalam muat turun ini.</string>
+    <string name="manage_downloads_single_file_summary">Buku ini disimpan sebagai satu fail, jadi ia hanya boleh dipadamkan secara keseluruhan.</string>
+    <string name="manage_downloads_delete_entire_manga">Padam seluruh manga</string>
+    <string name="manage_downloads_delete_entire_novel">Padam seluruh novel</string>
+    <string name="manage_downloads_pick_chapters">Pilih bab untuk dipadam</string>
+    <string name="manage_downloads_pick_parts">Pilih bahagian untuk dipadam</string>
+    <string name="manage_downloads_deleting">Memadam…</string>
+    <string name="manage_downloads_delete_failed">Tidak dapat memadamkan muat turun yang dipilih</string>
+    <string name="manage_downloads_deleted_item">“%1$s” dipadam · %2$s dibebaskan</string>
+    <string name="manage_downloads_delete_item_failed">Tidak dapat memadamkan “%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Tiada yang sudah dibaca untuk dibersihkan</string>
+    <string name="manage_downloads_clean_failed">Tidak dapat membersihkan bab yang sudah dibaca</string>
+    <string name="manage_downloads_delete_chapters_failed">Tidak dapat memadamkan bab yang dipilih</string>
+    <string name="manage_downloads_delete_parts_failed">Tidak dapat memadamkan bahagian yang dipilih</string>
+    <string name="book_parts">Bahagian</string>
+    <string name="book_format">Buku</string>
+    <string name="single_book_file">Buku penuh</string>
+    <string name="part_d_of_d">Bahagian %1$d daripada %2$d</string>
+    <string name="no_book_parts">Tiada bahagian</string>
+    <string name="book_parts_all">Semua bahagian</string>
+    <string name="delete_book">Padam buku</string>
+    <string name="save_book">Simpan buku / novel</string>
+    <string name="saved_book">Buku disimpan</string>
+    <string name="this_book">Buku ini</string>
+    <string name="download_option_whole_book">Seluruh buku / novel</string>
+    <string name="download_option_all_parts">Semua bahagian (%s)</string>
+    <string name="book_parts_selection_hint">Tekan lama bahagian dalam senarai untuk memilih bahagian tertentu untuk dimuat turun</string>
+    <string name="delete_read_parts">Padam bahagian sudah dibaca</string>
+    <string name="no_parts_deleted">Tiada bahagian dipadam</string>
+    <string name="parts_will_removed_background">Bahagian yang dipilih akan dibuang di latar belakang</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d muat turun</item>
+        <item quantity="other">%1$d muat turun</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d dipilih</item>
+        <item quantity="other">%1$d dipilih</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Padam %1$d manga?</item>
+        <item quantity="other">Padam %1$d manga?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Padam %1$d buku atau novel?</item>
+        <item quantity="other">Padam %1$d buku &amp; novel?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Padam %1$d muat turun?</item>
+        <item quantity="other">Padam %1$d muat turun?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d muat turun akan dibuang daripada peranti ini, membebaskan %2$s. Tindakan ini tidak boleh dibuat asal.</item>
+        <item quantity="other">%1$d muat turun akan dibuang daripada peranti ini, membebaskan %2$s. Tindakan ini tidak boleh dibuat asal.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Padam %1$d bab</item>
+        <item quantity="other">Padam %1$d bab</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Padam %1$d bahagian</item>
+        <item quantity="other">Padam %1$d bahagian</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d manga dipadam · %2$s dibebaskan</item>
+        <item quantity="other">%1$d manga dipadam · %2$s dibebaskan</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d buku atau novel dipadam · %2$s dibebaskan</item>
+        <item quantity="other">%1$d buku &amp; novel dipadam · %2$s dibebaskan</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d muat turun dipadam · %2$s dibebaskan</item>
+        <item quantity="other">%1$d muat turun dipadam · %2$s dibebaskan</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d tidak dapat dipadamkan</item>
+        <item quantity="other">%1$d tidak dapat dipadamkan</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$d bab sudah dibaca dibersihkan</item>
+        <item quantity="other">%1$d bab sudah dibaca dibersihkan</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$d bab atau bahagian sudah dibaca dibersihkan</item>
+        <item quantity="other">%1$d bab &amp; bahagian sudah dibaca dibersihkan</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d bab dipadam · %2$s dibebaskan</item>
+        <item quantity="other">%1$d bab dipadam · %2$s dibebaskan</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d bahagian dipadam · %2$s dibebaskan</item>
+        <item quantity="other">%1$d bahagian dipadam · %2$s dibebaskan</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d bahagian</item>
+        <item quantity="other">%1$d bahagian</item>
+    </plurals>
 </resources>

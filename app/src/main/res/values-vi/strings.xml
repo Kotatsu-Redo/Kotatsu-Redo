@@ -878,4 +878,149 @@
     <string name="download_default_directory">Đường dẫn mặc định để tải truyện về thiết bị</string>
     <string name="private_app_directory_warning">Đường dẫn này với tất cả dữ liệu của ứng dụng sẽ bị xóa nếu bạn gỡ ứng dụng Kotatsu</string>
     <string name="available_pattern">Hiện có sẵn %1$s</string>
+
+    <string name="manage_downloaded_content">Quản lý nội dung đã tải xuống</string>
+    <string name="manage_downloaded_content_summary">Duyệt, sắp xếp và dọn dẹp manga, sách và tiểu thuyết đã tải xuống</string>
+    <string name="manage_downloads_scanning">Đang quét nội dung đã tải xuống…</string>
+    <string name="manage_downloads_empty_title">Không có nội dung đã tải xuống</string>
+    <string name="manage_downloads_empty_summary">Manga, sách và tiểu thuyết đã tải xuống sẽ xuất hiện tại đây để bạn biết mục nào đang chiếm dung lượng và giải phóng bộ nhớ.</string>
+    <string name="manage_downloads_hero_label">Đã tải xuống trên thiết bị này</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Sách &amp; tiểu thuyết</string>
+    <string name="manage_downloads_type_novel">Tiểu thuyết</string>
+    <string name="manage_downloads_type_book">Sách</string>
+    <string name="manage_downloads_type_book_format">Sách %1$s</string>
+    <string name="manage_downloads_storage_split">Dung lượng do manga và sách &amp; tiểu thuyết sử dụng</string>
+    <string name="manage_downloads_clean_read">Dọn các chương đã đọc</string>
+    <string name="manage_downloads_clean_read_parts">Dọn các chương &amp; phần đã đọc</string>
+    <string name="manage_downloads_delete_all">Xoá tất cả</string>
+    <string name="manage_downloads_search_hint">Tìm trong mục tải xuống</string>
+    <string name="manage_downloads_filter_all">Tất cả</string>
+    <string name="manage_downloads_sort_oldest">Cũ nhất trước</string>
+    <string name="manage_downloads_sort_largest">Lớn nhất</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Chọn</string>
+    <string name="manage_downloads_select_all">Chọn tất cả</string>
+    <string name="manage_downloads_deselect_all">Bỏ chọn tất cả</string>
+    <string name="manage_downloads_select_item">Chọn %1$s</string>
+    <string name="manage_downloads_delete_item">Xoá %1$s</string>
+    <string name="manage_downloads_no_match_title">Không có mục tải xuống phù hợp</string>
+    <string name="manage_downloads_no_match_summary">Hãy thử từ khoá hoặc loại khác.</string>
+    <string name="manage_downloads_show_everything">Hiển thị tất cả mục tải xuống</string>
+    <string name="manage_downloads_full_book_file">Tệp sách đầy đủ</string>
+    <string name="manage_downloads_read_suffix">%1$s · đã đọc %2$d</string>
+    <string name="manage_downloads_manage_chapters">Quản lý chương</string>
+    <string name="manage_downloads_manage_parts">Quản lý phần</string>
+    <string name="manage_downloads_show_book_file">Hiển thị tệp sách</string>
+    <string name="manage_downloads_to_free">Sẽ giải phóng %1$s</string>
+    <string name="manage_downloads_clear_selection">Xoá lựa chọn</string>
+    <string name="manage_downloads_delete_manga_title">Xoá manga?</string>
+    <string name="manage_downloads_delete_novel_title">Xoá tiểu thuyết?</string>
+    <string name="manage_downloads_delete_book_title">Xoá sách?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” sẽ bị xoá khỏi thiết bị này, giải phóng %2$s. Không thể hoàn tác thao tác này.</string>
+    <string name="manage_downloads_delete_all_title">Xoá tất cả mục tải xuống?</string>
+    <string name="manage_downloads_delete_all_manga_title">Xoá tất cả manga đã tải xuống?</string>
+    <string name="manage_downloads_delete_all_books_title">Xoá tất cả sách &amp; tiểu thuyết đã tải xuống?</string>
+    <string name="manage_downloads_select_read">Chọn mục đã đọc</string>
+    <string name="manage_downloads_oldest_half">Nửa cũ nhất</string>
+    <string name="manage_downloads_selected_of">Đã chọn %1$d / %2$d</string>
+    <string name="manage_downloads_no_chapters">Không tìm thấy chương riêng lẻ trong mục tải xuống này.</string>
+    <string name="manage_downloads_no_parts">Không tìm thấy phần riêng lẻ trong mục tải xuống này.</string>
+    <string name="manage_downloads_single_file_summary">Cuốn sách này được lưu dưới dạng một tệp duy nhất nên chỉ có thể xoá toàn bộ.</string>
+    <string name="manage_downloads_delete_entire_manga">Xoá toàn bộ manga</string>
+    <string name="manage_downloads_delete_entire_novel">Xoá toàn bộ tiểu thuyết</string>
+    <string name="manage_downloads_pick_chapters">Chọn chương để xoá</string>
+    <string name="manage_downloads_pick_parts">Chọn phần để xoá</string>
+    <string name="manage_downloads_deleting">Đang xoá…</string>
+    <string name="manage_downloads_delete_failed">Không thể xoá các mục tải xuống đã chọn</string>
+    <string name="manage_downloads_deleted_item">Đã xoá “%1$s” · giải phóng %2$s</string>
+    <string name="manage_downloads_delete_item_failed">Không thể xoá “%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Không có mục đã đọc nào để dọn dẹp</string>
+    <string name="manage_downloads_clean_failed">Không thể dọn các chương đã đọc</string>
+    <string name="manage_downloads_delete_chapters_failed">Không thể xoá các chương đã chọn</string>
+    <string name="manage_downloads_delete_parts_failed">Không thể xoá các phần đã chọn</string>
+    <string name="book_parts">Các phần</string>
+    <string name="book_format">Sách</string>
+    <string name="single_book_file">Toàn bộ sách</string>
+    <string name="part_d_of_d">Phần %1$d / %2$d</string>
+    <string name="no_book_parts">Không có phần nào</string>
+    <string name="book_parts_all">Tất cả các phần</string>
+    <string name="delete_book">Xoá sách</string>
+    <string name="save_book">Lưu sách / tiểu thuyết</string>
+    <string name="saved_book">Sách đã lưu</string>
+    <string name="this_book">Cuốn sách này</string>
+    <string name="download_option_whole_book">Toàn bộ sách / tiểu thuyết</string>
+    <string name="download_option_all_parts">Tất cả các phần (%s)</string>
+    <string name="book_parts_selection_hint">Nhấn giữ một phần trong danh sách để chọn các phần cụ thể cần tải xuống</string>
+    <string name="delete_read_parts">Xoá các phần đã đọc</string>
+    <string name="no_parts_deleted">Không có phần nào bị xoá</string>
+    <string name="parts_will_removed_background">Các phần đã chọn sẽ bị xoá dưới nền</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d mục tải xuống</item>
+        <item quantity="other">%1$d mục tải xuống</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">Đã chọn %1$d</item>
+        <item quantity="other">Đã chọn %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Xoá %1$d manga?</item>
+        <item quantity="other">Xoá %1$d manga?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Xoá %1$d sách hoặc tiểu thuyết?</item>
+        <item quantity="other">Xoá %1$d sách &amp; tiểu thuyết?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Xoá %1$d mục tải xuống?</item>
+        <item quantity="other">Xoá %1$d mục tải xuống?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d mục tải xuống sẽ bị xoá khỏi thiết bị này, giải phóng %2$s. Không thể hoàn tác thao tác này.</item>
+        <item quantity="other">%1$d mục tải xuống sẽ bị xoá khỏi thiết bị này, giải phóng %2$s. Không thể hoàn tác thao tác này.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Xoá %1$d chương</item>
+        <item quantity="other">Xoá %1$d chương</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Xoá %1$d phần</item>
+        <item quantity="other">Xoá %1$d phần</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Đã xoá %1$d manga · giải phóng %2$s</item>
+        <item quantity="other">Đã xoá %1$d manga · giải phóng %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Đã xoá %1$d sách hoặc tiểu thuyết · giải phóng %2$s</item>
+        <item quantity="other">Đã xoá %1$d sách &amp; tiểu thuyết · giải phóng %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Đã xoá %1$d mục tải xuống · giải phóng %2$s</item>
+        <item quantity="other">Đã xoá %1$d mục tải xuống · giải phóng %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">Không thể xoá %1$d mục</item>
+        <item quantity="other">Không thể xoá %1$d mục</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Đã dọn %1$d chương đã đọc</item>
+        <item quantity="other">Đã dọn %1$d chương đã đọc</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Đã dọn %1$d chương hoặc phần đã đọc</item>
+        <item quantity="other">Đã dọn %1$d chương &amp; phần đã đọc</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Đã xoá %1$d chương · giải phóng %2$s</item>
+        <item quantity="other">Đã xoá %1$d chương · giải phóng %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Đã xoá %1$d phần · giải phóng %2$s</item>
+        <item quantity="other">Đã xoá %1$d phần · giải phóng %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d phần</item>
+        <item quantity="other">%1$d phần</item>
+    </plurals>
 </resources>

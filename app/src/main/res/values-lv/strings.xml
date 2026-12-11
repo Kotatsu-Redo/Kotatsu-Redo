@@ -161,4 +161,149 @@
     <string name="captcha_solve">Risināt</string>
     <string name="clear_cookies">Attīrīt sīkdatnes</string>
     <string name="cookies_cleared">Visas sīkdatnes noņemtas</string>
+
+    <string name="manage_downloaded_content">Pārvaldīt lejupielādēto saturu</string>
+    <string name="manage_downloaded_content_summary">Pārlūkojiet, kārtojiet un iztīriet lejupielādēto mangu, grāmatas un romānus</string>
+    <string name="manage_downloads_scanning">Skenē lejupielādēto saturu…</string>
+    <string name="manage_downloads_empty_title">Nav lejupielādēta satura</string>
+    <string name="manage_downloads_empty_summary">Šeit tiek parādīta lejupielādētā manga, grāmatas un romāni, lai jūs redzētu, kas aizņem vietu, un varētu to atbrīvot.</string>
+    <string name="manage_downloads_hero_label">Lejupielādēts šajā ierīcē</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Grāmatas un romāni</string>
+    <string name="manage_downloads_type_novel">Romāns</string>
+    <string name="manage_downloads_type_book">Grāmata</string>
+    <string name="manage_downloads_type_book_format">%1$s grāmata</string>
+    <string name="manage_downloads_storage_split">Mangas un grāmatu un romānu aizņemtā vieta</string>
+    <string name="manage_downloads_clean_read">Iztīrīt izlasītās nodaļas</string>
+    <string name="manage_downloads_clean_read_parts">Iztīrīt izlasītās nodaļas un daļas</string>
+    <string name="manage_downloads_delete_all">Dzēst visu</string>
+    <string name="manage_downloads_search_hint">Meklēt lejupielādēs</string>
+    <string name="manage_downloads_filter_all">Visi</string>
+    <string name="manage_downloads_sort_oldest">Vispirms vecākie</string>
+    <string name="manage_downloads_sort_largest">Lielākie</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Atlasīt</string>
+    <string name="manage_downloads_select_all">Atlasīt visu</string>
+    <string name="manage_downloads_deselect_all">Noņemt visu atlasi</string>
+    <string name="manage_downloads_select_item">Atlasīt %1$s</string>
+    <string name="manage_downloads_delete_item">Dzēst %1$s</string>
+    <string name="manage_downloads_no_match_title">Nav atbilstošu lejupielāžu</string>
+    <string name="manage_downloads_no_match_summary">Izmēģiniet citu meklēšanu vai veidu.</string>
+    <string name="manage_downloads_show_everything">Rādīt visas lejupielādes</string>
+    <string name="manage_downloads_full_book_file">Pilns grāmatas fails</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d izlasītas</string>
+    <string name="manage_downloads_manage_chapters">Pārvaldīt nodaļas</string>
+    <string name="manage_downloads_manage_parts">Pārvaldīt daļas</string>
+    <string name="manage_downloads_show_book_file">Rādīt grāmatas failu</string>
+    <string name="manage_downloads_to_free">Atbrīvos %1$s</string>
+    <string name="manage_downloads_clear_selection">Notīrīt atlasi</string>
+    <string name="manage_downloads_delete_manga_title">Dzēst mangu?</string>
+    <string name="manage_downloads_delete_novel_title">Dzēst romānu?</string>
+    <string name="manage_downloads_delete_book_title">Dzēst grāmatu?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” tiks noņemts no šīs ierīces, atbrīvojot %2$s. Šo darbību nevar atsaukt.</string>
+    <string name="manage_downloads_delete_all_title">Dzēst visas lejupielādes?</string>
+    <string name="manage_downloads_delete_all_manga_title">Dzēst visu lejupielādēto mangu?</string>
+    <string name="manage_downloads_delete_all_books_title">Dzēst visas lejupielādētās grāmatas un romānus?</string>
+    <string name="manage_downloads_select_read">Atlasīt izlasītos</string>
+    <string name="manage_downloads_oldest_half">Vecākā puse</string>
+    <string name="manage_downloads_selected_of">Atlasīti %1$d no %2$d</string>
+    <string name="manage_downloads_no_chapters">Šajā lejupielādē netika atrastas atsevišķas nodaļas.</string>
+    <string name="manage_downloads_no_parts">Šajā lejupielādē netika atrastas atsevišķas daļas.</string>
+    <string name="manage_downloads_single_file_summary">Šī grāmata tiek glabāta kā viens fails, tāpēc to var dzēst tikai kopumā.</string>
+    <string name="manage_downloads_delete_entire_manga">Dzēst visu mangu</string>
+    <string name="manage_downloads_delete_entire_novel">Dzēst visu romānu</string>
+    <string name="manage_downloads_pick_chapters">Atlasiet dzēšamās nodaļas</string>
+    <string name="manage_downloads_pick_parts">Atlasiet dzēšamās daļas</string>
+    <string name="manage_downloads_deleting">Dzēš…</string>
+    <string name="manage_downloads_delete_failed">Neizdevās dzēst atlasītās lejupielādes</string>
+    <string name="manage_downloads_deleted_item">Dzēsts “%1$s” · atbrīvots %2$s</string>
+    <string name="manage_downloads_delete_item_failed">Neizdevās dzēst “%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Nav izlasīta satura, ko iztīrīt</string>
+    <string name="manage_downloads_clean_failed">Neizdevās iztīrīt izlasītās nodaļas</string>
+    <string name="manage_downloads_delete_chapters_failed">Neizdevās dzēst atlasītās nodaļas</string>
+    <string name="manage_downloads_delete_parts_failed">Neizdevās dzēst atlasītās daļas</string>
+    <string name="book_parts">Daļas</string>
+    <string name="book_format">Grāmata</string>
+    <string name="single_book_file">Pilna grāmata</string>
+    <string name="part_d_of_d">%1$d. daļa no %2$d</string>
+    <string name="no_book_parts">Nav daļu</string>
+    <string name="book_parts_all">Visas daļas</string>
+    <string name="delete_book">Dzēst grāmatu</string>
+    <string name="save_book">Saglabāt grāmatu / romānu</string>
+    <string name="saved_book">Saglabāta grāmata</string>
+    <string name="this_book">Šī grāmata</string>
+    <string name="download_option_whole_book">Visa grāmata / romāns</string>
+    <string name="download_option_all_parts">Visas daļas (%s)</string>
+    <string name="book_parts_selection_hint">Turiet nospiestu daļu sarakstā, lai atlasītu konkrētas daļas lejupielādei</string>
+    <string name="delete_read_parts">Dzēst izlasītās daļas</string>
+    <string name="no_parts_deleted">Neviena daļa netika dzēsta</string>
+    <string name="parts_will_removed_background">Atlasītās daļas tiks noņemtas fonā</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d lejupielāde</item>
+        <item quantity="other">%1$d lejupielādes</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">Atlasīts %1$d</item>
+        <item quantity="other">Atlasīti %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Dzēst %1$d mangu?</item>
+        <item quantity="other">Dzēst %1$d mangas?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Dzēst %1$d grāmatu vai romānu?</item>
+        <item quantity="other">Dzēst %1$d grāmatas un romānus?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Dzēst %1$d lejupielādi?</item>
+        <item quantity="other">Dzēst %1$d lejupielādes?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d lejupielāde tiks noņemta no šīs ierīces, atbrīvojot %2$s. Šo darbību nevar atsaukt.</item>
+        <item quantity="other">%1$d lejupielādes tiks noņemtas no šīs ierīces, atbrīvojot %2$s. Šo darbību nevar atsaukt.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Dzēst %1$d nodaļu</item>
+        <item quantity="other">Dzēst %1$d nodaļas</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Dzēst %1$d daļu</item>
+        <item quantity="other">Dzēst %1$d daļas</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Dzēsta %1$d manga · atbrīvots %2$s</item>
+        <item quantity="other">Dzēstas %1$d mangas · atbrīvots %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Dzēsta %1$d grāmata vai romāns · atbrīvots %2$s</item>
+        <item quantity="other">Dzēstas %1$d grāmatas un romāni · atbrīvots %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Dzēsta %1$d lejupielāde · atbrīvots %2$s</item>
+        <item quantity="other">Dzēstas %1$d lejupielādes · atbrīvots %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d neizdevās dzēst</item>
+        <item quantity="other">%1$d neizdevās dzēst</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Iztīrīta %1$d izlasīta nodaļa</item>
+        <item quantity="other">Iztīrītas %1$d izlasītas nodaļas</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Iztīrīta %1$d izlasīta nodaļa vai daļa</item>
+        <item quantity="other">Iztīrītas %1$d izlasītas nodaļas un daļas</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Dzēsta %1$d nodaļa · atbrīvots %2$s</item>
+        <item quantity="other">Dzēstas %1$d nodaļas · atbrīvots %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Dzēsta %1$d daļa · atbrīvots %2$s</item>
+        <item quantity="other">Dzēstas %1$d daļas · atbrīvots %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d daļa</item>
+        <item quantity="other">%1$d daļas</item>
+    </plurals>
 </resources>

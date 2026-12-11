@@ -2,8 +2,12 @@ package org.koitharu.kotatsu.scrobbling.common.ui.config
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import androidx.activity.viewModels
+import androidx.core.view.MenuProvider
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -36,6 +40,28 @@ class ScrobblerConfigActivity : BaseActivity<ActivityScrobblerConfigBinding>(),
 		setContentView(ActivityScrobblerConfigBinding.inflate(layoutInflater))
 		setTitle(viewModel.titleResId)
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
+		addMenuProvider(
+			object : MenuProvider {
+				override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+					menu.add(Menu.NONE, MENU_BACKFILL, 0, R.string.tracker_backfill)
+					menu.add(Menu.NONE, MENU_IMPORT, 1, R.string.tracker_import)
+				}
+
+				override fun onMenuItemSelected(menuItem: MenuItem): Boolean = when (menuItem.itemId) {
+					MENU_BACKFILL -> {
+						router.openTrackerBackfill(viewModel.scrobblerService)
+						true
+					}
+
+					MENU_IMPORT -> {
+						router.openTrackerImport(viewModel.scrobblerService)
+						true
+					}
+
+					else -> false
+				}
+			},
+		)
 
 		val listAdapter = ScrobblingMangaAdapter(this)
 		with(viewBinding.recyclerView) {
@@ -124,9 +150,14 @@ class ScrobblerConfigActivity : BaseActivity<ActivityScrobblerConfigBinding>(),
 	}
 
 	companion object {
+		private const val MENU_BACKFILL = 1001
+		private const val MENU_IMPORT = 1002
 		const val HOST_SHIKIMORI_AUTH = "shikimori-auth"
 		const val HOST_ANILIST_AUTH = "anilist-auth"
 		const val HOST_MAL_AUTH = "mal-auth"
 		const val HOST_KITSU_AUTH = "kitsu-auth"
+		const val HOST_COMICK_AUTH = "comick-auth"
+		const val HOST_MANGABAKA_AUTH = "mangabaka-auth"
+		const val HOST_HARDCOVER_AUTH = "hardcover-auth"
 	}
 }

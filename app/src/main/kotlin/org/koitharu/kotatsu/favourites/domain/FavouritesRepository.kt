@@ -16,7 +16,9 @@ import org.koitharu.kotatsu.core.db.TABLE_FAVOURITE_CATEGORIES
 import org.koitharu.kotatsu.core.db.entity.toEntities
 import org.koitharu.kotatsu.core.db.entity.toEntity
 import org.koitharu.kotatsu.core.db.entity.toMangaList
+import org.koitharu.kotatsu.core.model.BOOK_CONTENT_TYPE
 import org.koitharu.kotatsu.core.model.FavouriteCategory
+import org.koitharu.kotatsu.core.model.unwrap
 import org.koitharu.kotatsu.core.model.toMangaSources
 import org.koitharu.kotatsu.core.ui.util.ReversibleHandle
 import org.koitharu.kotatsu.core.util.ext.mapItems
@@ -27,8 +29,10 @@ import org.koitharu.kotatsu.favourites.data.toMangaList
 import org.koitharu.kotatsu.favourites.domain.model.Cover
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.ListSortOrder
+import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaSource
+import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.util.levenshteinDistance
 import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.sync.domain.SyncController
@@ -203,6 +207,18 @@ class FavouritesRepository @Inject constructor(
 				findPopularSources(categoryId, limit)
 			}
 		}.toMangaSources()
+	}
+
+	/** The content types the favourites of a category (0 is all of them) hold; local EPUBs count as books. */
+	suspend fun findContentTypes(categoryId: Long): Set<ContentType> {
+		val dao = db.getFavouritesDao()
+		val sources = if (categoryId == 0L) dao.findAllSources() else dao.findAllSources(categoryId)
+		val result = HashSet<ContentType>()
+		sources.toMangaSources().mapNotNullTo(result) { (it.unwrap() as? ParserMangaSource)?.contentType }
+		if (if (categoryId == 0L) dao.hasLocalBooks() else dao.hasLocalBooks(categoryId)) {
+			BOOK_CONTENT_TYPE?.let { result += it }
+		}
+		return result
 	}
 
 	suspend fun createCategory(

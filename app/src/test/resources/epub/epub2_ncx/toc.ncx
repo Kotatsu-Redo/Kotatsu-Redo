@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+  <head/>
+  <docTitle><text>Old Style Book</text></docTitle>
+  <navMap>
+    <navPoint id="n1" playOrder="1">
+      <navLabel><text>Premier</text></navLabel>
+      <content src="part1.html"/>
+    </navPoint>
+    <navPoint id="n2" playOrder="2">
+      <navLabel><text>Second</text></navLabel>
+      <content src="part2.html#top"/>
+    </navPoint>
+  </navMap>
+</ncx>

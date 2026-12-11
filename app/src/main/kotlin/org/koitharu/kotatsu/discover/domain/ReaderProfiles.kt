@@ -10,6 +10,8 @@ import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.history.data.LibraryRow
 import org.koitharu.kotatsu.parsers.model.Manga
+import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
+import org.koitharu.kotatsu.sourcescore.data.CommunityDatabase
 import org.koitharu.kotatsu.suggestions.domain.SuggestionRanking
 import java.time.Duration
 import java.time.Instant
@@ -50,6 +52,7 @@ class ReaderProfile(
 class ReaderProfiles @Inject constructor(
 	@ApplicationContext private val context: Context,
 	private val db: MangaDatabase,
+	private val communityDb: CommunityDatabase,
 ) {
 
 	private val lock = Mutex()
@@ -63,7 +66,8 @@ class ReaderProfiles @Inject constructor(
 	 * suggested to being known the moment it is opened, and nobody pays for reading the rest again until then.
 	 */
 	suspend fun get(): ReaderProfile = lock.withLock {
-		val version = db.getHistoryDao().getLibraryVersion() + "/" + db.getFavouritesDao().getLibraryVersion()
+		val ratingsVersion = runCatchingCancellable { communityDb.getUserRatingDao().getVersion() }.getOrDefault("")
+		val version = db.getHistoryDao().getLibraryVersion() + "/" + db.getFavouritesDao().getLibraryVersion() + "/" + ratingsVersion
 		val known = current
 		if (known != null && version == currentVersion) {
 			return@withLock known
@@ -71,7 +75,10 @@ class ReaderProfiles @Inject constructor(
 		val read = db.getHistoryDao().findLibraryRows()
 		val saved = db.getFavouritesDao().findLibraryRows()
 		val pages = db.getStatsDao().findPagesPerManga().associate { it.mangaId to it.pages }
-		withContext(Dispatchers.Default) { build(read, saved, pages, Instant.now()) }.also {
+		val ratings = runCatchingCancellable {
+			communityDb.getUserRatingDao().findEntryRatings().associate { (it.source to it.sourceKey) to it.value }
+		}.getOrDefault(emptyMap())
+		withContext(Dispatchers.Default) { build(read, saved, pages, ratings, Instant.now()) }.also {
 			current = it
 			currentVersion = version
 			saveCategories(it.categories)
@@ -105,7 +112,13 @@ class ReaderProfiles @Inject constructor(
 
 	private val prefs by lazy { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
 
-	private fun build(read: List<LibraryRow>, saved: List<LibraryRow>, pages: Map<Long, Int>, now: Instant): ReaderProfile {
+	private fun build(
+		read: List<LibraryRow>,
+		saved: List<LibraryRow>,
+		pages: Map<Long, Int>,
+		ratings: Map<Pair<String, String>, Int>,
+		now: Instant,
+	): ReaderProfile {
 		val savedIds = saved.mapTo(HashSet(saved.size)) { it.id }
 		val readIds = read.mapTo(HashSet(read.size)) { it.id }
 		val library = ArrayList<LibraryEntry>(read.size + saved.size)
@@ -115,19 +128,32 @@ class ReaderProfiles @Inject constructor(
 			val lastRead = Instant.ofEpochMilli(row.updatedAt ?: 0L)
 			val amount = SuggestionRanking.pagesRead(pages[row.id] ?: 0, row.percent, row.chapters)
 			amounts[row.id] = amount
+			val userRating = ratings[row.source to row.url]
 			library += LibraryEntry(
 				tags = row.tagList(),
 				weight = DiscoverRanking.entryWeight(
 					isFavourite = row.id in savedIds,
 					percent = percent,
 					isRecent = index < RECENT_ENTRIES,
-					isDropped = SuggestionRanking.isDropped(percent, lastRead, now),
+					isDropped = SuggestionRanking.isDropped(percent, lastRead, now, row.chapters ?: 0),
+					chapters = row.chapters ?: 0,
+					userRating = userRating,
 				) * SuggestionRanking.engagement(amount) * SuggestionRanking.fade(Duration.between(lastRead, now)),
 			)
 		}
 		saved.forEach { row ->
 			if (row.id !in readIds) {
-				library += LibraryEntry(row.tagList(), DiscoverRanking.entryWeight(true, null, isRecent = false, isDropped = false))
+				val userRating = ratings[row.source to row.url]
+				library += LibraryEntry(
+					row.tagList(),
+					DiscoverRanking.entryWeight(
+						isFavourite = true,
+						percent = null,
+						isRecent = false,
+						isDropped = false,
+						userRating = userRating,
+					),
+				)
 			}
 		}
 		val titles = HashSet<String>(library.size * 2)

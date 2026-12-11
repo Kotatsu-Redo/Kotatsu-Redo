@@ -845,4 +845,149 @@
     <string name="source_replacement_summary_sources">使用したソース</string>
     <string name="source_replacement_summary_mix">置き換え先の内訳</string>
     <string name="source_replacement_summary_source_item">%1$s · %2$d</string>
+
+    <string name="manage_downloaded_content">ダウンロード済みコンテンツの管理</string>
+    <string name="manage_downloaded_content_summary">ダウンロード済みのマンガ、書籍、小説を閲覧・並べ替え・整理</string>
+    <string name="manage_downloads_scanning">ダウンロード済みコンテンツをスキャン中…</string>
+    <string name="manage_downloads_empty_title">ダウンロード済みコンテンツはありません</string>
+    <string name="manage_downloads_empty_summary">ダウンロードしたマンガ、書籍、小説がここに表示され、容量の使用状況の確認や空き容量の確保ができます。</string>
+    <string name="manage_downloads_hero_label">この端末にダウンロード済み</string>
+    <string name="manage_downloads_type_manga">マンガ</string>
+    <string name="manage_downloads_type_books">書籍・小説</string>
+    <string name="manage_downloads_type_novel">小説</string>
+    <string name="manage_downloads_type_book">書籍</string>
+    <string name="manage_downloads_type_book_format">%1$s 書籍</string>
+    <string name="manage_downloads_storage_split">マンガと書籍・小説のストレージ使用量</string>
+    <string name="manage_downloads_clean_read">既読の章を削除</string>
+    <string name="manage_downloads_clean_read_parts">既読の章とパートを削除</string>
+    <string name="manage_downloads_delete_all">すべて削除</string>
+    <string name="manage_downloads_search_hint">ダウンロードを検索</string>
+    <string name="manage_downloads_filter_all">すべて</string>
+    <string name="manage_downloads_sort_oldest">古い順</string>
+    <string name="manage_downloads_sort_largest">サイズ順</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">選択</string>
+    <string name="manage_downloads_select_all">すべて選択</string>
+    <string name="manage_downloads_deselect_all">選択をすべて解除</string>
+    <string name="manage_downloads_select_item">%1$s を選択</string>
+    <string name="manage_downloads_delete_item">%1$s を削除</string>
+    <string name="manage_downloads_no_match_title">一致するダウンロードがありません</string>
+    <string name="manage_downloads_no_match_summary">別の検索語句または種類をお試しください。</string>
+    <string name="manage_downloads_show_everything">すべてのダウンロードを表示</string>
+    <string name="manage_downloads_full_book_file">書籍ファイル全体</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d 既読</string>
+    <string name="manage_downloads_manage_chapters">章を管理</string>
+    <string name="manage_downloads_manage_parts">パートを管理</string>
+    <string name="manage_downloads_show_book_file">書籍ファイルを表示</string>
+    <string name="manage_downloads_to_free">%1$s を解放</string>
+    <string name="manage_downloads_clear_selection">選択を解除</string>
+    <string name="manage_downloads_delete_manga_title">マンガを削除しますか？</string>
+    <string name="manage_downloads_delete_novel_title">小説を削除しますか？</string>
+    <string name="manage_downloads_delete_book_title">書籍を削除しますか？</string>
+    <string name="manage_downloads_delete_item_message">「%1$s」をこの端末から削除し、%2$s の空き容量を確保します。この操作は元に戻せません。</string>
+    <string name="manage_downloads_delete_all_title">すべてのダウンロードを削除しますか？</string>
+    <string name="manage_downloads_delete_all_manga_title">ダウンロード済みのマンガをすべて削除しますか？</string>
+    <string name="manage_downloads_delete_all_books_title">ダウンロード済みの書籍・小説をすべて削除しますか？</string>
+    <string name="manage_downloads_select_read">既読を選択</string>
+    <string name="manage_downloads_oldest_half">古い半分</string>
+    <string name="manage_downloads_selected_of">%2$d 件中 %1$d 件選択</string>
+    <string name="manage_downloads_no_chapters">このダウンロードには個別の章が見つかりませんでした。</string>
+    <string name="manage_downloads_no_parts">このダウンロードには個別のパートが見つかりませんでした。</string>
+    <string name="manage_downloads_single_file_summary">この書籍は1つのファイルとして保存されているため、全体でのみ削除できます。</string>
+    <string name="manage_downloads_delete_entire_manga">マンガ全体を削除</string>
+    <string name="manage_downloads_delete_entire_novel">小説全体を削除</string>
+    <string name="manage_downloads_pick_chapters">削除する章を選択</string>
+    <string name="manage_downloads_pick_parts">削除するパートを選択</string>
+    <string name="manage_downloads_deleting">削除中…</string>
+    <string name="manage_downloads_delete_failed">選択したダウンロードを削除できませんでした</string>
+    <string name="manage_downloads_deleted_item">「%1$s」を削除しました · %2$s を解放</string>
+    <string name="manage_downloads_delete_item_failed">「%1$s」を削除できませんでした</string>
+    <string name="manage_downloads_nothing_to_clean">整理できる既読の項目はありません</string>
+    <string name="manage_downloads_clean_failed">既読の章を削除できませんでした</string>
+    <string name="manage_downloads_delete_chapters_failed">選択した章を削除できませんでした</string>
+    <string name="manage_downloads_delete_parts_failed">選択したパートを削除できませんでした</string>
+    <string name="book_parts">パート</string>
+    <string name="book_format">書籍</string>
+    <string name="single_book_file">書籍全体</string>
+    <string name="part_d_of_d">パート %1$d / %2$d</string>
+    <string name="no_book_parts">パートなし</string>
+    <string name="book_parts_all">すべてのパート</string>
+    <string name="delete_book">書籍を削除</string>
+    <string name="save_book">書籍・小説を保存</string>
+    <string name="saved_book">保存済みの書籍</string>
+    <string name="this_book">この書籍</string>
+    <string name="download_option_whole_book">書籍・小説全体</string>
+    <string name="download_option_all_parts">すべてのパート (%s)</string>
+    <string name="book_parts_selection_hint">リスト内のパートを長押しすると、ダウンロードする特定のパートを選択できます</string>
+    <string name="delete_read_parts">既読のパートを削除</string>
+    <string name="no_parts_deleted">削除されたパートはありません</string>
+    <string name="parts_will_removed_background">選択したパートはバックグラウンドで削除されます</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d 件のダウンロード</item>
+        <item quantity="other">%1$d 件のダウンロード</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d 件選択済み</item>
+        <item quantity="other">%1$d 件選択済み</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">%1$d 作品のマンガを削除しますか？</item>
+        <item quantity="other">%1$d 作品のマンガを削除しますか？</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">%1$d 冊の書籍または小説を削除しますか？</item>
+        <item quantity="other">%1$d 冊の書籍・小説を削除しますか？</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">%1$d 件のダウンロードを削除しますか？</item>
+        <item quantity="other">%1$d 件のダウンロードを削除しますか？</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d 件のダウンロードをこの端末から削除し、%2$s の空き容量を確保します。この操作は元に戻せません。</item>
+        <item quantity="other">%1$d 件のダウンロードをこの端末から削除し、%2$s の空き容量を確保します。この操作は元に戻せません。</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$d 章を削除</item>
+        <item quantity="other">%1$d 章を削除</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$d パートを削除</item>
+        <item quantity="other">%1$d パートを削除</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d 作品のマンガを削除しました · %2$s を解放</item>
+        <item quantity="other">%1$d 作品のマンガを削除しました · %2$s を解放</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d 冊の書籍または小説を削除しました · %2$s を解放</item>
+        <item quantity="other">%1$d 冊の書籍・小説を削除しました · %2$s を解放</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d 件のダウンロードを削除しました · %2$s を解放</item>
+        <item quantity="other">%1$d 件のダウンロードを削除しました · %2$s を解放</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d 件を削除できませんでした</item>
+        <item quantity="other">%1$d 件を削除できませんでした</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">既読の %1$d 章を削除しました</item>
+        <item quantity="other">既読の %1$d 章を削除しました</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">既読の %1$d 章またはパートを削除しました</item>
+        <item quantity="other">既読の %1$d 章・パートを削除しました</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d 章を削除しました · %2$s を解放</item>
+        <item quantity="other">%1$d 章を削除しました · %2$s を解放</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d パートを削除しました · %2$s を解放</item>
+        <item quantity="other">%1$d パートを削除しました · %2$s を解放</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d パート</item>
+        <item quantity="other">%1$d パート</item>
+    </plurals>
 </resources>

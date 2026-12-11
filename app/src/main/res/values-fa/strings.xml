@@ -609,4 +609,149 @@
     <string name="split_by_translations">بخش‌بندی بر اساس ترجمه‌ه</string>
     <string name="split_by_translations_summary">نمایش فصل ها با ترجمه های مختلف به صورت جداگانه بجای نمایش در یک لیست</string>
     <string name="order_oldest">قدیمی ترین</string>
+
+    <string name="manage_downloaded_content">مدیریت محتوای دانلودشده</string>
+    <string name="manage_downloaded_content_summary">مرور، مرتب‌سازی و پاکسازی مانگا، کتاب‌ها و رمان‌های دانلودشده</string>
+    <string name="manage_downloads_scanning">در حال بررسی محتوای دانلودشده…</string>
+    <string name="manage_downloads_empty_title">محتوای دانلودشده‌ای وجود ندارد</string>
+    <string name="manage_downloads_empty_summary">مانگا، کتاب‌ها و رمان‌های دانلودشده اینجا نمایش داده می‌شوند تا ببینید چه چیزهایی فضا اشغال کرده‌اند و فضا آزاد کنید.</string>
+    <string name="manage_downloads_hero_label">دانلودشده در این دستگاه</string>
+    <string name="manage_downloads_type_manga">مانگا</string>
+    <string name="manage_downloads_type_books">کتاب‌ها و رمان‌ها</string>
+    <string name="manage_downloads_type_novel">رمان</string>
+    <string name="manage_downloads_type_book">کتاب</string>
+    <string name="manage_downloads_type_book_format">کتاب %1$s</string>
+    <string name="manage_downloads_storage_split">فضای ذخیره‌سازی مصرف‌شده توسط مانگا و کتاب‌ها و رمان‌ها</string>
+    <string name="manage_downloads_clean_read">پاکسازی فصل‌های خوانده‌شده</string>
+    <string name="manage_downloads_clean_read_parts">پاکسازی فصل‌ها و بخش‌های خوانده‌شده</string>
+    <string name="manage_downloads_delete_all">حذف همه</string>
+    <string name="manage_downloads_search_hint">جستجو در دانلودها</string>
+    <string name="manage_downloads_filter_all">همه</string>
+    <string name="manage_downloads_sort_oldest">قدیمی‌ترین‌ها ابتدا</string>
+    <string name="manage_downloads_sort_largest">بزرگ‌ترین</string>
+    <string name="manage_downloads_sort_title">الف–ی</string>
+    <string name="manage_downloads_select">انتخاب</string>
+    <string name="manage_downloads_select_all">انتخاب همه</string>
+    <string name="manage_downloads_deselect_all">لغو انتخاب همه</string>
+    <string name="manage_downloads_select_item">انتخاب %1$s</string>
+    <string name="manage_downloads_delete_item">حذف %1$s</string>
+    <string name="manage_downloads_no_match_title">دانلود منطبقی یافت نشد</string>
+    <string name="manage_downloads_no_match_summary">عبارت یا نوع دیگری را امتحان کنید.</string>
+    <string name="manage_downloads_show_everything">نمایش همه دانلودها</string>
+    <string name="manage_downloads_full_book_file">فایل کامل کتاب</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d خوانده‌شده</string>
+    <string name="manage_downloads_manage_chapters">مدیریت فصل‌ها</string>
+    <string name="manage_downloads_manage_parts">مدیریت بخش‌ها</string>
+    <string name="manage_downloads_show_book_file">نمایش فایل کتاب</string>
+    <string name="manage_downloads_to_free">%1$s برای آزادسازی</string>
+    <string name="manage_downloads_clear_selection">پاک کردن انتخاب</string>
+    <string name="manage_downloads_delete_manga_title">حذف مانگا؟</string>
+    <string name="manage_downloads_delete_novel_title">حذف رمان؟</string>
+    <string name="manage_downloads_delete_book_title">حذف کتاب؟</string>
+    <string name="manage_downloads_delete_item_message">«%1$s» از این دستگاه حذف می‌شود و %2$s فضا آزاد می‌گردد. این عمل قابل بازگشت نیست.</string>
+    <string name="manage_downloads_delete_all_title">حذف همه دانلودها؟</string>
+    <string name="manage_downloads_delete_all_manga_title">حذف همه مانگاهای دانلودشده؟</string>
+    <string name="manage_downloads_delete_all_books_title">حذف همه کتاب‌ها و رمان‌های دانلودشده؟</string>
+    <string name="manage_downloads_select_read">انتخاب خوانده‌شده‌ها</string>
+    <string name="manage_downloads_oldest_half">قدیمی‌ترین نیمه</string>
+    <string name="manage_downloads_selected_of">%1$d از %2$d انتخاب شده</string>
+    <string name="manage_downloads_no_chapters">فصل جداگانه‌ای در این دانلود یافت نشد.</string>
+    <string name="manage_downloads_no_parts">بخش جداگانه‌ای در این دانلود یافت نشد.</string>
+    <string name="manage_downloads_single_file_summary">این کتاب به‌صورت یک فایل واحد ذخیره شده و فقط به‌طور کامل قابل حذف است.</string>
+    <string name="manage_downloads_delete_entire_manga">حذف کل مانگا</string>
+    <string name="manage_downloads_delete_entire_novel">حذف کل رمان</string>
+    <string name="manage_downloads_pick_chapters">انتخاب فصل‌ها برای حذف</string>
+    <string name="manage_downloads_pick_parts">انتخاب بخش‌ها برای حذف</string>
+    <string name="manage_downloads_deleting">در حال حذف…</string>
+    <string name="manage_downloads_delete_failed">حذف دانلودهای انتخاب‌شده انجام نشد</string>
+    <string name="manage_downloads_deleted_item">«%1$s» حذف شد · %2$s آزاد شد</string>
+    <string name="manage_downloads_delete_item_failed">حذف «%1$s» انجام نشد</string>
+    <string name="manage_downloads_nothing_to_clean">مورد خوانده‌شده‌ای برای پاکسازی وجود ندارد</string>
+    <string name="manage_downloads_clean_failed">پاکسازی فصل‌های خوانده‌شده انجام نشد</string>
+    <string name="manage_downloads_delete_chapters_failed">حذف فصل‌های انتخاب‌شده انجام نشد</string>
+    <string name="manage_downloads_delete_parts_failed">حذف بخش‌های انتخاب‌شده انجام نشد</string>
+    <string name="book_parts">بخش‌ها</string>
+    <string name="book_format">کتاب</string>
+    <string name="single_book_file">کتاب کامل</string>
+    <string name="part_d_of_d">بخش %1$d از %2$d</string>
+    <string name="no_book_parts">بدون بخش</string>
+    <string name="book_parts_all">همه بخش‌ها</string>
+    <string name="delete_book">حذف کتاب</string>
+    <string name="save_book">ذخیره کتاب / رمان</string>
+    <string name="saved_book">کتاب ذخیره‌شده</string>
+    <string name="this_book">این کتاب</string>
+    <string name="download_option_whole_book">کل کتاب / رمان</string>
+    <string name="download_option_all_parts">همه بخش‌ها (%s)</string>
+    <string name="book_parts_selection_hint">برای انتخاب بخش‌های خاص جهت دانلود، یک بخش را در فهرست نگه دارید</string>
+    <string name="delete_read_parts">حذف بخش‌های خوانده‌شده</string>
+    <string name="no_parts_deleted">هیچ بخشی حذف نشد</string>
+    <string name="parts_will_removed_background">بخش‌های انتخاب‌شده در پس‌زمینه حذف خواهند شد</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d دانلود</item>
+        <item quantity="other">%1$d دانلود</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d انتخاب‌شده</item>
+        <item quantity="other">%1$d انتخاب‌شده</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">حذف %1$d مانگا؟</item>
+        <item quantity="other">حذف %1$d مانگا؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">حذف %1$d کتاب یا رمان؟</item>
+        <item quantity="other">حذف %1$d کتاب و رمان؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">حذف %1$d دانلود؟</item>
+        <item quantity="other">حذف %1$d دانلود؟</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d دانلود از این دستگاه حذف می‌شود و %2$s فضا آزاد می‌گردد. این عمل قابل بازگشت نیست.</item>
+        <item quantity="other">%1$d دانلود از این دستگاه حذف می‌شوند و %2$s فضا آزاد می‌گردد. این عمل قابل بازگشت نیست.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">حذف %1$d فصل</item>
+        <item quantity="other">حذف %1$d فصل</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">حذف %1$d بخش</item>
+        <item quantity="other">حذف %1$d بخش</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d مانگا حذف شد · %2$s آزاد شد</item>
+        <item quantity="other">%1$d مانگا حذف شدند · %2$s آزاد شد</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d کتاب یا رمان حذف شد · %2$s آزاد شد</item>
+        <item quantity="other">%1$d کتاب و رمان حذف شدند · %2$s آزاد شد</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d دانلود حذف شد · %2$s آزاد شد</item>
+        <item quantity="other">%1$d دانلود حذف شدند · %2$s آزاد شد</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d مورد حذف نشد</item>
+        <item quantity="other">%1$d مورد حذف نشدند</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$d فصل خوانده‌شده پاکسازی شد</item>
+        <item quantity="other">%1$d فصل خوانده‌شده پاکسازی شدند</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$d فصل یا بخش خوانده‌شده پاکسازی شد</item>
+        <item quantity="other">%1$d فصل و بخش خوانده‌شده پاکسازی شدند</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d فصل حذف شد · %2$s آزاد شد</item>
+        <item quantity="other">%1$d فصل حذف شدند · %2$s آزاد شد</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d بخش حذف شد · %2$s آزاد شد</item>
+        <item quantity="other">%1$d بخش حذف شدند · %2$s آزاد شد</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d بخش</item>
+        <item quantity="other">%1$d بخش</item>
+    </plurals>
 </resources>

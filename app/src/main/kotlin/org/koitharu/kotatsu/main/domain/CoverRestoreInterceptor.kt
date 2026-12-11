@@ -7,6 +7,8 @@ import coil3.request.ImageResult
 import org.koitharu.kotatsu.bookmarks.domain.Bookmark
 import org.koitharu.kotatsu.bookmarks.domain.BookmarksRepository
 import org.koitharu.kotatsu.core.model.isLocal
+import org.koitharu.kotatsu.core.model.isTextContent
+import org.koitharu.kotatsu.core.model.isTextPage
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.core.util.ext.bookmarkKey
@@ -108,12 +110,16 @@ class CoverRestoreInterceptor @Inject constructor(
 	}
 
 	private suspend fun restoreBookmarkImpl(bookmark: Bookmark): Boolean {
-		if (bookmark.manga.isLocal) {
+		// A novel has no pages to restore a picture from
+		if (bookmark.manga.isLocal || bookmark.manga.isTextContent()) {
 			return false
 		}
 		val repo = repositoryFactory.create(bookmark.manga.source)
 		val chapter = repo.getDetails(bookmark.manga).chapters?.findById(bookmark.chapterId) ?: return false
-		val page = repo.getPages(chapter)[bookmark.page]
+		val page = repo.getPages(chapter).getOrNull(bookmark.page) ?: return false
+		if (page.isTextPage()) {
+			return false
+		}
 		val imageUrl = page.preview.ifNullOrEmpty { page.url }
 		return if (imageUrl != bookmark.imageUrl) {
 			bookmarksRepository.updateBookmark(bookmark, imageUrl)

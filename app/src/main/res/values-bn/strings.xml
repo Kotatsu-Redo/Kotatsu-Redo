@@ -218,4 +218,149 @@
     <string name="skip_all">সব এড়িয়ে যান</string>
     <string name="stuck">আটকে গেছে</string>
     <string name="source_broken_warning">এই মঙ্গা সূত্রটি\nভাঙ্গা হিসাবে চিহ্নিত। কিছু বৈশিষ্ট্য \nকাজ নাও হতে পারে</string>
+
+    <string name="manage_downloaded_content">ডাউনলোড করা কন্টেন্ট পরিচালনা করুন</string>
+    <string name="manage_downloaded_content_summary">ডাউনলোড করা মাঙ্গা, বই এবং উপন্যাস ব্রাউজ, সাজানো ও পরিষ্কার করুন</string>
+    <string name="manage_downloads_scanning">ডাউনলোড করা কন্টেন্ট স্ক্যান করা হচ্ছে…</string>
+    <string name="manage_downloads_empty_title">কোনো ডাউনলোড করা কন্টেন্ট নেই</string>
+    <string name="manage_downloads_empty_summary">ডাউনলোড করা মাঙ্গা, বই এবং উপন্যাস এখানে দেখা যাবে, যাতে আপনি দেখতে পারেন কোনটি জায়গা নিচ্ছে এবং জায়গা খালি করতে পারেন।</string>
+    <string name="manage_downloads_hero_label">এই ডিভাইসে ডাউনলোড করা</string>
+    <string name="manage_downloads_type_manga">মাঙ্গা</string>
+    <string name="manage_downloads_type_books">বই ও উপন্যাস</string>
+    <string name="manage_downloads_type_novel">উপন্যাস</string>
+    <string name="manage_downloads_type_book">বই</string>
+    <string name="manage_downloads_type_book_format">%1$s বই</string>
+    <string name="manage_downloads_storage_split">মাঙ্গা এবং বই ও উপন্যাসের ব্যবহৃত স্টোরেজ</string>
+    <string name="manage_downloads_clean_read">পড়া চ্যাপ্টার পরিষ্কার করুন</string>
+    <string name="manage_downloads_clean_read_parts">পড়া চ্যাপ্টার ও অংশ পরিষ্কার করুন</string>
+    <string name="manage_downloads_delete_all">সব মুছে ফেলুন</string>
+    <string name="manage_downloads_search_hint">ডাউনলোড খুঁজুন</string>
+    <string name="manage_downloads_filter_all">সব</string>
+    <string name="manage_downloads_sort_oldest">পুরোনো আগে</string>
+    <string name="manage_downloads_sort_largest">সবচেয়ে বড়</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">নির্বাচন করুন</string>
+    <string name="manage_downloads_select_all">সব নির্বাচন করুন</string>
+    <string name="manage_downloads_deselect_all">সব অনির্বাচন করুন</string>
+    <string name="manage_downloads_select_item">%1$s নির্বাচন করুন</string>
+    <string name="manage_downloads_delete_item">%1$s মুছে ফেলুন</string>
+    <string name="manage_downloads_no_match_title">কোনো মিল থাকা ডাউনলোড নেই</string>
+    <string name="manage_downloads_no_match_summary">অন্য অনুসন্ধান বা ধরন চেষ্টা করুন।</string>
+    <string name="manage_downloads_show_everything">সব ডাউনলোড দেখান</string>
+    <string name="manage_downloads_full_book_file">সম্পূর্ণ বইয়ের ফাইল</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$dটি পড়া হয়েছে</string>
+    <string name="manage_downloads_manage_chapters">চ্যাপ্টার পরিচালনা করুন</string>
+    <string name="manage_downloads_manage_parts">অংশ পরিচালনা করুন</string>
+    <string name="manage_downloads_show_book_file">বইয়ের ফাইল দেখান</string>
+    <string name="manage_downloads_to_free">%1$s খালি হবে</string>
+    <string name="manage_downloads_clear_selection">নির্বাচন মুছুন</string>
+    <string name="manage_downloads_delete_manga_title">মাঙ্গা মুছে ফেলবেন?</string>
+    <string name="manage_downloads_delete_novel_title">উপন্যাস মুছে ফেলবেন?</string>
+    <string name="manage_downloads_delete_book_title">বই মুছে ফেলবেন?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” এই ডিভাইস থেকে সরিয়ে ফেলা হবে এবং %2$s জায়গা খালি হবে। এটি আর ফিরিয়ে আনা যাবে না।</string>
+    <string name="manage_downloads_delete_all_title">সব ডাউনলোড মুছে ফেলবেন?</string>
+    <string name="manage_downloads_delete_all_manga_title">ডাউনলোড করা সব মাঙ্গা মুছে ফেলবেন?</string>
+    <string name="manage_downloads_delete_all_books_title">ডাউনলোড করা সব বই ও উপন্যাস মুছে ফেলবেন?</string>
+    <string name="manage_downloads_select_read">পড়াগুলো নির্বাচন করুন</string>
+    <string name="manage_downloads_oldest_half">পুরোনো অর্ধেক</string>
+    <string name="manage_downloads_selected_of">%2$dটির মধ্যে %1$dটি নির্বাচিত</string>
+    <string name="manage_downloads_no_chapters">এই ডাউনলোডে কোনো আলাদা চ্যাপ্টার পাওয়া যায়নি।</string>
+    <string name="manage_downloads_no_parts">এই ডাউনলোডে কোনো আলাদা অংশ পাওয়া যায়নি।</string>
+    <string name="manage_downloads_single_file_summary">এই বইটি একটি ফাইল হিসেবে সংরক্ষিত আছে, তাই এটি কেবল সম্পূর্ণভাবেই মুছে ফেলা যাবে।</string>
+    <string name="manage_downloads_delete_entire_manga">পুরো মাঙ্গা মুছে ফেলুন</string>
+    <string name="manage_downloads_delete_entire_novel">পুরো উপন্যাস মুছে ফেলুন</string>
+    <string name="manage_downloads_pick_chapters">মুছে ফেলার জন্য চ্যাপ্টার নির্বাচন করুন</string>
+    <string name="manage_downloads_pick_parts">মুছে ফেলার জন্য অংশ নির্বাচন করুন</string>
+    <string name="manage_downloads_deleting">মুছে ফেলা হচ্ছে…</string>
+    <string name="manage_downloads_delete_failed">নির্বাচিত ডাউনলোডগুলো মুছে ফেলা যায়নি</string>
+    <string name="manage_downloads_deleted_item">“%1$s” মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</string>
+    <string name="manage_downloads_delete_item_failed">“%1$s” মুছে ফেলা যায়নি</string>
+    <string name="manage_downloads_nothing_to_clean">পরিষ্কার করার মতো পড়া কিছু নেই</string>
+    <string name="manage_downloads_clean_failed">পড়া চ্যাপ্টার পরিষ্কার করা যায়নি</string>
+    <string name="manage_downloads_delete_chapters_failed">নির্বাচিত চ্যাপ্টারগুলো মুছে ফেলা যায়নি</string>
+    <string name="manage_downloads_delete_parts_failed">নির্বাচিত অংশগুলো মুছে ফেলা যায়নি</string>
+    <string name="book_parts">অংশসমূহ</string>
+    <string name="book_format">বই</string>
+    <string name="single_book_file">সম্পূর্ণ বই</string>
+    <string name="part_d_of_d">অংশ %1$d / %2$d</string>
+    <string name="no_book_parts">কোনো অংশ নেই</string>
+    <string name="book_parts_all">সব অংশ</string>
+    <string name="delete_book">বই মুছে ফেলুন</string>
+    <string name="save_book">বই / উপন্যাস সংরক্ষণ করুন</string>
+    <string name="saved_book">সংরক্ষিত বই</string>
+    <string name="this_book">এই বইটি</string>
+    <string name="download_option_whole_book">সম্পূর্ণ বই / উপন্যাস</string>
+    <string name="download_option_all_parts">সব অংশ (%s)</string>
+    <string name="book_parts_selection_hint">ডাউনলোডের জন্য নির্দিষ্ট অংশ নির্বাচন করতে তালিকার কোনো অংশে চেপে ধরে রাখুন</string>
+    <string name="delete_read_parts">পড়া অংশগুলো মুছে ফেলুন</string>
+    <string name="no_parts_deleted">কোনো অংশ মুছে ফেলা হয়নি</string>
+    <string name="parts_will_removed_background">নির্বাচিত অংশগুলো ব্যাকগ্রাউন্ডে সরিয়ে ফেলা হবে</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$dটি ডাউনলোড</item>
+        <item quantity="other">%1$dটি ডাউনলোড</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$dটি নির্বাচিত</item>
+        <item quantity="other">%1$dটি নির্বাচিত</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">%1$dটি মাঙ্গা মুছে ফেলবেন?</item>
+        <item quantity="other">%1$dটি মাঙ্গা মুছে ফেলবেন?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">%1$dটি বই বা উপন্যাস মুছে ফেলবেন?</item>
+        <item quantity="other">%1$dটি বই ও উপন্যাস মুছে ফেলবেন?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">%1$dটি ডাউনলোড মুছে ফেলবেন?</item>
+        <item quantity="other">%1$dটি ডাউনলোড মুছে ফেলবেন?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$dটি ডাউনলোড এই ডিভাইস থেকে সরিয়ে ফেলা হবে এবং %2$s জায়গা খালি হবে। এটি আর ফিরিয়ে আনা যাবে না।</item>
+        <item quantity="other">%1$dটি ডাউনলোড এই ডিভাইস থেকে সরিয়ে ফেলা হবে এবং %2$s জায়গা খালি হবে। এটি আর ফিরিয়ে আনা যাবে না।</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">%1$dটি চ্যাপ্টার মুছে ফেলুন</item>
+        <item quantity="other">%1$dটি চ্যাপ্টার মুছে ফেলুন</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">%1$dটি অংশ মুছে ফেলুন</item>
+        <item quantity="other">%1$dটি অংশ মুছে ফেলুন</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$dটি মাঙ্গা মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</item>
+        <item quantity="other">%1$dটি মাঙ্গা মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$dটি বই বা উপন্যাস মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</item>
+        <item quantity="other">%1$dটি বই ও উপন্যাস মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$dটি ডাউনলোড মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</item>
+        <item quantity="other">%1$dটি ডাউনলোড মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$dটি মুছে ফেলা যায়নি</item>
+        <item quantity="other">%1$dটি মুছে ফেলা যায়নি</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$dটি পড়া চ্যাপ্টার পরিষ্কার করা হয়েছে</item>
+        <item quantity="other">%1$dটি পড়া চ্যাপ্টার পরিষ্কার করা হয়েছে</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$dটি পড়া চ্যাপ্টার বা অংশ পরিষ্কার করা হয়েছে</item>
+        <item quantity="other">%1$dটি পড়া চ্যাপ্টার ও অংশ পরিষ্কার করা হয়েছে</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$dটি চ্যাপ্টার মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</item>
+        <item quantity="other">%1$dটি চ্যাপ্টার মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$dটি অংশ মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</item>
+        <item quantity="other">%1$dটি অংশ মুছে ফেলা হয়েছে · %2$s খালি হয়েছে</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$dটি অংশ</item>
+        <item quantity="other">%1$dটি অংশ</item>
+    </plurals>
 </resources>

@@ -59,6 +59,51 @@ class AnimatedImageSnifferTest {
 	}
 
 	@Test
+	fun `an AVIF that names a sequence of pictures moves`() {
+		// As a site serves what was a GIF
+		assertTrue(isAnimated(avif("avis", "avis", "avif", "msf1", "iso8", "mif1", "miaf", "MA1B")))
+		// Named only among what else it is
+		assertTrue(isAnimated(avif("avif", "mif1", "miaf", "avis")))
+		assertFalse(isAnimated(avif("avif", "avif", "mif1", "miaf", "MA1B")))
+		// A photo off a phone, and a video: neither is a page that plays
+		assertFalse(isAnimated(avif("heic", "mif1", "heic")))
+		assertFalse(isAnimated(avif("isom", "isom", "iso2", "mp41")))
+	}
+
+	@Test
+	fun `where the system cannot play an AVIF, one that moves is a still picture`() {
+		val moving = avif("avis", "avis", "avif", "msf1", "iso8", "mif1", "miaf", "MA1B")
+		assertFalse(AnimatedImageSniffer.isAnimated(moving.inputStream(), playsAvif = false))
+		// Nothing else goes by that
+		assertTrue(AnimatedImageSniffer.isAnimated(gif(frames = 2).inputStream(), playsAvif = false))
+		assertTrue(AnimatedImageSniffer.isAnimated(webp("VP8X", flags = 0x02).inputStream(), playsAvif = false))
+	}
+
+	@Test
+	fun `only the list an AVIF starts with is read for what it holds`() {
+		// The same four letters right after a list that does not name them
+		assertFalse(isAnimated(avif("avif", "mif1") + "avis".toByteArray() + ByteArray(32)))
+		assertFalse(isAnimated(avif("avif", "mif1", "avis", saidLength = 20)))
+		// A list longer than is ever read to its end
+		assertFalse(isAnimated(avif("avif", *Array(40) { "mif1" }, "avis")))
+	}
+
+	@Test
+	fun `an AVIF cut short anywhere, or saying a length that cannot be, is read without failing`() {
+		val whole = avif("avif", "mif1", "miaf", "avis")
+		for (length in 0..whole.size) {
+			isAnimated(whole.copyOf(length))
+		}
+		// With the last of its list, the one that says it moves, a letter short
+		assertFalse(isAnimated(whole.copyOf(27)))
+		assertTrue(isAnimated(whole.copyOf(28)))
+		for (said in intArrayOf(0, 1, 8, 15, -1, Int.MAX_VALUE, Int.MIN_VALUE)) {
+			// Either answer will do: the system has the last word on playing it
+			isAnimated(avif("avif", "mif1", "avis", saidLength = said))
+		}
+	}
+
+	@Test
 	fun `anything else is a still picture`() {
 		assertFalse(isAnimated(ByteArray(0)))
 		assertFalse(isAnimated(byteArrayOf(0x47)))
@@ -138,6 +183,24 @@ class AnimatedImageSnifferTest {
 			out.write(0)
 		}
 		out.write(0x3B)
+		return out.toByteArray()
+	}
+
+	/**
+	 * The start of an AVIF: how long its list is, what it mainly is, a version, and what else it is. Then some of
+	 * what would follow, which is never the pictures here.
+	 */
+	private fun avif(main: String, vararg others: String, saidLength: Int? = null): ByteArray {
+		val out = ByteArrayOutputStream()
+		val length = saidLength ?: (16 + 4 * others.size)
+		out.write(byteArrayOf((length ushr 24).toByte(), (length ushr 16).toByte(), (length ushr 8).toByte(), length.toByte()))
+		out.write("ftyp".toByteArray())
+		out.write(main.toByteArray())
+		out.write(ByteArray(4))
+		others.forEach { out.write(it.toByteArray()) }
+		out.write(byteArrayOf(0, 0, 0, 40))
+		out.write("meta".toByteArray())
+		out.write(ByteArray(32))
 		return out.toByteArray()
 	}
 

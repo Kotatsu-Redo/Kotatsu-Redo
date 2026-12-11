@@ -734,4 +734,149 @@
     <string name="reader_actions">Läsarhandlingar</string>
     <string name="switch_pages_volume_buttons">Aktivera volymknapparna</string>
     <string name="state_abandoned">Övergiven</string>
+
+    <string name="manage_downloaded_content">Hantera nedladdat innehåll</string>
+    <string name="manage_downloaded_content_summary">Bläddra, sortera och rensa nedladdad manga, böcker och romaner</string>
+    <string name="manage_downloads_scanning">Skannar nedladdat innehåll…</string>
+    <string name="manage_downloads_empty_title">Inget nedladdat innehåll</string>
+    <string name="manage_downloads_empty_summary">Nedladdad manga, böcker och romaner visas här så att du kan se vad som tar plats och frigöra utrymme.</string>
+    <string name="manage_downloads_hero_label">Nedladdat på den här enheten</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Böcker och romaner</string>
+    <string name="manage_downloads_type_novel">Roman</string>
+    <string name="manage_downloads_type_book">Bok</string>
+    <string name="manage_downloads_type_book_format">%1$s-bok</string>
+    <string name="manage_downloads_storage_split">Lagring som används av manga samt av böcker och romaner</string>
+    <string name="manage_downloads_clean_read">Rensa lästa kapitel</string>
+    <string name="manage_downloads_clean_read_parts">Rensa lästa kapitel och delar</string>
+    <string name="manage_downloads_delete_all">Ta bort alla</string>
+    <string name="manage_downloads_search_hint">Sök i nedladdningar</string>
+    <string name="manage_downloads_filter_all">Alla</string>
+    <string name="manage_downloads_sort_oldest">Äldst först</string>
+    <string name="manage_downloads_sort_largest">Störst</string>
+    <string name="manage_downloads_sort_title">A–Ö</string>
+    <string name="manage_downloads_select">Välj</string>
+    <string name="manage_downloads_select_all">Välj alla</string>
+    <string name="manage_downloads_deselect_all">Avmarkera alla</string>
+    <string name="manage_downloads_select_item">Välj %1$s</string>
+    <string name="manage_downloads_delete_item">Ta bort %1$s</string>
+    <string name="manage_downloads_no_match_title">Inga matchande nedladdningar</string>
+    <string name="manage_downloads_no_match_summary">Prova en annan sökning eller typ.</string>
+    <string name="manage_downloads_show_everything">Visa alla nedladdningar</string>
+    <string name="manage_downloads_full_book_file">Hel bokfil</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d lästa</string>
+    <string name="manage_downloads_manage_chapters">Hantera kapitel</string>
+    <string name="manage_downloads_manage_parts">Hantera delar</string>
+    <string name="manage_downloads_show_book_file">Visa bokfil</string>
+    <string name="manage_downloads_to_free">%1$s att frigöra</string>
+    <string name="manage_downloads_clear_selection">Rensa markering</string>
+    <string name="manage_downloads_delete_manga_title">Ta bort manga?</string>
+    <string name="manage_downloads_delete_novel_title">Ta bort roman?</string>
+    <string name="manage_downloads_delete_book_title">Ta bort bok?</string>
+    <string name="manage_downloads_delete_item_message">”%1$s” tas bort från den här enheten, vilket frigör %2$s. Det här går inte att ångra.</string>
+    <string name="manage_downloads_delete_all_title">Ta bort alla nedladdningar?</string>
+    <string name="manage_downloads_delete_all_manga_title">Ta bort all nedladdad manga?</string>
+    <string name="manage_downloads_delete_all_books_title">Ta bort alla nedladdade böcker och romaner?</string>
+    <string name="manage_downloads_select_read">Välj lästa</string>
+    <string name="manage_downloads_oldest_half">Äldsta hälften</string>
+    <string name="manage_downloads_selected_of">%1$d av %2$d valda</string>
+    <string name="manage_downloads_no_chapters">Inga separata kapitel hittades i den här nedladdningen.</string>
+    <string name="manage_downloads_no_parts">Inga separata delar hittades i den här nedladdningen.</string>
+    <string name="manage_downloads_single_file_summary">Den här boken lagras som en enda fil och kan därför bara tas bort i sin helhet.</string>
+    <string name="manage_downloads_delete_entire_manga">Ta bort hela mangan</string>
+    <string name="manage_downloads_delete_entire_novel">Ta bort hela romanen</string>
+    <string name="manage_downloads_pick_chapters">Välj kapitel att ta bort</string>
+    <string name="manage_downloads_pick_parts">Välj delar att ta bort</string>
+    <string name="manage_downloads_deleting">Tar bort…</string>
+    <string name="manage_downloads_delete_failed">Det gick inte att ta bort de valda nedladdningarna</string>
+    <string name="manage_downloads_deleted_item">Tog bort ”%1$s” · %2$s frigjort</string>
+    <string name="manage_downloads_delete_item_failed">Det gick inte att ta bort ”%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Inget läst att rensa</string>
+    <string name="manage_downloads_clean_failed">Det gick inte att rensa lästa kapitel</string>
+    <string name="manage_downloads_delete_chapters_failed">Det gick inte att ta bort de valda kapitlen</string>
+    <string name="manage_downloads_delete_parts_failed">Det gick inte att ta bort de valda delarna</string>
+    <string name="book_parts">Delar</string>
+    <string name="book_format">Bok</string>
+    <string name="single_book_file">Hel bok</string>
+    <string name="part_d_of_d">Del %1$d av %2$d</string>
+    <string name="no_book_parts">Inga delar</string>
+    <string name="book_parts_all">Alla delar</string>
+    <string name="delete_book">Ta bort bok</string>
+    <string name="save_book">Spara bok / roman</string>
+    <string name="saved_book">Sparad bok</string>
+    <string name="this_book">Denna bok</string>
+    <string name="download_option_whole_book">Hel bok / roman</string>
+    <string name="download_option_all_parts">Alla delar (%s)</string>
+    <string name="book_parts_selection_hint">Håll ned på en del i listan för att välja specifika delar för nedladdning</string>
+    <string name="delete_read_parts">Ta bort lästa delar</string>
+    <string name="no_parts_deleted">Inga delar togs bort</string>
+    <string name="parts_will_removed_background">Valda delar kommer att tas bort i bakgrunden</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d nedladdning</item>
+        <item quantity="other">%1$d nedladdningar</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d vald</item>
+        <item quantity="other">%1$d valda</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Ta bort %1$d manga?</item>
+        <item quantity="other">Ta bort %1$d manga?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Ta bort %1$d bok eller roman?</item>
+        <item quantity="other">Ta bort %1$d böcker och romaner?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Ta bort %1$d nedladdning?</item>
+        <item quantity="other">Ta bort %1$d nedladdningar?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d nedladdning tas bort från den här enheten, vilket frigör %2$s. Det här går inte att ångra.</item>
+        <item quantity="other">%1$d nedladdningar tas bort från den här enheten, vilket frigör %2$s. Det här går inte att ångra.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Ta bort %1$d kapitel</item>
+        <item quantity="other">Ta bort %1$d kapitel</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Ta bort %1$d del</item>
+        <item quantity="other">Ta bort %1$d delar</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Tog bort %1$d manga · %2$s frigjort</item>
+        <item quantity="other">Tog bort %1$d manga · %2$s frigjort</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Tog bort %1$d bok eller roman · %2$s frigjort</item>
+        <item quantity="other">Tog bort %1$d böcker och romaner · %2$s frigjort</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Tog bort %1$d nedladdning · %2$s frigjort</item>
+        <item quantity="other">Tog bort %1$d nedladdningar · %2$s frigjort</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d kunde inte tas bort</item>
+        <item quantity="other">%1$d kunde inte tas bort</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Rensade %1$d läst kapitel</item>
+        <item quantity="other">Rensade %1$d lästa kapitel</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Rensade %1$d läst kapitel eller del</item>
+        <item quantity="other">Rensade %1$d lästa kapitel och delar</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Tog bort %1$d kapitel · %2$s frigjort</item>
+        <item quantity="other">Tog bort %1$d kapitel · %2$s frigjort</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Tog bort %1$d del · %2$s frigjort</item>
+        <item quantity="other">Tog bort %1$d delar · %2$s frigjort</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d del</item>
+        <item quantity="other">%1$d delar</item>
+    </plurals>
 </resources>

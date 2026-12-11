@@ -836,4 +836,149 @@
     <string name="no_chapters_in_manga">Ta manga nie zawiera żadnych rozdziałów</string>
     <string name="chapters_load_failed">Nie udało się załadować listy rozdziałów</string>
     <string name="telegram_integration">Integracja z Telegramem</string>
+
+    <string name="manage_downloaded_content">Zarządzaj pobraną zawartością</string>
+    <string name="manage_downloaded_content_summary">Przeglądaj, sortuj i usuwaj pobrane mangi, książki i powieści</string>
+    <string name="manage_downloads_scanning">Skanowanie pobranej zawartości…</string>
+    <string name="manage_downloads_empty_title">Brak pobranej zawartości</string>
+    <string name="manage_downloads_empty_summary">Pobrane mangi, książki i powieści pojawią się tutaj, aby można było sprawdzić, co zajmuje miejsce, i je zwolnić.</string>
+    <string name="manage_downloads_hero_label">Pobrane na tym urządzeniu</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Książki i powieści</string>
+    <string name="manage_downloads_type_novel">Powieść</string>
+    <string name="manage_downloads_type_book">Książka</string>
+    <string name="manage_downloads_type_book_format">Książka %1$s</string>
+    <string name="manage_downloads_storage_split">Miejsce zajmowane przez mangę oraz książki i powieści</string>
+    <string name="manage_downloads_clean_read">Wyczyść przeczytane rozdziały</string>
+    <string name="manage_downloads_clean_read_parts">Wyczyść przeczytane rozdziały i części</string>
+    <string name="manage_downloads_delete_all">Usuń wszystko</string>
+    <string name="manage_downloads_search_hint">Szukaj w pobranych</string>
+    <string name="manage_downloads_filter_all">Wszystko</string>
+    <string name="manage_downloads_sort_oldest">Od najstarszych</string>
+    <string name="manage_downloads_sort_largest">Największe</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Zaznacz</string>
+    <string name="manage_downloads_select_all">Zaznacz wszystko</string>
+    <string name="manage_downloads_deselect_all">Odznacz wszystko</string>
+    <string name="manage_downloads_select_item">Zaznacz %1$s</string>
+    <string name="manage_downloads_delete_item">Usuń %1$s</string>
+    <string name="manage_downloads_no_match_title">Brak pasujących pobrań</string>
+    <string name="manage_downloads_no_match_summary">Spróbuj innego wyszukiwania lub typu.</string>
+    <string name="manage_downloads_show_everything">Pokaż wszystkie pobrania</string>
+    <string name="manage_downloads_full_book_file">Plik całej książki</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d przeczytanych</string>
+    <string name="manage_downloads_manage_chapters">Zarządzaj rozdziałami</string>
+    <string name="manage_downloads_manage_parts">Zarządzaj częściami</string>
+    <string name="manage_downloads_show_book_file">Pokaż plik książki</string>
+    <string name="manage_downloads_to_free">Do zwolnienia: %1$s</string>
+    <string name="manage_downloads_clear_selection">Wyczyść zaznaczenie</string>
+    <string name="manage_downloads_delete_manga_title">Usunąć mangę?</string>
+    <string name="manage_downloads_delete_novel_title">Usunąć powieść?</string>
+    <string name="manage_downloads_delete_book_title">Usunąć książkę?</string>
+    <string name="manage_downloads_delete_item_message">„%1$s” zostanie usunięte z tego urządzenia, zwalniając %2$s. Tej operacji nie można cofnąć.</string>
+    <string name="manage_downloads_delete_all_title">Usunąć wszystkie pobrania?</string>
+    <string name="manage_downloads_delete_all_manga_title">Usunąć wszystkie pobrane mangi?</string>
+    <string name="manage_downloads_delete_all_books_title">Usunąć wszystkie pobrane książki i powieści?</string>
+    <string name="manage_downloads_select_read">Zaznacz przeczytane</string>
+    <string name="manage_downloads_oldest_half">Najstarsza połowa</string>
+    <string name="manage_downloads_selected_of">Zaznaczono %1$d z %2$d</string>
+    <string name="manage_downloads_no_chapters">W tym pobraniu nie znaleziono osobnych rozdziałów.</string>
+    <string name="manage_downloads_no_parts">W tym pobraniu nie znaleziono osobnych części.</string>
+    <string name="manage_downloads_single_file_summary">Ta książka jest zapisana jako jeden plik, więc można ją usunąć tylko w całości.</string>
+    <string name="manage_downloads_delete_entire_manga">Usuń całą mangę</string>
+    <string name="manage_downloads_delete_entire_novel">Usuń całą powieść</string>
+    <string name="manage_downloads_pick_chapters">Wybierz rozdziały do usunięcia</string>
+    <string name="manage_downloads_pick_parts">Wybierz części do usunięcia</string>
+    <string name="manage_downloads_deleting">Usuwanie…</string>
+    <string name="manage_downloads_delete_failed">Nie udało się usunąć zaznaczonych pobrań</string>
+    <string name="manage_downloads_deleted_item">Usunięto „%1$s” · zwolniono %2$s</string>
+    <string name="manage_downloads_delete_item_failed">Nie udało się usunąć „%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Brak przeczytanych pozycji do wyczyszczenia</string>
+    <string name="manage_downloads_clean_failed">Nie udało się wyczyścić przeczytanych rozdziałów</string>
+    <string name="manage_downloads_delete_chapters_failed">Nie udało się usunąć zaznaczonych rozdziałów</string>
+    <string name="manage_downloads_delete_parts_failed">Nie udało się usunąć zaznaczonych części</string>
+    <string name="book_parts">Części</string>
+    <string name="book_format">Książka</string>
+    <string name="single_book_file">Cała książka</string>
+    <string name="part_d_of_d">Część %1$d z %2$d</string>
+    <string name="no_book_parts">Brak części</string>
+    <string name="book_parts_all">Wszystkie części</string>
+    <string name="delete_book">Usuń książkę</string>
+    <string name="save_book">Zapisz książkę / powieść</string>
+    <string name="saved_book">Zapisana książka</string>
+    <string name="this_book">Ta książka</string>
+    <string name="download_option_whole_book">Cała książka / powieść</string>
+    <string name="download_option_all_parts">Wszystkie części (%s)</string>
+    <string name="book_parts_selection_hint">Przytrzymaj część na liście, aby wybrać konkretne części do pobrania</string>
+    <string name="delete_read_parts">Usuń przeczytane części</string>
+    <string name="no_parts_deleted">Nie usunięto żadnych części</string>
+    <string name="parts_will_removed_background">Wybrane części zostaną usunięte w tle</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d pobranie</item>
+        <item quantity="other">Liczba pobrań: %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">Zaznaczono %1$d</item>
+        <item quantity="other">Zaznaczono %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Usunąć %1$d mangę?</item>
+        <item quantity="other">Usunąć wybrane mangi (%1$d)?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Usunąć %1$d książkę lub powieść?</item>
+        <item quantity="other">Usunąć wybrane książki i powieści (%1$d)?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Usunąć %1$d pobranie?</item>
+        <item quantity="other">Usunąć wybrane pobrania (%1$d)?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d pobranie zostanie usunięte z tego urządzenia, zwalniając %2$s. Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Wybrane pobrania (%1$d) zostaną usunięte z tego urządzenia, zwalniając %2$s. Tej operacji nie można cofnąć.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Usuń %1$d rozdział</item>
+        <item quantity="other">Usuń wybrane rozdziały (%1$d)</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Usuń %1$d część</item>
+        <item quantity="other">Usuń wybrane części (%1$d)</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Usunięto %1$d mangę · zwolniono %2$s</item>
+        <item quantity="other">Usunięte mangi: %1$d · zwolniono %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Usunięto %1$d książkę lub powieść · zwolniono %2$s</item>
+        <item quantity="other">Usunięte książki i powieści: %1$d · zwolniono %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Usunięto %1$d pobranie · zwolniono %2$s</item>
+        <item quantity="other">Usunięte pobrania: %1$d · zwolniono %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">Nie udało się usunąć %1$d pozycji</item>
+        <item quantity="other">Nie udało się usunąć %1$d pozycji</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Wyczyszczono %1$d przeczytany rozdział</item>
+        <item quantity="other">Wyczyszczone przeczytane rozdziały: %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Wyczyszczono %1$d przeczytany rozdział lub część</item>
+        <item quantity="other">Wyczyszczone przeczytane rozdziały i części: %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Usunięto %1$d rozdział · zwolniono %2$s</item>
+        <item quantity="other">Usunięte rozdziały: %1$d · zwolniono %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Usunięto %1$d część · zwolniono %2$s</item>
+        <item quantity="other">Usunięte części: %1$d · zwolniono %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d część</item>
+        <item quantity="other">Części: %1$d</item>
+    </plurals>
 </resources>

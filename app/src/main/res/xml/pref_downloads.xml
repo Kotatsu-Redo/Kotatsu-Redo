@@ -17,6 +17,12 @@
 			android:persistent="false"
 			android:title="@string/local_manga_directories" />
 
+		<Preference
+			android:icon="@drawable/ic_book_page"
+			android:key="opds_catalogues"
+			android:persistent="false"
+			android:title="@string/opds_catalogues" />
+
 		<ListPreference
 			android:entries="@array/download_formats"
 			android:icon="@drawable/ic_file_zip"
@@ -62,12 +68,28 @@
 			android:icon="@drawable/ic_usage"
 			android:key="storage_usage" />
 
+		<ListPreference
+			android:defaultValue="5"
+			android:entries="@array/text_cache_percent_entries"
+			android:entryValues="@array/text_cache_percent_values"
+			android:icon="@drawable/ic_book_page"
+			android:key="text_cache_percent"
+			android:title="@string/text_cache_limit"
+			app:useSimpleSummaryProvider="true" />
+
 		<Preference
 			android:fragment="org.koitharu.kotatsu.settings.userdata.storage.DataCleanupSettingsFragment"
 			android:icon="@drawable/ic_clear_all"
 			android:key="data_removal"
 			android:persistent="false"
 			android:title="@string/data_removal" />
+
+		<Preference
+			android:icon="@drawable/ic_download"
+			android:key="manage_downloads"
+			android:persistent="false"
+			android:summary="@string/manage_downloaded_content_summary"
+			android:title="@string/manage_downloaded_content" />
 
 	</PreferenceCategory>
 

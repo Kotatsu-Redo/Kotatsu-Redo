@@ -110,6 +110,22 @@ sealed interface ListFilterOption {
 			get() = "_tag"
 	}
 
+	/** Opens the full genre picker dialog; never stored in applied filter options. */
+	data object Genres : ListFilterOption {
+
+		override val titleResId: Int
+			get() = R.string.genres
+
+		override val iconResId: Int
+			get() = R.drawable.ic_tag
+
+		override val titleText: CharSequence?
+			get() = null
+
+		override val groupKey: String
+			get() = "_genres_picker"
+	}
+
 	data class Favorite(
 		val category: FavouriteCategory
 	) : ListFilterOption {

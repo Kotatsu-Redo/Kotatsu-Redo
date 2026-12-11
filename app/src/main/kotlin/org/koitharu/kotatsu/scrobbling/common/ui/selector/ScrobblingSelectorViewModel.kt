@@ -44,7 +44,7 @@ class ScrobblingSelectorViewModel @Inject constructor(
 
 	val manga = savedStateHandle.require<ParcelableManga>(AppRouter.KEY_MANGA).manga
 
-	val availableScrobblers = scrobblers.filter { it.isEnabled }
+	val availableScrobblers = scrobblers.filter { it.isEnabled && it.scrobblerService.supportsManga(manga) }
 
 	val selectedScrobblerIndex = MutableStateFlow(0)
 

@@ -35,7 +35,7 @@ class ScrobblerConfigViewModel @Inject constructor(
 	scrobblers: Set<@JvmSuppressWildcards Scrobbler>,
 ) : BaseViewModel() {
 
-	private val scrobblerService = getScrobblerService(savedStateHandle)
+	val scrobblerService: ScrobblerService = getScrobblerService(savedStateHandle)
 	private val scrobbler = scrobblers.first { it.scrobblerService == scrobblerService }
 
 	val titleResId = scrobbler.scrobblerService.titleResId
@@ -104,11 +104,20 @@ class ScrobblerConfigViewModel @Inject constructor(
 			return ScrobblerService.entries.first { it.id == serviceId }
 		}
 		val uri = savedStateHandle.require<Uri>(AppRouter.KEY_DATA)
+		if (uri.scheme == "app.kotatsuredo") {
+			when (uri.path?.trimStart('/')) {
+				ScrobblerConfigActivity.HOST_COMICK_AUTH -> return ScrobblerService.COMICK
+				ScrobblerConfigActivity.HOST_HARDCOVER_AUTH -> return ScrobblerService.HARDCOVER
+			}
+		}
 		return when (uri.host) {
 			ScrobblerConfigActivity.HOST_SHIKIMORI_AUTH -> ScrobblerService.SHIKIMORI
 			ScrobblerConfigActivity.HOST_ANILIST_AUTH -> ScrobblerService.ANILIST
 			ScrobblerConfigActivity.HOST_MAL_AUTH -> ScrobblerService.MAL
 			ScrobblerConfigActivity.HOST_KITSU_AUTH -> ScrobblerService.KITSU
+			ScrobblerConfigActivity.HOST_COMICK_AUTH -> ScrobblerService.COMICK
+			ScrobblerConfigActivity.HOST_MANGABAKA_AUTH -> ScrobblerService.MANGABAKA
+			ScrobblerConfigActivity.HOST_HARDCOVER_AUTH -> ScrobblerService.HARDCOVER
 			else -> error("Wrong scrobbler uri: $uri")
 		}
 	}

@@ -2,13 +2,17 @@ package org.koitharu.kotatsu.discover.domain
 
 import androidx.annotation.StringRes
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.model.unwrap
 import org.koitharu.kotatsu.parsers.model.ContentRating
 import org.koitharu.kotatsu.parsers.model.ContentType
 import org.koitharu.kotatsu.parsers.model.Manga
+import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.model.MangaTag
+import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.model.SortOrder
 import org.koitharu.kotatsu.parsers.util.almostEquals
 import org.koitharu.kotatsu.sourcescore.data.SimilarWorkDto
+import org.koitharu.kotatsu.suggestions.domain.ReadingExtent
 import kotlin.math.sqrt
 import kotlin.random.Random
 
@@ -104,7 +108,6 @@ object DiscoverRanking {
 	private const val WEIGHT_FAVOURITE = 1.0
 	private const val WEIGHT_OPENED = 1.0
 	private const val WEIGHT_RECENT_FACTOR = 1.5
-	private const val READ_PERCENT = 0.5f
 
 	private val LOWERCASE_WORDS = setOf("of", "and", "the", "in")
 
@@ -213,6 +216,23 @@ object DiscoverRanking {
 	/** Whether a manga is one the reader already has, under its own name or any other it goes by. */
 	fun isKnown(manga: Manga, known: Set<String>): Boolean =
 		titleKey(manga.title) in known || manga.altTitles.any { titleKey(it) in known }
+
+	/**
+	 * The first of each work in [items], a work being one title however many sources list it: two entries
+	 * are the same when any of the names one goes by is a name of the other. Pass them best first, and
+	 * the best copy is the one kept.
+	 */
+	fun <T> distinctWorks(items: List<T>, titles: (T) -> Collection<String>): List<T> {
+		val seen = HashSet<String>()
+		return items.filter { item ->
+			val keys = titles(item).map(::titleKey).filter { it.isNotEmpty() }
+			val isNew = keys.none { it in seen }
+			seen.addAll(keys)
+			isNew
+		}
+	}
+
+	fun distinctWorks(manga: List<Manga>): List<Manga> = distinctWorks(manga) { listOf(it.title) + it.altTitles }
 
 	/** What a manga is about, one way of spelling each. */
 	fun tagsOf(manga: Manga): Set<String> = manga.tags.mapNotNullTo(HashSet()) { canonicalTag(it.title) }
@@ -435,25 +455,59 @@ object DiscoverRanking {
 		return stored + closestToTaste(rows.flatten() + others, taste, size * 2) + interleave(rows)
 	}
 
+	/** On this many days of being shown without being opened, a title gives way to fresher ones. */
+	const val PASSED_OVER_DAYS = 3
+
+	/** The stored titles with the passed over ones moved to the end, and how many that was. */
+	class Demotion(val manga: List<Manga>, val count: Int)
+
+	/**
+	 * Moves what the row has shown on [threshold] days or more without being opened to the end of [stored], and
+	 * keeps the order of everything else, so fresher suggestions take the row and these only fill it if nothing
+	 * else is left.
+	 *
+	 * @param passedOver the days each title was passed over, by id, see [org.koitharu.kotatsu.suggestions.domain.PassedOver]
+	 */
+	fun demotePassedOver(stored: List<Manga>, passedOver: Map<Long, Int>, threshold: Int = PASSED_OVER_DAYS): Demotion {
+		if (passedOver.isEmpty()) {
+			return Demotion(stored, 0)
+		}
+		val (demoted, kept) = stored.partition { (passedOver[it.id] ?: 0) >= threshold }
+		return Demotion(kept + demoted, demoted.size)
+	}
+
 	/**
 	 * How much one manga says about the reader. Reading most of something says more than opening it, and what
 	 * they are reading now more than what they read years ago. Opened, barely read and abandoned says nothing,
 	 * unless they kept it as a favourite anyway.
 	 *
 	 * @param percent how far they got, or null if not known
+	 * @param chapters how many chapters it has, 0 if not known
 	 * @param isRecent among the last things they read
 	 */
-	fun entryWeight(isFavourite: Boolean, percent: Float?, isRecent: Boolean, isDropped: Boolean): Double {
+	fun entryWeight(
+		isFavourite: Boolean,
+		percent: Float?,
+		isRecent: Boolean,
+		isDropped: Boolean,
+		chapters: Int = 0,
+		userRating: Int? = null,
+	): Double {
+		val ratingFactor = org.koitharu.kotatsu.suggestions.domain.SuggestionRanking.ratingMultiplier(userRating)
+		if (ratingFactor <= 0.0) {
+			return 0.0
+		}
 		if (isDropped && !isFavourite) {
 			return 0.0
 		}
 		val read = when {
 			percent == null -> if (isFavourite) 0.0 else WEIGHT_OPENED
-			percent >= READ_PERCENT -> WEIGHT_READ
+			ReadingExtent.isRead(percent, chapters) -> WEIGHT_READ
 			else -> WEIGHT_OPENED
 		}
 		val total = read + if (isFavourite) WEIGHT_FAVOURITE else 0.0
-		return if (isRecent) total * WEIGHT_RECENT_FACTOR else total
+		val weighted = if (isRecent) total * WEIGHT_RECENT_FACTOR else total
+		return weighted * ratingFactor
 	}
 
 	/** A library reduced to one spelling of each genre. A big one has thousands of tags but only a few hundred different. */
@@ -543,6 +597,13 @@ object DiscoverRanking {
 
 	fun isAdultTag(tag: String): Boolean =
 		titleKey(tag) in ADULT_TAGS || titleKey(tag.substringBefore('(')) in ADULT_TAGS
+
+	/**
+	 * A source that cannot filter by type still answers when it only carries that type. The sources of the lists come
+	 * wrapped in their enabled/pinned state, so the wrapper is taken off first: casting it directly never matches.
+	 */
+	fun servesOnly(source: MangaSource, type: ContentType): Boolean =
+		(source.unwrap() as? ParserMangaSource)?.contentType == type
 
 	/** Whether a manga fits a type, as far as anything can tell without the source filtering for it. */
 	fun matchesType(manga: Manga, type: ContentType?, sourceType: ContentType?): Boolean {

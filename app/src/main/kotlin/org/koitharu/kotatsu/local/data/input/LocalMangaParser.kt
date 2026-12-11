@@ -16,6 +16,7 @@ import okio.Path.Companion.toPath
 import okio.openZip
 import org.jetbrains.annotations.Blocking
 import org.koitharu.kotatsu.core.model.LocalMangaSource
+import org.koitharu.kotatsu.core.model.isTextSource
 import org.koitharu.kotatsu.core.util.AlphanumComparator
 import org.koitharu.kotatsu.core.util.MimeTypes
 import org.koitharu.kotatsu.core.util.ext.URI_SCHEME_ZIP
@@ -27,14 +28,25 @@ import org.koitharu.kotatsu.core.util.ext.isZipUri
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.toFileNameSafe
 import org.koitharu.kotatsu.core.util.ext.toListSorted
+import org.koitharu.kotatsu.local.data.LocalKind
+import org.koitharu.kotatsu.local.data.LocalKinds
 import org.koitharu.kotatsu.local.data.MangaIndex
 import org.koitharu.kotatsu.local.data.hasZipExtension
+import org.koitharu.kotatsu.local.data.input.epub.EpubPackage
+import org.koitharu.kotatsu.local.data.input.epub.ZipFileEntries
+import org.koitharu.kotatsu.local.data.input.pdf.PdfAddress
+import org.koitharu.kotatsu.local.data.input.pdf.PdfChapters
+import org.koitharu.kotatsu.local.data.input.pdf.PdfOutlineCache
+import org.koitharu.kotatsu.local.data.input.pdf.PdfPageRenderer
+import org.koitharu.kotatsu.local.data.isEpubBook
+import org.koitharu.kotatsu.local.data.isPdfDocument
 import org.koitharu.kotatsu.local.data.isZipArchive
 import org.koitharu.kotatsu.local.data.output.LocalMangaOutput.Companion.ENTRY_NAME_INDEX
 import org.koitharu.kotatsu.local.domain.model.LocalManga
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.model.MangaPage
+import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.parsers.util.longHashCode
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.parsers.util.toTitleCase
@@ -49,18 +61,33 @@ import java.io.File
  * |------Page 1.1.png
  * :
  * L--- Page x.png
+ *
+ * An EPUB (a file named .epub, or a zip whose mimetype entry says so) is a book instead: see [getEpubManga].
  */
-class LocalMangaParser(private val uri: Uri) {
+class LocalMangaParser(
+	private val uri: Uri,
+	/** What the pages before the first bookmark of a PDF are called, if the document has no title to give them. */
+	private val pdfStartTitle: String = DEFAULT_PDF_START_TITLE,
+) {
 
-	constructor(file: File) : this(file.toUri())
+	constructor(file: File, pdfStartTitle: String = DEFAULT_PDF_START_TITLE) : this(file.toUri(), pdfStartTitle)
 
 	private val rootFile: File = File(uri.schemeSpecificPart)
 
 	suspend fun getManga(withDetails: Boolean): LocalManga = runInterruptible(Dispatchers.IO) {
+		if (rootFile.isEpubBook) {
+			return@runInterruptible getEpubManga(withDetails)
+		}
+		if (rootFile.isPdfDocument) {
+			return@runInterruptible getPdfManga(withDetails)
+		}
 		(uri.resolveFsAndPath()).use { (fileSystem, rootPath) ->
 			val index = MangaIndex.read(fileSystem, rootPath / ENTRY_NAME_INDEX)
 			val mangaInfo = index?.getMangaInfo()
+			var kind = LocalKind.COMIC
 			if (mangaInfo != null) {
+				// What the title was saved from, which is gone once its source is replaced by the local one below
+				kind = LocalKinds.of(rootFile.name, isEpubBook = false, indexedSourceIsText = mangaInfo.source.isTextSource())
 				val coverEntry: Path? = index.getCoverEntry()?.let { rootPath / it }?.takeIf {
 					fileSystem.exists(it)
 				}
@@ -138,11 +165,14 @@ class LocalMangaParser(private val uri: Uri) {
 					largeCoverUrl = null,
 					description = null,
 				)
-			}.let { LocalManga(it, rootFile) }
+			}.let { LocalManga(it, rootFile, kind) }
 		}
 	}
 
 	suspend fun getMangaInfo(): Manga? = runInterruptible(Dispatchers.IO) {
+		if (rootFile.isEpubBook || rootFile.isPdfDocument) {
+			return@runInterruptible null // a book is never a saved copy of an online title, nor is a PDF
+		}
 		uri.resolveFsAndPath().use { (fileSystem, rootPath) ->
 			val index = MangaIndex.read(fileSystem, rootPath / ENTRY_NAME_INDEX)
 			index?.getMangaInfo()
@@ -150,6 +180,12 @@ class LocalMangaParser(private val uri: Uri) {
 	}
 
 	suspend fun getPages(chapter: MangaChapter): List<MangaPage> = runInterruptible(Dispatchers.IO) {
+		if (rootFile.isEpubBook) {
+			return@runInterruptible getEpubPages()
+		}
+		if (rootFile.isPdfDocument) {
+			return@runInterruptible getPdfPages()
+		}
 		val chapterUri = chapter.url.toUri().resolve()
 		chapterUri.resolveFsAndPath().use { (fileSystem, rootPath) ->
 			val index = MangaIndex.read(fileSystem, rootPath / ENTRY_NAME_INDEX)
@@ -159,7 +195,13 @@ class LocalMangaParser(private val uri: Uri) {
 				val pattern = index.getChapterNamesPattern(chapter)
 				entries.filter { x -> x.name.substringBefore('.').matches(pattern) }
 			} else {
-				entries.filter { x -> x.isImage() && x.parent == rootPath }
+				val images = entries.filter { x -> x.isImage() && x.parent == rootPath }.toList()
+				// A downloaded chapter of a novel, as one archive of a folder (which has no index of its own), is one
+				// HTML document and no picture. Documents are pages only then, so that an HTML file left in a comic
+				// archive never turns its chapter into text
+				images.ifEmpty {
+					entries.filter { x -> x.isTextDocument() && x.parent == rootPath }.toList()
+				}.asSequence()
 			}.toListSorted(compareBy(AlphanumComparator()) { x -> x.toString() })
 				.map { x ->
 					val entryUri = chapterUri.child(x, resolve = true).toString()
@@ -172,6 +214,160 @@ class LocalMangaParser(private val uri: Uri) {
 				}
 		}
 	}
+
+	/**
+	 * A book is one manga with a chapter for each document of its reading order. Its chapters and its cover are zip
+	 * addresses of entries of the book, and a chapter has exactly one page, the document itself, which is text and not
+	 * an image. A book that cannot be read at all still lists, under its file name, without chapters.
+	 */
+	private fun getEpubManga(withDetails: Boolean): LocalManga {
+		val book = runCatching { ZipFileEntries(rootFile).use { EpubPackage.parse(it) } }.getOrNull()
+		val fileUrl = rootFile.toUri().toString()
+		val coverPath = book?.coverPath ?: book?.firstImagePath
+		val manga = Manga(
+			id = rootFile.absolutePath.longHashCode(),
+			title = book?.title ?: rootFile.name.fileNameToTitle(),
+			url = fileUrl,
+			publicUrl = fileUrl,
+			source = LocalMangaSource,
+			coverUrl = coverPath?.let { epubEntryUri(it) },
+			chapters = if (withDetails) {
+				book?.chapters?.mapIndexed { i, chapter ->
+					MangaChapter(
+						// From the entry and not the position, so that the id outlives a book that is reordered
+						id = (rootFile.absolutePath + "!" + chapter.path).longHashCode(),
+						title = chapter.title,
+						number = (i + 1).toFloat(),
+						volume = 0,
+						source = LocalMangaSource,
+						uploadDate = 0L,
+						url = epubEntryUri(chapter.path),
+						scanlator = null,
+						branch = null,
+					)
+				}.orEmpty()
+			} else {
+				null
+			},
+			altTitles = emptySet(),
+			rating = -1f,
+			contentRating = null,
+			tags = book?.tags.orEmpty().mapTo(LinkedHashSet()) {
+				MangaTag(title = it, key = it, source = LocalMangaSource)
+			},
+			state = null,
+			authors = book?.authors.orEmpty().toSet(),
+			largeCoverUrl = null,
+			description = book?.description,
+		)
+		return LocalManga(manga, rootFile, LocalKind.BOOK)
+	}
+
+	private fun getEpubPages(): List<MangaPage> {
+		if (uri.fragment.isNullOrEmpty()) {
+			return emptyList()
+		}
+		val pageUrl = uri.buildUpon().scheme(URI_SCHEME_ZIP).build().toString()
+		return listOf(
+			MangaPage(
+				id = pageUrl.longHashCode(),
+				url = pageUrl,
+				preview = null,
+				source = LocalMangaSource,
+			),
+		)
+	}
+
+	/**
+	 * A PDF is one manga whose pages are those of the document, drawn when they are read. Its chapters are the top level
+	 * of its outline (its bookmarks) if it has one, and otherwise it is one chapter with every page. The ids come from the
+	 * path and, for a page, its index, so they are the same each time the file is listed. A PDF that cannot be opened
+	 * still lists, under its name, with no chapter.
+	 *
+	 * The outline is only read for the details, and once for each version of the file.
+	 */
+	private fun getPdfManga(withDetails: Boolean): LocalManga {
+		val fileUrl = rootFile.toUri().toString()
+		val pageCount = if (withDetails) PdfPageRenderer.countPages(rootFile) else 0
+		val manga = Manga(
+			id = rootFile.absolutePath.longHashCode(),
+			title = rootFile.name.fileNameToTitle(),
+			url = fileUrl,
+			publicUrl = fileUrl,
+			source = LocalMangaSource,
+			coverUrl = PdfAddress.build(rootFile, 0),
+			chapters = if (withDetails) {
+				if (pageCount > 0) getPdfChapters(fileUrl, pageCount) else emptyList()
+			} else {
+				null
+			},
+			altTitles = emptySet(),
+			rating = -1f,
+			contentRating = null,
+			tags = emptySet(),
+			state = null,
+			authors = emptySet(),
+			largeCoverUrl = null,
+			description = null,
+		)
+		return LocalManga(manga, rootFile, LocalKind.BOOK)
+	}
+
+	private fun getPdfChapters(fileUrl: String, pageCount: Int): List<MangaChapter> {
+		val outline = PdfOutlineCache.get(rootFile)
+		val ranges = outline?.let { PdfChapters.of(it.entries, pageCount, it.title ?: pdfStartTitle) }
+		if (ranges == null) {
+			// No outline, or one that does not split it: one chapter, as it always was, with the id it always had
+			return listOf(
+				MangaChapter(
+					id = (rootFile.absolutePath + "!pdf").longHashCode(),
+					title = rootFile.name.fileNameToTitle(),
+					number = 1f,
+					volume = 0,
+					source = LocalMangaSource,
+					uploadDate = 0L,
+					url = fileUrl,
+					scanlator = null,
+					branch = null,
+				),
+			)
+		}
+		return ranges.mapIndexed { i, range ->
+			MangaChapter(
+				// From where the chapter starts, so that a document that gains a bookmark elsewhere keeps the ids of the rest
+				id = (rootFile.absolutePath + "!pdf:" + range.first).longHashCode(),
+				title = range.title ?: (i + 1).toString(),
+				number = (i + 1).toFloat(),
+				volume = 0,
+				source = LocalMangaSource,
+				uploadDate = 0L,
+				// The pages are in the address, so that reading a chapter never needs the outline again
+				url = fileUrl + "#" + PdfChapters.formatRange(range.first, range.last),
+				scanlator = null,
+				branch = null,
+			)
+		}
+	}
+
+	private fun getPdfPages(): List<MangaPage> {
+		val pageCount = PdfPageRenderer.countPages(rootFile)
+		val range = PdfChapters.parseRange(uri.fragment, pageCount) ?: 0 until pageCount
+		return range.map { index ->
+			val address = PdfAddress.build(rootFile, index)
+			MangaPage(
+				id = address.longHashCode(),
+				url = address,
+				preview = null,
+				source = LocalMangaSource,
+			)
+		}
+	}
+
+	private fun epubEntryUri(entryPath: String): String = rootFile.toUri().buildUpon()
+		.scheme(URI_SCHEME_ZIP)
+		.fragment(entryPath)
+		.build()
+		.toString()
 
 	private fun Uri.child(path: Path, resolve: Boolean): Uri {
 		val file = fileFromPath()
@@ -246,10 +442,12 @@ class LocalMangaParser(private val uri: Uri) {
 
 	companion object {
 
+		private const val DEFAULT_PDF_START_TITLE = "Start"
+
 		private val REGEX_PARENT_PATH_PREFIX = Regex("^(/\\.\\.)+")
 
 		@Blocking
-		fun getOrNull(file: File): LocalMangaParser? = if ((file.isDirectory || file.isZipArchive) && file.canRead()) {
+		fun getOrNull(file: File): LocalMangaParser? = if ((file.isDirectory || file.isZipArchive || file.isPdfDocument) && file.canRead()) {
 			LocalMangaParser(file)
 		} else {
 			null
@@ -260,6 +458,7 @@ class LocalMangaParser(private val uri: Uri) {
 			for (root in roots) {
 				launch {
 					val parser = getOrNull(File(root, fileName)) ?: getOrNull(File(root, "$fileName.cbz"))
+						?: getOrNull(File(root, "$fileName.epub"))
 					val info = runCatchingCancellable { parser?.getMangaInfo() }.getOrNull()
 					if (info?.id == manga.id) {
 						send(parser)
@@ -271,6 +470,10 @@ class LocalMangaParser(private val uri: Uri) {
 		private fun Path.isImage(): Boolean = MimeTypes.getMimeTypeFromExtension(name)?.isImage == true
 
 		private fun Path.isZip(): Boolean = hasZipExtension(name)
+
+		private fun Path.isTextDocument(): Boolean = name.substringAfterLast('.', "").lowercase() in TEXT_DOCUMENT_EXTENSIONS
+
+		private val TEXT_DOCUMENT_EXTENSIONS = setOf("html", "xhtml", "htm")
 
 		private fun Uri.resolve(): Uri = if (isFileUri()) {
 			val file = toFile()

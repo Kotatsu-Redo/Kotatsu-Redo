@@ -127,6 +127,26 @@
 		everything and provides its own scrim. Inherits Theme.Kotatsu so the dialog picks up the app's
 		colours and follows dark mode, instead of ACRA's default light @android:style/Theme.Dialog.
 	-->
+	<!--
+		Reading Wrap host. Translucent in the manifest so its popup floats over the screen that
+		opened it; the overlay is applied again after the user's colour scheme in onCreate.
+	-->
+	<style name="Theme.Kotatsu.Wrap" parent="Theme.Kotatsu">
+		<item name="android:windowIsTranslucent">true</item>
+		<item name="android:windowBackground">@android:color/transparent</item>
+		<item name="android:windowNoTitle">true</item>
+		<item name="android:windowContentOverlay">@null</item>
+		<item name="android:backgroundDimEnabled">false</item>
+		<item name="android:windowAnimationStyle">@null</item>
+	</style>
+
+	<style name="ThemeOverlay.Kotatsu.WrapWindow" parent="">
+		<item name="android:windowIsTranslucent">true</item>
+		<item name="android:windowBackground">@android:color/transparent</item>
+		<item name="android:backgroundDimEnabled">false</item>
+		<item name="android:windowAnimationStyle">@null</item>
+	</style>
+
 	<style name="Theme.Kotatsu.CrashDialog" parent="Theme.Kotatsu">
 		<item name="android:windowBackground">@android:color/transparent</item>
 		<item name="android:windowIsTranslucent">true</item>
@@ -170,6 +190,13 @@
 		     keeps control of its margins and navigation icon. -->
 		<item name="materialSearchBarStyle">@style/Widget.Kotatsu.SearchBar.AppBarWithSearch</item>
 		<item name="materialSearchViewStyle">@style/Widget.Material3Expressive.SearchView.AppBarWithSearch</item>
+		<!-- Search and text fields without Google Sans's font padding, which otherwise lifts the
+		     text above the icons beside it; see Widget.Kotatsu.AutoCompleteTextView.Expressive.
+		     textInputStyle points at textInputOutlinedStyle, so default TextInputLayouts follow. -->
+		<item name="autoCompleteTextViewStyle">@style/Widget.Kotatsu.AutoCompleteTextView.Expressive</item>
+		<item name="editTextStyle">@style/Widget.Kotatsu.EditText.Expressive</item>
+		<item name="textInputOutlinedStyle">@style/Widget.Kotatsu.TextInputLayout.OutlinedBox.Expressive</item>
+		<item name="textInputFilledDenseStyle">@style/Widget.Kotatsu.TextInputLayout.FilledBox.Dense.Expressive</item>
 
 		<!-- FAB - Expressive shapes with primary container colors -->
 		<item name="floatingActionButtonStyle">@style/Widget.Material3Expressive.FloatingActionButton</item>

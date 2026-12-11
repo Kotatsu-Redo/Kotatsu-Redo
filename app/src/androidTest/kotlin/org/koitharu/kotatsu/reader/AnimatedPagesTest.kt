@@ -79,6 +79,20 @@ class AnimatedPagesTest {
 		assertLeftAlone(archived("still.webp"))
 	}
 
+	/** What a site makes of a GIF when it serves AVIF: a sequence of pictures, which the system plays as well. */
+	@Test
+	@SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
+	fun anAvifThatMovesIsPlayed() = runTest {
+		assertPlayed(loose("moving.avif"), AVIF_WIDTH, AVIF_HEIGHT)
+		assertPlayed(archived("moving.avif"), AVIF_WIDTH, AVIF_HEIGHT)
+	}
+
+	@Test
+	fun anAvifThatDoesNotMoveIsLeftAsItIs() = runTest {
+		assertLeftAlone(loose("still.avif"))
+		assertLeftAlone(archived("still.avif"))
+	}
+
 	/** Under a name that says nothing, or the wrong thing: sites serve one kind of picture under another's name. */
 	@Test
 	fun theNameOfTheFileSaysNothing() = runTest {
@@ -94,13 +108,13 @@ class AnimatedPagesTest {
 		assertFalse(pages.isAnimated(Uri.fromParts(URI_SCHEME_ZIP, File(dir, "missing.cbz").absolutePath, "1.gif")))
 	}
 
-	private suspend fun assertPlayed(uri: Uri) {
+	private suspend fun assertPlayed(uri: Uri, width: Int = WIDTH, height: Int = HEIGHT) {
 		assertTrue("Not taken for a page that moves: $uri", pages.isAnimated(uri))
 		val page = pages.load(uri)
 		assertNotNull("Could not be opened to play: $uri", page)
 		assertTrue(page!!.drawable is AnimatedImageDrawable)
-		assertEquals(WIDTH, page.width)
-		assertEquals(HEIGHT, page.height)
+		assertEquals(width, page.width)
+		assertEquals(height, page.height)
 	}
 
 	private suspend fun assertLeftAlone(uri: Uri) {
@@ -134,5 +148,9 @@ class AnimatedPagesTest {
 
 		const val WIDTH = 16
 		const val HEIGHT = 24
+
+		/** Larger than the others: an AVIF cannot be made as small as they are. */
+		const val AVIF_WIDTH = 64
+		const val AVIF_HEIGHT = 96
 	}
 }

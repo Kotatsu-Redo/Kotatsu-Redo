@@ -30,6 +30,7 @@ import org.koitharu.kotatsu.core.util.ext.isSerializable
 import org.koitharu.kotatsu.core.util.ext.observe
 import org.koitharu.kotatsu.databinding.LayoutPageInfoBinding
 import org.koitharu.kotatsu.parsers.util.ifZero
+import org.koitharu.kotatsu.reader.domain.DecodedPageCache
 import org.koitharu.kotatsu.reader.domain.PageLoader
 import org.koitharu.kotatsu.reader.domain.erase.PageMask
 import org.koitharu.kotatsu.reader.ui.config.ReaderSettings
@@ -193,6 +194,7 @@ abstract class BasePageHolder<B : ViewBinding>(
 		// The frames of a page that moves are the first thing that can go: the page itself stays on screen
 		if (level >= TRIM_MEMORY_RUNNING_LOW) {
 			animationPlayer?.stop()
+			DecodedPageCache.clear()
 		}
 	}
 

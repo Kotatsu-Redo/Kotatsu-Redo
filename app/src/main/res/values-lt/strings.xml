@@ -29,4 +29,149 @@
     <string name="search_manga">Ieškoti manga</string>
     <string name="remote_sources">Manga šaltiniai</string>
     <string name="manga_downloading_">Atsisiunčiama…</string>
+
+    <string name="manage_downloaded_content">Tvarkyti atsisiųstą turinį</string>
+    <string name="manage_downloaded_content_summary">Naršykite, rūšiuokite ir išvalykite atsisiųstą mangą, knygas ir romanus</string>
+    <string name="manage_downloads_scanning">Nuskaitomas atsisiųstas turinys…</string>
+    <string name="manage_downloads_empty_title">Nėra atsisiųsto turinio</string>
+    <string name="manage_downloads_empty_summary">Čia rodoma atsisiųsta manga, knygos ir romanai, kad matytumėte, kas užima vietą, ir galėtumėte ją atlaisvinti.</string>
+    <string name="manage_downloads_hero_label">Atsisiųsta šiame įrenginyje</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Knygos ir romanai</string>
+    <string name="manage_downloads_type_novel">Romanas</string>
+    <string name="manage_downloads_type_book">Knyga</string>
+    <string name="manage_downloads_type_book_format">%1$s knyga</string>
+    <string name="manage_downloads_storage_split">Mangos bei knygų ir romanų užimama vieta</string>
+    <string name="manage_downloads_clean_read">Išvalyti perskaitytus skyrius</string>
+    <string name="manage_downloads_clean_read_parts">Išvalyti perskaitytus skyrius ir dalis</string>
+    <string name="manage_downloads_delete_all">Ištrinti viską</string>
+    <string name="manage_downloads_search_hint">Ieškoti atsisiuntimų</string>
+    <string name="manage_downloads_filter_all">Visi</string>
+    <string name="manage_downloads_sort_oldest">Seniausi pirmiausia</string>
+    <string name="manage_downloads_sort_largest">Didžiausi</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Pasirinkti</string>
+    <string name="manage_downloads_select_all">Pasirinkti viską</string>
+    <string name="manage_downloads_deselect_all">Atžymėti viską</string>
+    <string name="manage_downloads_select_item">Pasirinkti %1$s</string>
+    <string name="manage_downloads_delete_item">Ištrinti %1$s</string>
+    <string name="manage_downloads_no_match_title">Nėra atitinkančių atsisiuntimų</string>
+    <string name="manage_downloads_no_match_summary">Išbandykite kitą paiešką arba tipą.</string>
+    <string name="manage_downloads_show_everything">Rodyti visus atsisiuntimus</string>
+    <string name="manage_downloads_full_book_file">Visos knygos failas</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d perskaityta</string>
+    <string name="manage_downloads_manage_chapters">Tvarkyti skyrius</string>
+    <string name="manage_downloads_manage_parts">Tvarkyti dalis</string>
+    <string name="manage_downloads_show_book_file">Rodyti knygos failą</string>
+    <string name="manage_downloads_to_free">Bus atlaisvinta %1$s</string>
+    <string name="manage_downloads_clear_selection">Išvalyti pasirinkimą</string>
+    <string name="manage_downloads_delete_manga_title">Ištrinti mangą?</string>
+    <string name="manage_downloads_delete_novel_title">Ištrinti romaną?</string>
+    <string name="manage_downloads_delete_book_title">Ištrinti knygą?</string>
+    <string name="manage_downloads_delete_item_message">„%1$s“ bus pašalinta iš šio įrenginio, atlaisvinant %2$s. Šio veiksmo negalima atšaukti.</string>
+    <string name="manage_downloads_delete_all_title">Ištrinti visus atsisiuntimus?</string>
+    <string name="manage_downloads_delete_all_manga_title">Ištrinti visą atsisiųstą mangą?</string>
+    <string name="manage_downloads_delete_all_books_title">Ištrinti visas atsisiųstas knygas ir romanus?</string>
+    <string name="manage_downloads_select_read">Pasirinkti perskaitytus</string>
+    <string name="manage_downloads_oldest_half">Seniausia pusė</string>
+    <string name="manage_downloads_selected_of">Pasirinkta %1$d iš %2$d</string>
+    <string name="manage_downloads_no_chapters">Šiame atsisiuntime atskirų skyrių nerasta.</string>
+    <string name="manage_downloads_no_parts">Šiame atsisiuntime atskirų dalių nerasta.</string>
+    <string name="manage_downloads_single_file_summary">Ši knyga saugoma kaip vienas failas, todėl ją galima ištrinti tik visą.</string>
+    <string name="manage_downloads_delete_entire_manga">Ištrinti visą mangą</string>
+    <string name="manage_downloads_delete_entire_novel">Ištrinti visą romaną</string>
+    <string name="manage_downloads_pick_chapters">Pasirinkite skyrius ištrynimui</string>
+    <string name="manage_downloads_pick_parts">Pasirinkite dalis ištrynimui</string>
+    <string name="manage_downloads_deleting">Trinama…</string>
+    <string name="manage_downloads_delete_failed">Nepavyko ištrinti pasirinktų atsisiuntimų</string>
+    <string name="manage_downloads_deleted_item">Ištrinta „%1$s“ · atlaisvinta %2$s</string>
+    <string name="manage_downloads_delete_item_failed">Nepavyko ištrinti „%1$s“</string>
+    <string name="manage_downloads_nothing_to_clean">Nėra perskaityto turinio išvalymui</string>
+    <string name="manage_downloads_clean_failed">Nepavyko išvalyti perskaitytų skyrių</string>
+    <string name="manage_downloads_delete_chapters_failed">Nepavyko ištrinti pasirinktų skyrių</string>
+    <string name="manage_downloads_delete_parts_failed">Nepavyko ištrinti pasirinktų dalių</string>
+    <string name="book_parts">Dalys</string>
+    <string name="book_format">Knyga</string>
+    <string name="single_book_file">Visa knyga</string>
+    <string name="part_d_of_d">%1$d dalis iš %2$d</string>
+    <string name="no_book_parts">Dalių nėra</string>
+    <string name="book_parts_all">Visos dalys</string>
+    <string name="delete_book">Ištrinti knygą</string>
+    <string name="save_book">Išsaugoti knygą / romaną</string>
+    <string name="saved_book">Išsaugota knyga</string>
+    <string name="this_book">Ši knyga</string>
+    <string name="download_option_whole_book">Visa knyga / romanas</string>
+    <string name="download_option_all_parts">Visos dalys (%s)</string>
+    <string name="book_parts_selection_hint">Laikykite dalį sąraše, kad pasirinktumėte konkrečias dalis atsisiuntimui</string>
+    <string name="delete_read_parts">Ištrinti perskaitytas dalis</string>
+    <string name="no_parts_deleted">Dalių neištrinta</string>
+    <string name="parts_will_removed_background">Pasirinktos dalys bus pašalintos fone</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d atsisiuntimas</item>
+        <item quantity="other">%1$d atsisiuntimai</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">Pasirinkta %1$d</item>
+        <item quantity="other">Pasirinkta %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Ištrinti %1$d mangą?</item>
+        <item quantity="other">Ištrinti %1$d mangos?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Ištrinti %1$d knygą ar romaną?</item>
+        <item quantity="other">Ištrinti %1$d knygas ir romanus?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Ištrinti %1$d atsisiuntimą?</item>
+        <item quantity="other">Ištrinti %1$d atsisiuntimus?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d atsisiuntimas bus pašalintas iš šio įrenginio, atlaisvinant %2$s. Šio veiksmo negalima atšaukti.</item>
+        <item quantity="other">%1$d atsisiuntimai bus pašalinti iš šio įrenginio, atlaisvinant %2$s. Šio veiksmo negalima atšaukti.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Ištrinti %1$d skyrių</item>
+        <item quantity="other">Ištrinti %1$d skyrius</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Ištrinti %1$d dalį</item>
+        <item quantity="other">Ištrinti %1$d dalis</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">Ištrinta %1$d manga · atlaisvinta %2$s</item>
+        <item quantity="other">Ištrinta %1$d mangos · atlaisvinta %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">Ištrinta %1$d knyga ar romanas · atlaisvinta %2$s</item>
+        <item quantity="other">Ištrinta %1$d knygų ir romanų · atlaisvinta %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">Ištrintas %1$d atsisiuntimas · atlaisvinta %2$s</item>
+        <item quantity="other">Ištrinta %1$d atsisiuntimų · atlaisvinta %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">Nepavyko ištrinti %1$d</item>
+        <item quantity="other">Nepavyko ištrinti %1$d</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">Išvalytas %1$d perskaitytas skyrius</item>
+        <item quantity="other">Išvalyti %1$d perskaityti skyriai</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">Išvalytas %1$d perskaitytas skyrius ar dalis</item>
+        <item quantity="other">Išvalyti %1$d perskaityti skyriai ir dalys</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">Ištrintas %1$d skyrius · atlaisvinta %2$s</item>
+        <item quantity="other">Ištrinta %1$d skyrių · atlaisvinta %2$s</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">Ištrinta %1$d dalis · atlaisvinta %2$s</item>
+        <item quantity="other">Ištrinta %1$d dalių · atlaisvinta %2$s</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d dalis</item>
+        <item quantity="other">%1$d dalių</item>
+    </plurals>
 </resources>

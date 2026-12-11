@@ -7,6 +7,7 @@ import android.view.MenuItem
 import androidx.appcompat.view.ActionMode
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.ui.dialog.buildAlertDialog
@@ -15,8 +16,11 @@ import org.koitharu.kotatsu.core.ui.list.RecyclerScrollKeeper
 import org.koitharu.kotatsu.core.ui.util.MenuInvalidator
 import org.koitharu.kotatsu.core.util.ext.addMenuProvider
 import org.koitharu.kotatsu.core.util.ext.observe
+import org.koitharu.kotatsu.core.util.ext.viewLifecycleScope
 import org.koitharu.kotatsu.databinding.FragmentListBinding
+import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.ui.MangaListFragment
+import org.koitharu.kotatsu.list.ui.showGenresFilterDialog
 import org.koitharu.kotatsu.list.ui.size.DynamicItemSizeResolver
 
 @AndroidEntryPoint
@@ -35,6 +39,23 @@ class HistoryListFragment : MangaListFragment() {
 	override fun onScrolledToEnd() = viewModel.requestMoreItems()
 
 	override fun onEmptyActionClick() = viewModel.clearFilter()
+
+	override fun onFilterOptionClick(option: ListFilterOption) {
+		if (option == ListFilterOption.Genres) {
+			viewLifecycleScope.launch {
+				val ctx = context ?: return@launch
+				val genres = viewModel.getAvailableGenres()
+				showGenresFilterDialog(
+					context = ctx,
+					genres = genres,
+					selected = viewModel.getSelectedGenres(),
+					onApply = viewModel::setSelectedGenres,
+				)
+			}
+		} else {
+			super.onFilterOptionClick(option)
+		}
+	}
 
 	override fun onCreateActionMode(
 		controller: ListSelectionController,

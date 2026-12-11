@@ -881,4 +881,149 @@
     <string name="available_pattern">%1$s tersedia</string>
     <string name="pinned_sources_only">Hanya sumber yang disematkan</string>
     <string name="hide_empty_sources">Sembunyikan sumber kosong</string>
+
+    <string name="manage_downloaded_content">Kelola konten yang diunduh</string>
+    <string name="manage_downloaded_content_summary">Jelajahi, urutkan, dan bersihkan manga, buku, serta novel yang diunduh</string>
+    <string name="manage_downloads_scanning">Memindai konten yang diunduh…</string>
+    <string name="manage_downloads_empty_title">Tidak ada konten yang diunduh</string>
+    <string name="manage_downloads_empty_summary">Manga, buku, dan novel yang diunduh akan muncul di sini agar Anda dapat melihat pemakaian ruang dan mengosongkannya.</string>
+    <string name="manage_downloads_hero_label">Diunduh di perangkat ini</string>
+    <string name="manage_downloads_type_manga">Manga</string>
+    <string name="manage_downloads_type_books">Buku &amp; novel</string>
+    <string name="manage_downloads_type_novel">Novel</string>
+    <string name="manage_downloads_type_book">Buku</string>
+    <string name="manage_downloads_type_book_format">Buku %1$s</string>
+    <string name="manage_downloads_storage_split">Penyimpanan yang digunakan oleh manga dan oleh buku &amp; novel</string>
+    <string name="manage_downloads_clean_read">Bersihkan bab yang sudah dibaca</string>
+    <string name="manage_downloads_clean_read_parts">Bersihkan bab &amp; bagian yang sudah dibaca</string>
+    <string name="manage_downloads_delete_all">Hapus semua</string>
+    <string name="manage_downloads_search_hint">Cari unduhan</string>
+    <string name="manage_downloads_filter_all">Semua</string>
+    <string name="manage_downloads_sort_oldest">Terlama dulu</string>
+    <string name="manage_downloads_sort_largest">Terbesar</string>
+    <string name="manage_downloads_sort_title">A–Z</string>
+    <string name="manage_downloads_select">Pilih</string>
+    <string name="manage_downloads_select_all">Pilih semua</string>
+    <string name="manage_downloads_deselect_all">Batal pilih semua</string>
+    <string name="manage_downloads_select_item">Pilih %1$s</string>
+    <string name="manage_downloads_delete_item">Hapus %1$s</string>
+    <string name="manage_downloads_no_match_title">Tidak ada unduhan yang cocok</string>
+    <string name="manage_downloads_no_match_summary">Coba pencarian atau jenis lain.</string>
+    <string name="manage_downloads_show_everything">Tampilkan semua unduhan</string>
+    <string name="manage_downloads_full_book_file">File buku lengkap</string>
+    <string name="manage_downloads_read_suffix">%1$s · %2$d dibaca</string>
+    <string name="manage_downloads_manage_chapters">Kelola bab</string>
+    <string name="manage_downloads_manage_parts">Kelola bagian</string>
+    <string name="manage_downloads_show_book_file">Tampilkan file buku</string>
+    <string name="manage_downloads_to_free">%1$s dapat dibebaskan</string>
+    <string name="manage_downloads_clear_selection">Hapus pilihan</string>
+    <string name="manage_downloads_delete_manga_title">Hapus manga?</string>
+    <string name="manage_downloads_delete_novel_title">Hapus novel?</string>
+    <string name="manage_downloads_delete_book_title">Hapus buku?</string>
+    <string name="manage_downloads_delete_item_message">“%1$s” akan dihapus dari perangkat ini, membebaskan %2$s. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="manage_downloads_delete_all_title">Hapus semua unduhan?</string>
+    <string name="manage_downloads_delete_all_manga_title">Hapus semua manga yang diunduh?</string>
+    <string name="manage_downloads_delete_all_books_title">Hapus semua buku &amp; novel yang diunduh?</string>
+    <string name="manage_downloads_select_read">Pilih yang sudah dibaca</string>
+    <string name="manage_downloads_oldest_half">Separuh terlama</string>
+    <string name="manage_downloads_selected_of">%1$d dari %2$d dipilih</string>
+    <string name="manage_downloads_no_chapters">Tidak ditemukan bab terpisah dalam unduhan ini.</string>
+    <string name="manage_downloads_no_parts">Tidak ditemukan bagian terpisah dalam unduhan ini.</string>
+    <string name="manage_downloads_single_file_summary">Buku ini disimpan sebagai satu file, sehingga hanya dapat dihapus secara keseluruhan.</string>
+    <string name="manage_downloads_delete_entire_manga">Hapus seluruh manga</string>
+    <string name="manage_downloads_delete_entire_novel">Hapus seluruh novel</string>
+    <string name="manage_downloads_pick_chapters">Pilih bab untuk dihapus</string>
+    <string name="manage_downloads_pick_parts">Pilih bagian untuk dihapus</string>
+    <string name="manage_downloads_deleting">Menghapus…</string>
+    <string name="manage_downloads_delete_failed">Tidak dapat menghapus unduhan yang dipilih</string>
+    <string name="manage_downloads_deleted_item">“%1$s” dihapus · %2$s dibebaskan</string>
+    <string name="manage_downloads_delete_item_failed">Tidak dapat menghapus “%1$s”</string>
+    <string name="manage_downloads_nothing_to_clean">Tidak ada yang sudah dibaca untuk dibersihkan</string>
+    <string name="manage_downloads_clean_failed">Tidak dapat membersihkan bab yang sudah dibaca</string>
+    <string name="manage_downloads_delete_chapters_failed">Tidak dapat menghapus bab yang dipilih</string>
+    <string name="manage_downloads_delete_parts_failed">Tidak dapat menghapus bagian yang dipilih</string>
+    <string name="book_parts">Bagian</string>
+    <string name="book_format">Buku</string>
+    <string name="single_book_file">Buku lengkap</string>
+    <string name="part_d_of_d">Bagian %1$d dari %2$d</string>
+    <string name="no_book_parts">Tidak ada bagian</string>
+    <string name="book_parts_all">Semua bagian</string>
+    <string name="delete_book">Hapus buku</string>
+    <string name="save_book">Simpan buku / novel</string>
+    <string name="saved_book">Buku tersimpan</string>
+    <string name="this_book">Buku ini</string>
+    <string name="download_option_whole_book">Seluruh buku / novel</string>
+    <string name="download_option_all_parts">Semua bagian (%s)</string>
+    <string name="book_parts_selection_hint">Tekan dan tahan bagian dalam daftar untuk memilih bagian tertentu yang akan diunduh</string>
+    <string name="delete_read_parts">Hapus bagian yang sudah dibaca</string>
+    <string name="no_parts_deleted">Tidak ada bagian yang dihapus</string>
+    <string name="parts_will_removed_background">Bagian yang dipilih akan dihapus di latar belakang</string>
+    <plurals name="manage_downloads_item_count">
+        <item quantity="one">%1$d unduhan</item>
+        <item quantity="other">%1$d unduhan</item>
+    </plurals>
+    <plurals name="manage_downloads_selected_count">
+        <item quantity="one">%1$d dipilih</item>
+        <item quantity="other">%1$d dipilih</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_manga_count_title">
+        <item quantity="one">Hapus %1$d manga?</item>
+        <item quantity="other">Hapus %1$d manga?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_books_count_title">
+        <item quantity="one">Hapus %1$d buku atau novel?</item>
+        <item quantity="other">Hapus %1$d buku &amp; novel?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_mixed_count_title">
+        <item quantity="one">Hapus %1$d unduhan?</item>
+        <item quantity="other">Hapus %1$d unduhan?</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_message">
+        <item quantity="one">%1$d unduhan akan dihapus dari perangkat ini, membebaskan %2$s. Tindakan ini tidak dapat dibatalkan.</item>
+        <item quantity="other">%1$d unduhan akan dihapus dari perangkat ini, membebaskan %2$s. Tindakan ini tidak dapat dibatalkan.</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_chapters">
+        <item quantity="one">Hapus %1$d bab</item>
+        <item quantity="other">Hapus %1$d bab</item>
+    </plurals>
+    <plurals name="manage_downloads_delete_parts">
+        <item quantity="one">Hapus %1$d bagian</item>
+        <item quantity="other">Hapus %1$d bagian</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_manga">
+        <item quantity="one">%1$d manga dihapus · %2$s dibebaskan</item>
+        <item quantity="other">%1$d manga dihapus · %2$s dibebaskan</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_books">
+        <item quantity="one">%1$d buku atau novel dihapus · %2$s dibebaskan</item>
+        <item quantity="other">%1$d buku &amp; novel dihapus · %2$s dibebaskan</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_mixed">
+        <item quantity="one">%1$d unduhan dihapus · %2$s dibebaskan</item>
+        <item quantity="other">%1$d unduhan dihapus · %2$s dibebaskan</item>
+    </plurals>
+    <plurals name="manage_downloads_some_failed">
+        <item quantity="one">%1$d gagal dihapus</item>
+        <item quantity="other">%1$d gagal dihapus</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters">
+        <item quantity="one">%1$d bab yang sudah dibaca dibersihkan</item>
+        <item quantity="other">%1$d bab yang sudah dibaca dibersihkan</item>
+    </plurals>
+    <plurals name="manage_downloads_cleaned_chapters_parts">
+        <item quantity="one">%1$d bab atau bagian yang sudah dibaca dibersihkan</item>
+        <item quantity="other">%1$d bab &amp; bagian yang sudah dibaca dibersihkan</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_chapters">
+        <item quantity="one">%1$d bab dihapus · %2$s dibebaskan</item>
+        <item quantity="other">%1$d bab dihapus · %2$s dibebaskan</item>
+    </plurals>
+    <plurals name="manage_downloads_deleted_parts">
+        <item quantity="one">%1$d bagian dihapus · %2$s dibebaskan</item>
+        <item quantity="other">%1$d bagian dihapus · %2$s dibebaskan</item>
+    </plurals>
+    <plurals name="book_parts">
+        <item quantity="one">%1$d bagian</item>
+        <item quantity="other">%1$d bagian</item>
+    </plurals>
 </resources>

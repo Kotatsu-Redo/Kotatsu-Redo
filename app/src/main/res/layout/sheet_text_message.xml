@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:paddingBottom="16dp">
+
+	<com.google.android.material.bottomsheet.BottomSheetDragHandleView
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
+
+	<TextView
+		android:id="@+id/text_title"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:singleLine="true"
+		android:textAppearance="?textAppearanceTitleLarge"
+		tools:text="@string/text_reader_sleep_timer" />
+
+	<TextView
+		android:id="@+id/text_subtitle"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="24dp"
+		android:layout_marginTop="2dp"
+		android:textAppearance="?textAppearanceBodyMedium"
+		android:textColor="?colorOnSurfaceVariant"
+		android:visibility="gone"
+		tools:text="Stops in 12:30"
+		tools:visibility="visible" />
+
+	<!-- Weighted so that a long note shrinks to fit and scrolls, instead of pushing the buttons off the screen -->
+	<androidx.core.widget.NestedScrollView
+		android:id="@+id/scroll"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_marginTop="12dp"
+		android:layout_weight="1"
+		android:visibility="gone"
+		tools:visibility="visible">
+
+		<TextView
+			android:id="@+id/text_body"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:lineSpacingMultiplier="1.2"
+			android:paddingHorizontal="24dp"
+			android:textAppearance="?textAppearanceBodyLarge"
+			android:textIsSelectable="true"
+			tools:text="1. See the appendix for the full account of the voyage." />
+
+	</androidx.core.widget.NestedScrollView>
+
+	<com.google.android.material.chip.ChipGroup
+		android:id="@+id/chips"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="16dp"
+		android:layout_marginTop="12dp"
+		android:visibility="gone"
+		app:selectionRequired="true"
+		app:singleSelection="true"
+		tools:visibility="visible" />
+
+	<LinearLayout
+		android:id="@+id/layout_buttons"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="16dp"
+		android:gravity="end|center_vertical"
+		android:orientation="horizontal"
+		android:paddingHorizontal="16dp"
+		android:visibility="gone"
+		tools:visibility="visible">
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_secondary"
+			style="?borderlessButtonStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:visibility="gone"
+			tools:text="@string/close"
+			tools:visibility="visible" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_primary"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="8dp"
+			android:visibility="gone"
+			tools:text="@string/text_reader_go_to_note"
+			tools:visibility="visible" />
+
+	</LinearLayout>
+
+</LinearLayout>
