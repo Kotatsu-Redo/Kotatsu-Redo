@@ -1,0 +1,4312 @@
+diff --git a/.github/workflows/build-kk.yml b/.github/workflows/build-kk.yml
+new file mode 100644
+index 0000000..26633ee
+--- /dev/null
++++ b/.github/workflows/build-kk.yml
+@@ -0,0 +1,75 @@
++name: Build KK
++
++# Builds the KK APK: this repository's Kotatsu-Redo with the page-translation
++# feature. The signed APK lands in the run's artifacts as KK.apk, ready to install.
++#
++# Runs by hand from the Actions tab (Run workflow), and on every push to devel.
++
++on:
++  workflow_dispatch:
++  push:
++    branches: [devel, master, main]
++
++jobs:
++  build:
++    name: Build signed KK APK
++    runs-on: ubuntu-latest
++
++    steps:
++      - name: Check out
++        uses: actions/checkout@v4
++
++      - name: Set up JDK 17
++        uses: actions/setup-java@v4
++        with:
++          distribution: temurin
++          java-version: '17'
++
++      - name: Set up Gradle
++        uses: gradle/actions/setup-gradle@v4
++
++      - name: Generate the KK signing key
++        # A fresh key on every run means every KK build is signed with its own key:
++        # an update over a previous KK has to be reinstalled. Provide your own
++        # secrets (KK_KEY_BASE64, KK_STORE_PASSWORD, KK_KEY_ALIAS, KK_KEY_PASSWORD)
++        # in the repository settings to keep one key for all the builds.
++        id: keys
++        env:
++          KK_KEY_BASE64: ${{ secrets.KK_KEY_BASE64 }}
++        run: |
++          mkdir -p "$RUNNER_TEMP/keystore"
++          KEYSTORE="$RUNNER_TEMP/keystore/kk.keystore"
++          if [ -n "$KK_KEY_BASE64" ]; then
++            echo "$KK_KEY_BASE64" | base64 -d > "$KEYSTORE"
++          else
++            keytool -genkeypair -v \
++              -keystore "$KEYSTORE" \
++              -alias kk \
++              -keyalg RSA -keysize 2048 -validity 10000 \
++              -storepass kotatsukk -keypass kotatsukk \
++              -dname "CN=KK, OU=KK, O=KK, L=KK, S=KK, C=FR"
++          fi
++          echo "keystore=$KEYSTORE" >> "$GITHUB_OUTPUT"
++
++      - name: Build release APK
++        env:
++          KK_STORE_FILE: ${{ steps.keys.outputs.keystore }}
++          # Fallbacks match the auto-generated key; set the four KK_* secrets to
++          # keep one stable key across builds instead.
++          KK_STORE_PASSWORD: ${{ secrets.KK_STORE_PASSWORD || 'kotatsukk' }}
++          KK_KEY_ALIAS: ${{ secrets.KK_KEY_ALIAS || 'kk' }}
++          KK_KEY_PASSWORD: ${{ secrets.KK_KEY_PASSWORD || 'kotatsukk' }}
++        run: ./gradlew assembleRelease --stacktrace --no-daemon
++
++      - name: Name and collect the APK
++        run: |
++          APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
++          cp "$APK" KK.apk
++          ls -lh KK.apk
++
++      - name: Upload KK.apk
++        uses: actions/upload-artifact@v4
++        with:
++          name: KK
++          path: KK.apk
++          retention-days: 30
+diff --git a/app/build.gradle b/app/build.gradle
+index a7b1cd7..2c640b3 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -1,17 +1,17 @@
+ import java.time.LocalDateTime
+ 
+ plugins {
+-	id 'com.android.application'
+-	id 'kotlin-android'
+-	id 'com.google.devtools.ksp'
+-	id 'kotlin-parcelize'
+-	id 'dagger.hilt.android.plugin'
+-	id 'androidx.room'
+-	id 'org.jetbrains.kotlin.plugin.serialization'
+-	id 'org.jetbrains.kotlin.plugin.compose'
+-	id 'io.sentry.android.gradle'
+-	// enable if needed
+-	// id 'dev.reformator.stacktracedecoroutinator'
++        id 'com.android.application'
++        id 'kotlin-android'
++        id 'com.google.devtools.ksp'
++        id 'kotlin-parcelize'
++        id 'dagger.hilt.android.plugin'
++        id 'androidx.room'
++        id 'org.jetbrains.kotlin.plugin.serialization'
++        id 'org.jetbrains.kotlin.plugin.compose'
++        id 'io.sentry.android.gradle'
++        // enable if needed
++        // id 'dev.reformator.stacktracedecoroutinator'
+ }
+ 
+ // Reads a credential from local.properties, falling back to an environment variable for CI.
+@@ -24,24 +24,24 @@ plugins {
+ def parsersBundlePublicKey = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEA4WroqfxGfT+ObvS1ZrFVeTv3fV5kpS6j2CofE+USn0HsGaHAe0t70RdjBlNhOEDCyF8c/49w4S2IXQYpU5paA=='
+ 
+ def readSecret = { String fileKey, String envKey ->
+-	def props = new Properties()
+-	def file = rootProject.file('local.properties')
+-	if (file.exists()) {
+-		file.withInputStream { props.load(it) }
+-	}
+-	def value = (props.getProperty(fileKey) ?: System.getenv(envKey) ?: '').trim()
+-	while (value.length() > 1 && (value.startsWith("'") || value.startsWith('"'))
+-		&& value.charAt(0) == value.charAt(value.length() - 1)) {
+-		value = value.substring(1, value.length() - 1).trim()
+-	}
+-	return value
++        def props = new Properties()
++        def file = rootProject.file('local.properties')
++        if (file.exists()) {
++                file.withInputStream { props.load(it) }
++        }
++        def value = (props.getProperty(fileKey) ?: System.getenv(envKey) ?: '').trim()
++        while (value.length() > 1 && (value.startsWith("'") || value.startsWith('"'))
++                && value.charAt(0) == value.charAt(value.length() - 1)) {
++                value = value.substring(1, value.length() - 1).trim()
++        }
++        return value
+ }
+ 
+ 
+ android {
+-	compileSdk = 37
+-	buildToolsVersion = '35.0.0'
+-	namespace = 'org.koitharu.kotatsu'
++        compileSdk = 37
++        buildToolsVersion = '35.0.0'
++        namespace = 'org.koitharu.kotatsu'
+ 
+     dependenciesInfo {
+         // Disables dependency metadata when building APKs.
+@@ -50,144 +50,164 @@ android {
+         includeInBundle = false
+     }
+ 
++    signingConfigs {
++            kk {
++                    // Filled by the CI (or a local build) that carries the KK build's own key.
++                    // Without it the release APK is simply left unsigned, as before.
++                    def kkStoreFile = System.getenv('KK_STORE_FILE')
++                    if (kkStoreFile != null) {
++                            storeFile file(kkStoreFile)
++                            storePassword System.getenv('KK_STORE_PASSWORD')
++                            keyAlias System.getenv('KK_KEY_ALIAS')
++                            keyPassword System.getenv('KK_KEY_PASSWORD')
++                            enableV1Signing true
++                            enableV2Signing true
++                    }
++            }
++    }
++
+     defaultConfig {
+-		applicationId 'io.github.kotatsuredo.kotatsu'
+-		minSdk = 23
+-		targetSdk = 37
+-		versionCode = 2051
++                applicationId 'io.github.kotatsuredo.kotatsu'
++                minSdk = 23
++                targetSdk = 37
++                versionCode = 2051
+         versionName = '9.9.0'
+-		generatedDensities = []
+-		ndk {
+-			// ARM only. x86 and x86_64 devices - Intel Chromebooks, emulators, BlueStacks - run these
+-			// through Android's ARM translation, so the x86 copies of every native library were
+-			// megabytes of download nobody needed. 32-bit armeabi-v7a is kept for compatibility while
+-			// its ONNX Runtime binary is excluded below (Read Aloud is 64-bit only).
+-			abiFilters 'armeabi-v7a', 'arm64-v8a'
+-		}
+-		testInstrumentationRunner 'org.koitharu.kotatsu.HiltTestRunner'
+-		ksp {
+-			arg('room.generateKotlin', 'true')
+-		}
+-		androidResources {
+-			// https://issuetracker.google.com/issues/408030127
+-			generateLocaleConfig false
+-		}
+-		def localProperties = new Properties()
+-		def localPropertiesFile = rootProject.file('local.properties')
+-		if (localPropertiesFile.exists()) {
+-			localProperties.load(new FileInputStream(localPropertiesFile))
+-		}
+-		resValue 'string', 'tg_backup_bot_token', localProperties.getProperty('tg_backup_bot_token', '')
+-		// Crash reporting endpoint. Empty unless a `sentry_dsn` is set in local.properties (or the
+-		// SENTRY_DSN environment variable, for CI); an empty DSN disables reporting entirely, so a
+-		// plain clone still builds and simply never asks the user to send anything.
+-		def sentryDsn = readSecret('sentry_dsn', 'SENTRY_DSN')
+-		buildConfigField 'String', 'SENTRY_DSN', "\"${sentryDsn}\""
+-
+-		// Host that serves the shareable https manga links and the assetlinks.json that lets Android
+-		// verify them. Must match the deployed worker's hostname in web/wrangler.toml exactly, or the
+-		// links stop opening the app directly. Used by the manifest and by Manga.appUrl.
+-		def appLinkHost = 'kotatsuredo.app'
+-		manifestPlaceholders = [appLinkHost: appLinkHost]
+-		buildConfigField 'String', 'APP_LINK_HOST', "\"${appLinkHost}\""
+-
+-		// Where parsers newer than the ones built in are published, and the public half of the key they are signed
+-		// with: see docs/BUNDLE.md in the parsers repository. Whoever holds the private half can run code in every
+-		// installed copy of this app, so a fork must set both to its own, with `parsers_bundle_url` and
+-		// `parsers_bundle_key` in local.properties or PARSERS_BUNDLE_URL and PARSERS_BUNDLE_KEY in the
+-		// environment, or set the key to `none` to take no parsers from anywhere.
+-		def parsersBundleUrl = readSecret('parsers_bundle_url', 'PARSERS_BUNDLE_URL')
+-			?: 'https://github.com/Kotatsu-Redo/kotatsu-parsers-redo/releases/download/parsers-bundle'
+-		def parsersBundleKey = readSecret('parsers_bundle_key', 'PARSERS_BUNDLE_KEY') ?: parsersBundlePublicKey
+-		if (parsersBundleKey == 'none') {
+-			parsersBundleKey = ''
+-		}
+-		buildConfigField 'String', 'PARSERS_BUNDLE_URL', "\"${parsersBundleUrl}\""
+-		buildConfigField 'String', 'PARSERS_BUNDLE_KEY', "\"${parsersBundleKey}\""
+-	}
+-	buildTypes {
+-		debug {
+-			applicationIdSuffix = '.debug'
+-		}
+-		release {
+-			minifyEnabled true
+-			shrinkResources true
+-			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+-		}
+-		nightly {
+-			initWith release
+-			applicationIdSuffix = '.nightly'
+-		}
+-	}
+-	buildFeatures {
+-		viewBinding true
+-		buildConfig true
+-		compose true
+-		aidl true
+-	}
+-	packagingOptions {
+-		jniLibs {
+-			// Offline neural TTS (ONNX Runtime) is 64-bit only; keep 32-bit ONNX excluded even if armeabi-v7a is enabled.
+-			excludes += ['**/armeabi-v7a/libonnxruntime*.so']
+-		}
+-		resources {
+-			excludes += [
+-				'META-INF/README.md',
+-				'META-INF/NOTICE.md',
+-				'DebugProbesKt.bin',
+-				'kotlin-tooling-metadata.json'
+-			]
+-		}
+-	}
+-	sourceSets {
+-		androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
+-		main.java.srcDirs += 'src/main/kotlin/'
+-	}
+-	compileOptions {
+-		coreLibraryDesugaringEnabled true
+-		sourceCompatibility JavaVersion.VERSION_17
+-		targetCompatibility JavaVersion.VERSION_17
+-	}
+-	kotlinOptions {
+-		jvmTarget = JavaVersion.VERSION_17.toString()
+-		freeCompilerArgs += [
+-			'-opt-in=kotlin.ExperimentalStdlibApi',
+-			'-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi',
+-			'-opt-in=kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi',
+-			'-opt-in=kotlinx.coroutines.InternalForInheritanceCoroutinesApi',
+-			'-opt-in=kotlinx.coroutines.FlowPreview',
+-			'-opt-in=kotlin.contracts.ExperimentalContracts',
+-			'-opt-in=coil3.annotation.ExperimentalCoilApi',
+-			'-opt-in=coil3.annotation.InternalCoilApi',
+-			'-opt-in=kotlinx.serialization.ExperimentalSerializationApi',
+-			'-Xjspecify-annotations=strict',
+-			'-Xannotation-default-target=first-only',
+-			'-Xtype-enhancement-improvements-strict-mode'
+-		]
+-	}
+-	room {
++                generatedDensities = []
++                ndk {
++                        // ARM only. x86 and x86_64 devices - Intel Chromebooks, emulators, BlueStacks - run these
++                        // through Android's ARM translation, so the x86 copies of every native library were
++                        // megabytes of download nobody needed. 32-bit armeabi-v7a is kept for compatibility while
++                        // its ONNX Runtime binary is excluded below (Read Aloud is 64-bit only).
++                        abiFilters 'armeabi-v7a', 'arm64-v8a'
++                }
++                testInstrumentationRunner 'org.koitharu.kotatsu.HiltTestRunner'
++                ksp {
++                        arg('room.generateKotlin', 'true')
++                }
++                androidResources {
++                        // https://issuetracker.google.com/issues/408030127
++                        generateLocaleConfig false
++                }
++                def localProperties = new Properties()
++                def localPropertiesFile = rootProject.file('local.properties')
++                if (localPropertiesFile.exists()) {
++                        localProperties.load(new FileInputStream(localPropertiesFile))
++                }
++                resValue 'string', 'tg_backup_bot_token', localProperties.getProperty('tg_backup_bot_token', '')
++                // Crash reporting endpoint. Empty unless a `sentry_dsn` is set in local.properties (or the
++                // SENTRY_DSN environment variable, for CI); an empty DSN disables reporting entirely, so a
++                // plain clone still builds and simply never asks the user to send anything.
++                def sentryDsn = readSecret('sentry_dsn', 'SENTRY_DSN')
++                buildConfigField 'String', 'SENTRY_DSN', "\"${sentryDsn}\""
++
++                // Host that serves the shareable https manga links and the assetlinks.json that lets Android
++                // verify them. Must match the deployed worker's hostname in web/wrangler.toml exactly, or the
++                // links stop opening the app directly. Used by the manifest and by Manga.appUrl.
++                def appLinkHost = 'kotatsuredo.app'
++                manifestPlaceholders = [appLinkHost: appLinkHost]
++                buildConfigField 'String', 'APP_LINK_HOST', "\"${appLinkHost}\""
++
++                // Where parsers newer than the ones built in are published, and the public half of the key they are signed
++                // with: see docs/BUNDLE.md in the parsers repository. Whoever holds the private half can run code in every
++                // installed copy of this app, so a fork must set both to its own, with `parsers_bundle_url` and
++                // `parsers_bundle_key` in local.properties or PARSERS_BUNDLE_URL and PARSERS_BUNDLE_KEY in the
++                // environment, or set the key to `none` to take no parsers from anywhere.
++                def parsersBundleUrl = readSecret('parsers_bundle_url', 'PARSERS_BUNDLE_URL')
++                        ?: 'https://github.com/Kotatsu-Redo/kotatsu-parsers-redo/releases/download/parsers-bundle'
++                def parsersBundleKey = readSecret('parsers_bundle_key', 'PARSERS_BUNDLE_KEY') ?: parsersBundlePublicKey
++                if (parsersBundleKey == 'none') {
++                        parsersBundleKey = ''
++                }
++                buildConfigField 'String', 'PARSERS_BUNDLE_URL', "\"${parsersBundleUrl}\""
++                buildConfigField 'String', 'PARSERS_BUNDLE_KEY', "\"${parsersBundleKey}\""
++        }
++        buildTypes {
++                debug {
++                        applicationIdSuffix = '.debug'
++                }
++                release {
++                        minifyEnabled true
++                        shrinkResources true
++                        proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
++                        // Signed when the environment carries the KK build's own key, unsigned otherwise.
++                        if (System.getenv('KK_STORE_FILE') != null) {
++                                signingConfig signingConfigs.kk
++                        }
++                }
++                nightly {
++                        initWith release
++                        applicationIdSuffix = '.nightly'
++                }
++        }
++        buildFeatures {
++                viewBinding true
++                buildConfig true
++                compose true
++                aidl true
++        }
++        packagingOptions {
++                jniLibs {
++                        // Offline neural TTS (ONNX Runtime) is 64-bit only; keep 32-bit ONNX excluded even if armeabi-v7a is enabled.
++                        excludes += ['**/armeabi-v7a/libonnxruntime*.so']
++                }
++                resources {
++                        excludes += [
++                                'META-INF/README.md',
++                                'META-INF/NOTICE.md',
++                                'DebugProbesKt.bin',
++                                'kotlin-tooling-metadata.json'
++                        ]
++                }
++        }
++        sourceSets {
++                androidTest.assets.srcDirs += files("$projectDir/schemas".toString())
++                main.java.srcDirs += 'src/main/kotlin/'
++        }
++        compileOptions {
++                coreLibraryDesugaringEnabled true
++                sourceCompatibility JavaVersion.VERSION_17
++                targetCompatibility JavaVersion.VERSION_17
++        }
++        kotlinOptions {
++                jvmTarget = JavaVersion.VERSION_17.toString()
++                freeCompilerArgs += [
++                        '-opt-in=kotlin.ExperimentalStdlibApi',
++                        '-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi',
++                        '-opt-in=kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi',
++                        '-opt-in=kotlinx.coroutines.InternalForInheritanceCoroutinesApi',
++                        '-opt-in=kotlinx.coroutines.FlowPreview',
++                        '-opt-in=kotlin.contracts.ExperimentalContracts',
++                        '-opt-in=coil3.annotation.ExperimentalCoilApi',
++                        '-opt-in=coil3.annotation.InternalCoilApi',
++                        '-opt-in=kotlinx.serialization.ExperimentalSerializationApi',
++                        '-Xjspecify-annotations=strict',
++                        '-Xannotation-default-target=first-only',
++                        '-Xtype-enhancement-improvements-strict-mode'
++                ]
++        }
++        room {
+         schemaDirectory "$projectDir/schemas"
+-	}
+-	lint {
+-		abortOnError true
+-		disable 'MissingTranslation', 'PrivateResource', 'SetJavaScriptEnabled', 'SimpleDateFormat'
+-	}
+-	testOptions {
+-		unitTests.includeAndroidResources true
+-		unitTests.returnDefaultValues false
+-		kotlinOptions {
+-			freeCompilerArgs += ['-opt-in=org.koitharu.kotatsu.parsers.InternalParsersApi']
+-		}
+-	}
+-	applicationVariants.configureEach { variant ->
+-		if (variant.name == 'nightly') {
+-			variant.outputs.each { output ->
+-				def now = LocalDateTime.now()
+-				output.versionCodeOverride = now.format("yyMMdd").toInteger()
+-				output.versionNameOverride = 'N' + now.format("yyyyMMdd")
+-			}
+-		}
+-	}
++        }
++        lint {
++                abortOnError true
++                disable 'MissingTranslation', 'PrivateResource', 'SetJavaScriptEnabled', 'SimpleDateFormat'
++        }
++        testOptions {
++                unitTests.includeAndroidResources true
++                unitTests.returnDefaultValues false
++                kotlinOptions {
++                        freeCompilerArgs += ['-opt-in=org.koitharu.kotatsu.parsers.InternalParsersApi']
++                }
++        }
++        applicationVariants.configureEach { variant ->
++                if (variant.name == 'nightly') {
++                        variant.outputs.each { output ->
++                                def now = LocalDateTime.now()
++                                output.versionCodeOverride = now.format("yyMMdd").toInteger()
++                                output.versionNameOverride = 'N' + now.format("yyyyMMdd")
++                        }
++                }
++        }
+ }
+ 
+ // Uploads the R8 mapping file so release and nightly crash reports arrive deobfuscated. Without it
+@@ -197,141 +217,148 @@ android {
+ // a SENTRY_AUTH_TOKEN. With no token the build still works - the mapping is bundled and tagged with a
+ // uuid, just not uploaded, so it can be uploaded later with sentry-cli.
+ sentry {
+-	def sentryOrg = readSecret('sentry_org', 'SENTRY_ORG')
+-	def sentryProject = readSecret('sentry_project', 'SENTRY_PROJECT')
+-	def sentryToken = readSecret('sentry_auth_token', 'SENTRY_AUTH_TOKEN')
+-
+-	org = sentryOrg
+-	projectName = sentryProject
+-	authToken = sentryToken
+-
+-	// This org lives in Sentry's EU region. sentry-cli defaults to sentry.io (US), where the org does
+-	// not exist, so the mapping upload fails there rather than anywhere useful. The DSN says the same
+-	// thing - it points at ingest.de.sentry.io. Override via local.properties / SENTRY_URL if the org
+-	// is ever migrated to another region.
+-	def sentryUrl = readSecret('sentry_url', 'SENTRY_URL')
+-	url = sentryUrl ?: 'https://de.sentry.io'
+-
+-	includeProguardMapping = true
+-	autoUploadProguardMapping = sentryToken && sentryOrg && sentryProject
+-	// Debug builds are not minified, so there is nothing to map.
+-	ignoredBuildTypes = ['debug']
+-
+-	// The SDK dependency is pinned by hand in the version catalog; let the plugin leave it alone.
+-	autoInstallation {
+-		enabled = false
+-	}
+-	// Performance tracing is not used, and its bytecode instrumentation would add overhead for data
+-	// nothing consumes.
+-	tracingInstrumentation {
+-		enabled = false
+-	}
+-	uploadNativeSymbols = false
+-	includeSourceContext = false
++        def sentryOrg = readSecret('sentry_org', 'SENTRY_ORG')
++        def sentryProject = readSecret('sentry_project', 'SENTRY_PROJECT')
++        def sentryToken = readSecret('sentry_auth_token', 'SENTRY_AUTH_TOKEN')
++
++        org = sentryOrg
++        projectName = sentryProject
++        authToken = sentryToken
++
++        // This org lives in Sentry's EU region. sentry-cli defaults to sentry.io (US), where the org does
++        // not exist, so the mapping upload fails there rather than anywhere useful. The DSN says the same
++        // thing - it points at ingest.de.sentry.io. Override via local.properties / SENTRY_URL if the org
++        // is ever migrated to another region.
++        def sentryUrl = readSecret('sentry_url', 'SENTRY_URL')
++        url = sentryUrl ?: 'https://de.sentry.io'
++
++        includeProguardMapping = true
++        autoUploadProguardMapping = sentryToken && sentryOrg && sentryProject
++        // Debug builds are not minified, so there is nothing to map.
++        ignoredBuildTypes = ['debug']
++
++        // The SDK dependency is pinned by hand in the version catalog; let the plugin leave it alone.
++        autoInstallation {
++                enabled = false
++        }
++        // Performance tracing is not used, and its bytecode instrumentation would add overhead for data
++        // nothing consumes.
++        tracingInstrumentation {
++                enabled = false
++        }
++        uploadNativeSymbols = false
++        includeSourceContext = false
+ }
+ 
+ dependencies {
+-	def parsersVersion = libs.versions.parsers.get()
+-	if (System.properties.containsKey('parsersVersionOverride')) {
+-		// usage:
+-		// -DparsersVersionOverride=$(curl -s https://api.github.com/repos/Kotatsu-Redo/kotatsu-parsers-redo/commits/master -H "Accept: application/vnd.github.sha" | cut -c -10)
+-		parsersVersion = System.getProperty('parsersVersionOverride')
+-	}
+-	//noinspection UseTomlInstead
+-	implementation("com.github.clquwu:kotatsu-parsers-redo:$parsersVersion") {
+-		exclude group: 'org.json', module: 'json'
+-	}
+-
+-	coreLibraryDesugaring libs.desugar.jdk.libs
+-	implementation libs.kotlin.stdlib
+-	implementation libs.kotlinx.coroutines.android
+-	implementation libs.kotlinx.coroutines.guava
+-
+-	implementation platform(libs.androidx.compose.bom)
+-	implementation libs.androidx.compose.runtime
+-	implementation libs.androidx.compose.ui
+-	implementation libs.androidx.compose.foundation
+-	implementation libs.androidx.compose.material3
+-	implementation libs.androidx.compose.activity
+-
+-	implementation libs.androidx.appcompat
+-	implementation libs.androidx.core
+-	implementation libs.androidx.activity
+-	implementation libs.androidx.fragment
+-	implementation libs.androidx.transition
+-	implementation libs.androidx.collection
+-	implementation libs.lifecycle.viewmodel
+-	implementation libs.lifecycle.service
+-	implementation libs.lifecycle.process
+-	implementation libs.androidx.constraintlayout
+-	implementation libs.androidx.documentfile
+-	implementation libs.androidx.swiperefreshlayout
+-	implementation libs.androidx.recyclerview
+-	implementation libs.androidx.viewpager2
+-	implementation libs.androidx.preference
+-	implementation libs.androidx.biometric
+-	implementation libs.material
+-	implementation libs.androidx.lifecycle.common.java8
+-	implementation libs.androidx.webkit
+-
+-	implementation libs.androidx.work.runtime
+-	implementation libs.guava
++        def parsersVersion = libs.versions.parsers.get()
++        if (System.properties.containsKey('parsersVersionOverride')) {
++                // usage:
++                // -DparsersVersionOverride=$(curl -s https://api.github.com/repos/Kotatsu-Redo/kotatsu-parsers-redo/commits/master -H "Accept: application/vnd.github.sha" | cut -c -10)
++                parsersVersion = System.getProperty('parsersVersionOverride')
++        }
++        //noinspection UseTomlInstead
++        implementation("com.github.clquwu:kotatsu-parsers-redo:$parsersVersion") {
++                exclude group: 'org.json', module: 'json'
++        }
++
++        coreLibraryDesugaring libs.desugar.jdk.libs
++        implementation libs.kotlin.stdlib
++        implementation libs.kotlinx.coroutines.android
++        implementation libs.kotlinx.coroutines.guava
++
++        implementation platform(libs.androidx.compose.bom)
++        implementation libs.androidx.compose.runtime
++        implementation libs.androidx.compose.ui
++        implementation libs.androidx.compose.foundation
++        implementation libs.androidx.compose.material3
++        implementation libs.androidx.compose.activity
++
++        implementation libs.androidx.appcompat
++        implementation libs.androidx.core
++        implementation libs.androidx.activity
++        implementation libs.androidx.fragment
++        implementation libs.androidx.transition
++        implementation libs.androidx.collection
++        implementation libs.lifecycle.viewmodel
++        implementation libs.lifecycle.service
++        implementation libs.lifecycle.process
++        implementation libs.androidx.constraintlayout
++        implementation libs.androidx.documentfile
++        implementation libs.androidx.swiperefreshlayout
++        implementation libs.androidx.recyclerview
++        implementation libs.androidx.viewpager2
++        implementation libs.androidx.preference
++        implementation libs.androidx.biometric
++        implementation libs.material
++        implementation libs.androidx.lifecycle.common.java8
++        implementation libs.androidx.webkit
++
++        implementation libs.androidx.work.runtime
++        implementation libs.guava
+ 
+     // Foldable/Window layout
+     implementation libs.androidx.window
+ 
+-	implementation libs.androidx.room.runtime
+-	implementation libs.androidx.room.ktx
+-	ksp libs.androidx.room.compiler
+-
+-	implementation libs.okhttp
+-	implementation libs.okhttp.tls
+-	implementation libs.okhttp.dnsoverhttps
+-	implementation libs.okio
+-	implementation libs.kotlinx.serialization.json
+-
+-	implementation libs.adapterdelegates
+-	implementation libs.adapterdelegates.viewbinding
+-
+-	implementation libs.hilt.android
+-	ksp libs.hilt.compiler
+-	implementation libs.androidx.hilt.work
+-	ksp libs.androidx.hilt.compiler
+-
+-	implementation libs.coil.core
+-	implementation libs.coil.network
+-	implementation libs.coil.gif
+-	implementation libs.coil.svg
+-	implementation libs.avif.decoder
+-	implementation libs.jxl.coder
+-	implementation libs.ssiv
+-	implementation libs.disk.lru.cache
+-	implementation libs.markwon
+-
+-	implementation libs.acra.dialog
+-	implementation libs.sentry.android
+-
+-	implementation libs.conscrypt.android
+-	implementation libs.onnxruntime.android
+-
+-	debugImplementation libs.leakcanary.android
+-	nightlyImplementation libs.leakcanary.android
+-	debugImplementation libs.workinspector
+-
+-	testImplementation libs.junit
+-	testImplementation libs.json
+-	testImplementation libs.kotlinx.coroutines.test
+-
+-	androidTestImplementation libs.androidx.runner
+-	androidTestImplementation libs.androidx.rules
+-	androidTestImplementation libs.androidx.test.core
+-	androidTestImplementation libs.androidx.junit
+-
+-	androidTestImplementation libs.kotlinx.coroutines.test
+-
+-	androidTestImplementation libs.androidx.room.testing
+-	androidTestImplementation libs.moshi.kotlin
+-
+-	androidTestImplementation libs.hilt.android.testing
+-	kspAndroidTest libs.hilt.android.compiler
++        implementation libs.androidx.room.runtime
++        implementation libs.androidx.room.ktx
++        ksp libs.androidx.room.compiler
++
++        implementation libs.okhttp
++        implementation libs.okhttp.tls
++        implementation libs.okhttp.dnsoverhttps
++        implementation libs.okio
++        implementation libs.kotlinx.serialization.json
++
++        implementation libs.adapterdelegates
++        implementation libs.adapterdelegates.viewbinding
++
++        implementation libs.hilt.android
++        ksp libs.hilt.compiler
++        implementation libs.androidx.hilt.work
++        ksp libs.androidx.hilt.compiler
++
++        implementation libs.coil.core
++        implementation libs.coil.network
++        implementation libs.coil.gif
++        implementation libs.coil.svg
++        implementation libs.avif.decoder
++        implementation libs.jxl.coder
++        implementation libs.ssiv
++        implementation libs.disk.lru.cache
++        implementation libs.markwon
++
++        // Page translation: ML Kit OCR (Latin, Japanese, Korean, Chinese) and on-device translation
++        implementation libs.mlkit.text.recognition
++        implementation libs.mlkit.text.recognition.japanese
++        implementation libs.mlkit.text.recognition.korean
++        implementation libs.mlkit.text.recognition.chinese
++        implementation libs.mlkit.translate
++
++        implementation libs.acra.dialog
++        implementation libs.sentry.android
++
++        implementation libs.conscrypt.android
++        implementation libs.onnxruntime.android
++
++        debugImplementation libs.leakcanary.android
++        nightlyImplementation libs.leakcanary.android
++        debugImplementation libs.workinspector
++
++        testImplementation libs.junit
++        testImplementation libs.json
++        testImplementation libs.kotlinx.coroutines.test
++
++        androidTestImplementation libs.androidx.runner
++        androidTestImplementation libs.androidx.rules
++        androidTestImplementation libs.androidx.test.core
++        androidTestImplementation libs.androidx.junit
++
++        androidTestImplementation libs.kotlinx.coroutines.test
++
++        androidTestImplementation libs.androidx.room.testing
++        androidTestImplementation libs.moshi.kotlin
++
++        androidTestImplementation libs.hilt.android.testing
++        kspAndroidTest libs.hilt.android.compiler
+ }
+diff --git a/app/proguard-rules.pro b/app/proguard-rules.pro
+index 8f9f379..1de41a7 100644
+--- a/app/proguard-rules.pro
++++ b/app/proguard-rules.pro
+@@ -36,3 +36,9 @@
+ -keep class ai.onnxruntime.** { *; }
+ -dontwarn ai.onnxruntime.**
+ -dontwarn org.apache.commons.compress.**
++
++# Page translation: ML Kit OCR + on-device translation. The AARs ship their own consumer rules;
++# only the classes read through reflection need to be kept explicitly.
++-keep class com.google.mlkit.vision.text.** { *; }
++-keep class com.google.mlkit.nl.translate.** { *; }
++-dontwarn com.google.mlkit.**
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/ReaderActivity.kt b/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/ReaderActivity.kt
+index 0758fb5..d11f5b1 100644
+--- a/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/ReaderActivity.kt
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/ReaderActivity.kt
+@@ -87,6 +87,12 @@ import org.koitharu.kotatsu.reader.ui.erase.ErasePageTarget
+ import org.koitharu.kotatsu.reader.ui.pager.ReaderPage
+ import org.koitharu.kotatsu.reader.ui.pager.ReaderUiState
+ import org.koitharu.kotatsu.reader.ui.tapgrid.TapGridDispatcher
++import org.koitharu.kotatsu.translate.TranslatePrefs
++import org.koitharu.kotatsu.translate.domain.PageTranslation
++import org.koitharu.kotatsu.translate.domain.PageTranslator
++import org.koitharu.kotatsu.translate.ui.TranslateController
++import org.koitharu.kotatsu.translate.ui.TranslatePageTarget
++import org.koitharu.kotatsu.translate.ui.TranslatePanelSheet
+ import java.util.concurrent.TimeUnit
+ import javax.inject.Inject
+ import androidx.appcompat.R as appcompatR
+@@ -110,6 +116,12 @@ class ReaderActivity :
+     @Inject
+     lateinit var imageHider: ImageHider
+ 
++    @Inject
++    lateinit var pageTranslator: PageTranslator
++
++    @Inject
++    lateinit var translatePrefs: TranslatePrefs
++
+     @Inject
+     lateinit var settings: AppSettings
+ 
+@@ -137,6 +149,7 @@ class ReaderActivity :
+     private lateinit var pageSaveHelper: PageSaveHelper
+     private lateinit var touchHelper: TapGridDispatcher
+     private lateinit var eraseController: EraseController
++    private lateinit var translateController: TranslateController
+     private lateinit var controlDelegate: ReaderControlDelegate
+     private var gestureInsets: Insets = Insets.NONE
+     private lateinit var readerManager: ReaderManager
+@@ -173,6 +186,12 @@ class ReaderActivity :
+         }
+         onBackPressedDispatcher.addCallback(this, eraseBackCallback)
+         viewBinding.eraseOverlay.onActiveChanged = { eraseBackCallback.isEnabled = it }
++        translateController = TranslateController(viewBinding.translateOverlay, lifecycleScope, translatePrefs, pageTranslator, TranslateHost())
++        val translateBackCallback = object : OnBackPressedCallback(false) {
++            override fun handleOnBackPressed() = translateController.onBackPressed()
++        }
++        onBackPressedDispatcher.addCallback(this, translateBackCallback)
++        viewBinding.translateOverlay.onActiveChanged = { translateBackCallback.isEnabled = it }
+         offerEraseTutorial()
+         viewBinding.zoomControl.listener = this
+         viewBinding.actionsView.listener = this
+@@ -245,7 +264,13 @@ class ReaderActivity :
+         viewModel.isZoomControlsEnabled.observe(this) {
+             viewBinding.zoomControl.isVisible = it
+         }
+-        addMenuProvider(ReaderMenuProvider(viewModel) { router.openHiddenImages() })
++        addMenuProvider(
++            ReaderMenuProvider(
++                viewModel,
++                onHiddenImages = { router.openHiddenImages() },
++                onTranslate = { translateController.translateCurrentPage() },
++            ),
++        )
+ 
+         observeWindowLayout()
+ 
+@@ -463,6 +488,7 @@ class ReaderActivity :
+     }
+ 
+     override fun onPageSelected(page: ReaderPage): Boolean {
++        translateController.onPageSelected(page.id)
+         lifecycleScope.launch(Dispatchers.Default) {
+             val pages = viewModel.content.value.pages
+             var index = pages.indexOfFirst { it.chapterId == page.chapterId && it.id == page.id }
+@@ -492,6 +518,10 @@ class ReaderActivity :
+         applyDoubleModeAuto(isEnabled)
+     }
+ 
++    override fun onTranslateClick() {
++        translateController.translateCurrentPage()
++    }
++
+     private fun applyDoubleModeAuto(manualEnabled: Boolean? = null) {
+         val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+         // Auto double-page on foldable when device is unfolded (half-opened or flat)
+@@ -706,6 +736,27 @@ class ReaderActivity :
+         }
+     }
+ 
++    private inner class TranslateHost : TranslateController.Host {
++
++        override fun findTranslateTarget(): TranslatePageTarget? {
++            val reader = readerManager.currentReader ?: return null
++            // Whatever page sits in the middle of the reader is the one being read.
++            val location = IntArray(2)
++            viewBinding.container.getLocationOnScreen(location)
++            val x = location[0] + viewBinding.container.width / 2
++            val y = location[1] + viewBinding.container.height / 2
++            return reader.findPageHolderAt(x, y)?.createTranslateTarget()
++        }
++
++        override fun showMessage(message: CharSequence) {
++            viewBinding.toastView.show(message)
++        }
++
++        override fun showPanel(result: PageTranslation) {
++            TranslatePanelSheet.show(supportFragmentManager, result.blocks)
++        }
++    }
++
+     private fun onReaderBarChanged(isBarEnabled: Boolean) {
+         viewBinding.infoBar.isVisible = isBarEnabled && viewBinding.appbarTop.isGone
+     }
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/ReaderMenuProvider.kt b/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/ReaderMenuProvider.kt
+index ac476ab..6faaf28 100644
+--- a/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/ReaderMenuProvider.kt
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/ReaderMenuProvider.kt
+@@ -7,28 +7,34 @@ import androidx.core.view.MenuProvider
+ import org.koitharu.kotatsu.R
+ 
+ class ReaderMenuProvider(
+-	private val viewModel: ReaderViewModel,
+-	private val onHiddenImages: () -> Unit,
++        private val viewModel: ReaderViewModel,
++        private val onHiddenImages: () -> Unit,
++        private val onTranslate: () -> Unit,
+ ) : MenuProvider {
+ 
+-	override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+-		menuInflater.inflate(R.menu.opt_reader, menu)
+-	}
++        override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
++                menuInflater.inflate(R.menu.opt_reader, menu)
++        }
+ 
+-	override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+-		return when (menuItem.itemId) {
+-			R.id.action_info -> {
+-				// TODO
+-				true
+-			}
++        override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
++                return when (menuItem.itemId) {
++                        R.id.action_info -> {
++                                // TODO
++                                true
++                        }
+ 
+-			// Right where a mistake is noticed: the page it went from is what brings it to mind
+-			R.id.action_hidden_images -> {
+-				onHiddenImages()
+-				true
+-			}
++                        // Right where a mistake is noticed: the page it went from is what brings it to mind
++                        R.id.action_hidden_images -> {
++                                onHiddenImages()
++                                true
++                        }
+ 
+-			else -> false
+-		}
+-	}
++                        R.id.action_translate -> {
++                                onTranslate()
++                                true
++                        }
++
++                        else -> false
++                }
++        }
+ }
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/config/ReaderConfigSheet.kt b/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/config/ReaderConfigSheet.kt
+index 9cd5dcf..854fc80 100644
+--- a/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/config/ReaderConfigSheet.kt
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/config/ReaderConfigSheet.kt
+@@ -107,6 +107,7 @@ class ReaderConfigSheet :
+         binding.buttonColorFilter.setOnClickListener(this)
+         binding.buttonScrollTimer.setOnClickListener(this)
+         binding.buttonBookmark.setOnClickListener(this)
++        binding.buttonTranslate.setOnClickListener(this)
+         binding.switchDoubleReader.setOnCheckedChangeListener(this)
+         binding.switchDoubleFoldable.setOnCheckedChangeListener(this)
+         binding.switchDoubleCoverPage.setOnCheckedChangeListener(this)
+@@ -161,6 +162,11 @@ class ReaderConfigSheet :
+                 viewModel.toggleBookmark()
+             }
+ 
++            R.id.button_translate -> {
++                findParentCallback(Callback::class.java)?.onTranslateClick() ?: return
++                dismissAllowingStateLoss()
++            }
++
+             R.id.button_color_filter -> {
+                 val page = viewModel.getCurrentPage() ?: return
+                 val manga = viewModel.getMangaOrNull() ?: return
+@@ -287,5 +293,7 @@ class ReaderConfigSheet :
+         fun onScrollTimerClick(isLongClick: Boolean)
+ 
+         fun onBookmarkClick()
++
++        fun onTranslateClick()
+     }
+ }
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/pager/BasePageHolder.kt b/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/pager/BasePageHolder.kt
+index b8034e3..4f91eea 100644
+--- a/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/pager/BasePageHolder.kt
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/reader/ui/pager/BasePageHolder.kt
+@@ -36,264 +36,275 @@ import org.koitharu.kotatsu.reader.domain.erase.PageMask
+ import org.koitharu.kotatsu.reader.ui.config.ReaderSettings
+ import org.koitharu.kotatsu.reader.ui.erase.ErasePageTarget
+ import org.koitharu.kotatsu.reader.ui.erase.MaskedRegionDecoder
++import org.koitharu.kotatsu.translate.ui.TranslatePageTarget
+ import org.koitharu.kotatsu.reader.ui.pager.vm.PageState
+ import org.koitharu.kotatsu.reader.ui.pager.vm.PageViewModel
+ import org.koitharu.kotatsu.reader.ui.pager.webtoon.WebtoonHolder
+ 
+ abstract class BasePageHolder<B : ViewBinding>(
+-	protected val binding: B,
+-	loader: PageLoader,
+-	readerSettingsProducer: ReaderSettings.Producer,
+-	networkState: NetworkState,
+-	exceptionResolver: ExceptionResolver,
+-	lifecycleOwner: LifecycleOwner,
++        protected val binding: B,
++        loader: PageLoader,
++        readerSettingsProducer: ReaderSettings.Producer,
++        networkState: NetworkState,
++        exceptionResolver: ExceptionResolver,
++        lifecycleOwner: LifecycleOwner,
+ ) : LifecycleAwareViewHolder(binding.root, lifecycleOwner), DefaultOnImageEventListener, ComponentCallbacks2 {
+ 
+-	protected val viewModel = PageViewModel(
+-		loader = loader,
+-		settingsProducer = readerSettingsProducer,
+-		networkState = networkState,
+-		exceptionResolver = exceptionResolver,
+-		isWebtoon = this is WebtoonHolder,
+-	)
+-	private val pageLoader = loader
+-	private val hiddenImageChanges = loader.imageHider.rulesChanges
+-
+-	/** The page told about being on screen, so that it is told when it no longer is, whatever this holder has moved on to. */
+-	private var pageOnScreen: Long? = null
+-	protected val bindingInfo = LayoutPageInfoBinding.bind(binding.root)
+-	protected abstract val ssiv: SubsamplingScaleImageView
+-
+-	/**
+-	 * Plays a page that moves, over the view. Null on a system that cannot play one. Not made until asked for:
+-	 * the view is not there yet while this is being put together.
+-	 */
+-	private val animationPlayer: PageAnimationPlayer? by lazy(LazyThreadSafetyMode.NONE) {
+-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+-			PageAnimationPlayer(ssiv, itemView, pageLoader.animatedPages, lifecycleScope)
+-		} else {
+-			null
+-		}
+-	}
+-
+-	protected val settings: ReaderSettings
+-		get() = viewModel.settingsProducer.value
+-
+-	val context: Context
+-		get() = itemView.context
+-
+-	var boundData: ReaderPage? = null
+-		private set
+-
+-	init {
+-		lifecycleScope.launch(Dispatchers.Main) {
+-			ssiv.bindToLifecycle(this@BasePageHolder)
+-			ssiv.isEagerLoadingEnabled = !context.isLowRamDevice()
+-			ssiv.addOnImageEventListener(viewModel)
+-			ssiv.addOnImageEventListener(this@BasePageHolder)
+-		}
+-		val clickListener = View.OnClickListener { v ->
+-			when (v.id) {
+-				R.id.button_retry -> viewModel.retry(
+-					page = boundData?.toMangaPage() ?: return@OnClickListener,
+-					isFromUser = true,
+-				)
+-
+-				R.id.button_error_details -> viewModel.showErrorDetails(boundData?.url)
+-			}
+-		}
+-		bindingInfo.buttonRetry.setOnClickListener(clickListener)
+-		bindingInfo.buttonErrorDetails.setOnClickListener(clickListener)
+-	}
+-
+-	@CallSuper
+-	protected open fun onConfigChanged(settings: ReaderSettings) {
+-		settings.applyBackground(itemView)
+-		if (settings.applyBitmapConfig(ssiv)) {
+-			reloadImage()
+-		} else if (viewModel.state.value is PageState.Shown) {
+-			onReady()
+-		}
+-		ssiv.applyDownSampling(isResumed())
+-	}
+-
+-	fun reloadImage() {
+-		val state = viewModel.state.value as? PageState.Shown ?: return
+-		applyMask(state.mask)
+-		ssiv.setImage(state.source)
+-	}
+-
+-	fun bind(data: ReaderPage) {
+-		boundData?.let { pageLoader.onPageUnbound(it.id) }
+-		pageLoader.onPageBound(data.id)
+-		boundData = data
+-		animationPlayer?.reset()
+-		viewModel.onBind(data.toMangaPage())
+-		onBind(data)
+-	}
+-
+-	@CallSuper
+-	protected open fun onBind(data: ReaderPage) = Unit
+-
+-	override fun onCreate() {
+-		super.onCreate()
+-		context.registerComponentCallbacks(this)
+-		viewModel.state.observe(this, ::onStateChanged)
+-		viewModel.settingsProducer.observe(this, ::onConfigChanged)
+-		// The first emission is the rules this page was already checked against
+-		hiddenImageChanges.drop(1).observe(this) { viewModel.recheck() }
+-	}
+-
+-	/** Whether a page keeps its full quality off screen, rather than being decoded again smaller, and again when it comes back. */
+-	protected open val keepsQualityOffScreen: Boolean
+-		get() = false
+-
+-	private fun setPageOnScreen(pageId: Long?) {
+-		pageOnScreen?.takeIf { it != pageId }?.let { pageLoader.setOnScreen(it, false) }
+-		pageId?.let { pageLoader.setOnScreen(it, true) }
+-		pageOnScreen = pageId
+-	}
+-
+-	override fun onResume() {
+-		super.onResume()
+-		setPageOnScreen(boundData?.id)
+-		ssiv.applyDownSampling(isForeground = true)
+-		updateAnimation()
+-		if (viewModel.state.value is PageState.Error && !viewModel.isLoading()) {
+-			boundData?.let { viewModel.retry(it.toMangaPage(), isFromUser = false) }
+-		}
+-	}
+-
+-	override fun onPause() {
+-		super.onPause()
+-		setPageOnScreen(null)
+-		ssiv.applyDownSampling(isForeground = false)
+-		updateAnimation()
+-	}
+-
+-	override fun onDestroy() {
+-		context.unregisterComponentCallbacks(this)
+-		super.onDestroy()
+-	}
+-
+-	open fun onAttachedToWindow() = Unit
+-
+-	open fun onDetachedFromWindow() = Unit
+-
+-	@CallSuper
+-	open fun onRecycled() {
+-		setPageOnScreen(null)
+-		viewModel.onRecycle()
+-		boundData?.let { pageLoader.onPageUnbound(it.id) }
+-		boundData = null
+-		animationPlayer?.reset()
+-		ssiv.recycle()
+-	}
+-
+-	override fun onTrimMemory(level: Int) {
+-		// The frames of a page that moves are the first thing that can go: the page itself stays on screen
+-		if (level >= TRIM_MEMORY_RUNNING_LOW) {
+-			animationPlayer?.stop()
+-			DecodedPageCache.clear()
+-		}
+-	}
+-
+-	override fun onConfigurationChanged(newConfig: Configuration) = Unit
+-
+-	@Deprecated("Deprecated in Java")
+-	final override fun onLowMemory() = onTrimMemory(TRIM_MEMORY_COMPLETE)
+-
+-	protected open fun onStateChanged(state: PageState) {
+-		bindingInfo.layoutError.isVisible = state is PageState.Error
+-		bindingInfo.layoutProgress.isGone = state.isFinalState()
+-		val progress = (state as? PageState.Loading)?.progress ?: -1
+-		if (progress in 0..100) {
+-			bindingInfo.progressBar.isIndeterminate = false
+-			bindingInfo.progressBar.setProgressCompat(progress, true)
+-			bindingInfo.textViewStatus.text = context.getString(R.string.percent_string_pattern, progress.toString())
+-		} else {
+-			bindingInfo.progressBar.isIndeterminate = true
+-			bindingInfo.textViewStatus.setText(R.string.loading_)
+-		}
+-		when (state) {
+-			is PageState.Converting -> {
+-				bindingInfo.textViewStatus.setText(R.string.processing_)
+-			}
+-
+-			is PageState.Empty -> Unit
+-
+-			is PageState.Error -> {
+-				val e = state.error
+-				bindingInfo.textViewError.text = e.getDisplayMessage(context.resources)
+-				bindingInfo.buttonRetry.setText(
+-					ExceptionResolver.getResolveStringId(e).ifZero { R.string.try_again },
+-				)
+-				bindingInfo.buttonErrorDetails.isVisible = e.isSerializable()
+-				bindingInfo.layoutError.isVisible = true
+-				bindingInfo.progressBar.hide()
+-			}
+-
+-			is PageState.Loaded -> {
+-				bindingInfo.textViewStatus.setText(R.string.preparing_)
+-				applyMask(state.mask)
+-				ssiv.setImage(state.source)
+-			}
+-
+-			is PageState.Loading -> {
+-				if (state.preview != null && ssiv.getState() == null) {
+-					ssiv.setImage(state.preview)
+-				}
+-			}
+-
+-			is PageState.Shown -> Unit
+-
+-			is PageState.Hidden -> ssiv.recycle()
+-		}
+-		updateAnimation()
+-	}
+-
+-	/**
+-	 * Plays a page that moves while it is the one on screen, and only then. A frame takes as much memory as the page
+-	 * does and several are held at once, and the pages on either side of this one are kept ready as well.
+-	 *
+-	 * Not at all with animations switched off for the whole phone, which is asking for nothing to move.
+-	 */
+-	private fun updateAnimation() {
+-		val player = animationPlayer ?: return
+-		val animation = viewModel.shownAnimation
+-		if (animation != null && isResumed() && context.isAnimationsEnabled) {
+-			player.play(animation, viewModel.shownRegion)
+-		} else {
+-			player.stop()
+-		}
+-	}
+-
+-	/** This page as something a scrub can act on, or null while nothing erasable is on it. */
+-	fun createEraseTarget(): ErasePageTarget? {
+-		val page = boundData ?: return null
+-		val uri = viewModel.shownImage ?: return null
+-		if (!ssiv.isReady) {
+-			return null
+-		}
+-		return ErasePageTarget(page, uri, ssiv, viewModel.shownRegion, viewModel.shownMask, viewModel.state)
+-	}
+-
+-	/**
+-	 * Has to run before every image is set, not only when it changes. Applying the bitmap setting swaps the
+-	 * factory for a plain one, and an image set after that would show exactly what was hidden.
+-	 */
+-	private fun applyMask(mask: PageMask?) {
+-		val current = ssiv.regionDecoderFactory
+-		val plain = (current as? MaskedRegionDecoder.Factory)?.delegate ?: current
+-		ssiv.regionDecoderFactory = if (mask != null) MaskedRegionDecoder.Factory(plain, mask) else plain
+-	}
+-
+-	protected fun SubsamplingScaleImageView.applyDownSampling(isForeground: Boolean) {
+-		downSampling = when {
+-			isForeground || keepsQualityOffScreen || !settings.isReaderOptimizationEnabled -> 1
+-			BuildConfig.DEBUG -> 32
+-			context.isLowRamDevice() -> 8
+-			else -> 4
+-		}
+-	}
++        protected val viewModel = PageViewModel(
++                loader = loader,
++                settingsProducer = readerSettingsProducer,
++                networkState = networkState,
++                exceptionResolver = exceptionResolver,
++                isWebtoon = this is WebtoonHolder,
++        )
++        private val pageLoader = loader
++        private val hiddenImageChanges = loader.imageHider.rulesChanges
++
++        /** The page told about being on screen, so that it is told when it no longer is, whatever this holder has moved on to. */
++        private var pageOnScreen: Long? = null
++        protected val bindingInfo = LayoutPageInfoBinding.bind(binding.root)
++        protected abstract val ssiv: SubsamplingScaleImageView
++
++        /**
++         * Plays a page that moves, over the view. Null on a system that cannot play one. Not made until asked for:
++         * the view is not there yet while this is being put together.
++         */
++        private val animationPlayer: PageAnimationPlayer? by lazy(LazyThreadSafetyMode.NONE) {
++                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
++                        PageAnimationPlayer(ssiv, itemView, pageLoader.animatedPages, lifecycleScope)
++                } else {
++                        null
++                }
++        }
++
++        protected val settings: ReaderSettings
++                get() = viewModel.settingsProducer.value
++
++        val context: Context
++                get() = itemView.context
++
++        var boundData: ReaderPage? = null
++                private set
++
++        init {
++                lifecycleScope.launch(Dispatchers.Main) {
++                        ssiv.bindToLifecycle(this@BasePageHolder)
++                        ssiv.isEagerLoadingEnabled = !context.isLowRamDevice()
++                        ssiv.addOnImageEventListener(viewModel)
++                        ssiv.addOnImageEventListener(this@BasePageHolder)
++                }
++                val clickListener = View.OnClickListener { v ->
++                        when (v.id) {
++                                R.id.button_retry -> viewModel.retry(
++                                        page = boundData?.toMangaPage() ?: return@OnClickListener,
++                                        isFromUser = true,
++                                )
++
++                                R.id.button_error_details -> viewModel.showErrorDetails(boundData?.url)
++                        }
++                }
++                bindingInfo.buttonRetry.setOnClickListener(clickListener)
++                bindingInfo.buttonErrorDetails.setOnClickListener(clickListener)
++        }
++
++        @CallSuper
++        protected open fun onConfigChanged(settings: ReaderSettings) {
++                settings.applyBackground(itemView)
++                if (settings.applyBitmapConfig(ssiv)) {
++                        reloadImage()
++                } else if (viewModel.state.value is PageState.Shown) {
++                        onReady()
++                }
++                ssiv.applyDownSampling(isResumed())
++        }
++
++        fun reloadImage() {
++                val state = viewModel.state.value as? PageState.Shown ?: return
++                applyMask(state.mask)
++                ssiv.setImage(state.source)
++        }
++
++        fun bind(data: ReaderPage) {
++                boundData?.let { pageLoader.onPageUnbound(it.id) }
++                pageLoader.onPageBound(data.id)
++                boundData = data
++                animationPlayer?.reset()
++                viewModel.onBind(data.toMangaPage())
++                onBind(data)
++        }
++
++        @CallSuper
++        protected open fun onBind(data: ReaderPage) = Unit
++
++        override fun onCreate() {
++                super.onCreate()
++                context.registerComponentCallbacks(this)
++                viewModel.state.observe(this, ::onStateChanged)
++                viewModel.settingsProducer.observe(this, ::onConfigChanged)
++                // The first emission is the rules this page was already checked against
++                hiddenImageChanges.drop(1).observe(this) { viewModel.recheck() }
++        }
++
++        /** Whether a page keeps its full quality off screen, rather than being decoded again smaller, and again when it comes back. */
++        protected open val keepsQualityOffScreen: Boolean
++                get() = false
++
++        private fun setPageOnScreen(pageId: Long?) {
++                pageOnScreen?.takeIf { it != pageId }?.let { pageLoader.setOnScreen(it, false) }
++                pageId?.let { pageLoader.setOnScreen(it, true) }
++                pageOnScreen = pageId
++        }
++
++        override fun onResume() {
++                super.onResume()
++                setPageOnScreen(boundData?.id)
++                ssiv.applyDownSampling(isForeground = true)
++                updateAnimation()
++                if (viewModel.state.value is PageState.Error && !viewModel.isLoading()) {
++                        boundData?.let { viewModel.retry(it.toMangaPage(), isFromUser = false) }
++                }
++        }
++
++        override fun onPause() {
++                super.onPause()
++                setPageOnScreen(null)
++                ssiv.applyDownSampling(isForeground = false)
++                updateAnimation()
++        }
++
++        override fun onDestroy() {
++                context.unregisterComponentCallbacks(this)
++                super.onDestroy()
++        }
++
++        open fun onAttachedToWindow() = Unit
++
++        open fun onDetachedFromWindow() = Unit
++
++        @CallSuper
++        open fun onRecycled() {
++                setPageOnScreen(null)
++                viewModel.onRecycle()
++                boundData?.let { pageLoader.onPageUnbound(it.id) }
++                boundData = null
++                animationPlayer?.reset()
++                ssiv.recycle()
++        }
++
++        override fun onTrimMemory(level: Int) {
++                // The frames of a page that moves are the first thing that can go: the page itself stays on screen
++                if (level >= TRIM_MEMORY_RUNNING_LOW) {
++                        animationPlayer?.stop()
++                        DecodedPageCache.clear()
++                }
++        }
++
++        override fun onConfigurationChanged(newConfig: Configuration) = Unit
++
++        @Deprecated("Deprecated in Java")
++        final override fun onLowMemory() = onTrimMemory(TRIM_MEMORY_COMPLETE)
++
++        protected open fun onStateChanged(state: PageState) {
++                bindingInfo.layoutError.isVisible = state is PageState.Error
++                bindingInfo.layoutProgress.isGone = state.isFinalState()
++                val progress = (state as? PageState.Loading)?.progress ?: -1
++                if (progress in 0..100) {
++                        bindingInfo.progressBar.isIndeterminate = false
++                        bindingInfo.progressBar.setProgressCompat(progress, true)
++                        bindingInfo.textViewStatus.text = context.getString(R.string.percent_string_pattern, progress.toString())
++                } else {
++                        bindingInfo.progressBar.isIndeterminate = true
++                        bindingInfo.textViewStatus.setText(R.string.loading_)
++                }
++                when (state) {
++                        is PageState.Converting -> {
++                                bindingInfo.textViewStatus.setText(R.string.processing_)
++                        }
++
++                        is PageState.Empty -> Unit
++
++                        is PageState.Error -> {
++                                val e = state.error
++                                bindingInfo.textViewError.text = e.getDisplayMessage(context.resources)
++                                bindingInfo.buttonRetry.setText(
++                                        ExceptionResolver.getResolveStringId(e).ifZero { R.string.try_again },
++                                )
++                                bindingInfo.buttonErrorDetails.isVisible = e.isSerializable()
++                                bindingInfo.layoutError.isVisible = true
++                                bindingInfo.progressBar.hide()
++                        }
++
++                        is PageState.Loaded -> {
++                                bindingInfo.textViewStatus.setText(R.string.preparing_)
++                                applyMask(state.mask)
++                                ssiv.setImage(state.source)
++                        }
++
++                        is PageState.Loading -> {
++                                if (state.preview != null && ssiv.getState() == null) {
++                                        ssiv.setImage(state.preview)
++                                }
++                        }
++
++                        is PageState.Shown -> Unit
++
++                        is PageState.Hidden -> ssiv.recycle()
++                }
++                updateAnimation()
++        }
++
++        /**
++         * Plays a page that moves while it is the one on screen, and only then. A frame takes as much memory as the page
++         * does and several are held at once, and the pages on either side of this one are kept ready as well.
++         *
++         * Not at all with animations switched off for the whole phone, which is asking for nothing to move.
++         */
++        private fun updateAnimation() {
++                val player = animationPlayer ?: return
++                val animation = viewModel.shownAnimation
++                if (animation != null && isResumed() && context.isAnimationsEnabled) {
++                        player.play(animation, viewModel.shownRegion)
++                } else {
++                        player.stop()
++                }
++        }
++
++        /** This page as something a scrub can act on, or null while nothing erasable is on it. */
++        fun createEraseTarget(): ErasePageTarget? {
++                val page = boundData ?: return null
++                val uri = viewModel.shownImage ?: return null
++                if (!ssiv.isReady) {
++                        return null
++                }
++                return ErasePageTarget(page, uri, ssiv, viewModel.shownRegion, viewModel.shownMask, viewModel.state)
++        }
++
++        /** This page as something a translation can act on, or null while nothing shown is on it. */
++        fun createTranslateTarget(): TranslatePageTarget? {
++                val page = boundData ?: return null
++                val uri = viewModel.shownImage ?: return null
++                if (!ssiv.isReady) {
++                        return null
++                }
++                return TranslatePageTarget(page, uri, ssiv, viewModel.shownRegion, viewModel.shownMask, viewModel.state)
++        }
++
++        /**
++         * Has to run before every image is set, not only when it changes. Applying the bitmap setting swaps the
++         * factory for a plain one, and an image set after that would show exactly what was hidden.
++         */
++        private fun applyMask(mask: PageMask?) {
++                val current = ssiv.regionDecoderFactory
++                val plain = (current as? MaskedRegionDecoder.Factory)?.delegate ?: current
++                ssiv.regionDecoderFactory = if (mask != null) MaskedRegionDecoder.Factory(plain, mask) else plain
++        }
++
++        protected fun SubsamplingScaleImageView.applyDownSampling(isForeground: Boolean) {
++                downSampling = when {
++                        isForeground || keepsQualityOffScreen || !settings.isReaderOptimizationEnabled -> 1
++                        BuildConfig.DEBUG -> 32
++                        context.isLowRamDevice() -> 8
++                        else -> 4
++                }
++        }
+ }
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/settings/search/SettingsSearchHelper.kt b/app/src/main/kotlin/org/koitharu/kotatsu/settings/search/SettingsSearchHelper.kt
+index f3c79a0..1e77606 100644
+--- a/app/src/main/kotlin/org/koitharu/kotatsu/settings/search/SettingsSearchHelper.kt
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/settings/search/SettingsSearchHelper.kt
+@@ -22,6 +22,7 @@ import org.koitharu.kotatsu.settings.NotificationsSettingsFragment
+ import org.koitharu.kotatsu.settings.PrivacySettingsFragment
+ import org.koitharu.kotatsu.settings.ProxySettingsFragment
+ import org.koitharu.kotatsu.settings.ReaderSettingsFragment
++import org.koitharu.kotatsu.settings.translate.TranslateSettingsFragment
+ import org.koitharu.kotatsu.settings.SuggestionsSettingsFragment
+ import org.koitharu.kotatsu.settings.SyncSettingsFragment
+ import org.koitharu.kotatsu.settings.about.AboutSettingsFragment
+@@ -48,6 +49,7 @@ class SettingsSearchHelper @Inject constructor(
+         val accounts = listOf(context.getString(R.string.accounts_and_sync))
+         val network = listOf(context.getString(R.string.network))
+         preferenceManager.inflateTo(result, R.xml.pref_reader, emptyList(), ReaderSettingsFragment::class.java)
++        preferenceManager.inflateTo(result, R.xml.pref_translate, emptyList(), TranslateSettingsFragment::class.java)
+         preferenceManager.inflateTo(result, R.xml.pref_reader_eink, reader, EInkSettingsFragment::class.java)
+         preferenceManager.inflateTo(result, R.xml.pref_appearance, emptyList(), AppearanceSettingsFragment::class.java)
+         preferenceManager.inflateTo(result, R.xml.pref_sources, emptyList(), SourcesSettingsFragment::class.java)
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/settings/translate/TranslateSettingsFragment.kt b/app/src/main/kotlin/org/koitharu/kotatsu/settings/translate/TranslateSettingsFragment.kt
+new file mode 100644
+index 0000000..077c4f9
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/settings/translate/TranslateSettingsFragment.kt
+@@ -0,0 +1,37 @@
++package org.koitharu.kotatsu.settings.translate
++
++import android.os.Bundle
++import androidx.preference.EditTextPreference
++import androidx.preference.Preference
++import org.koitharu.kotatsu.R
++import org.koitharu.kotatsu.core.ui.BasePreferenceFragment
++import org.koitharu.kotatsu.settings.utils.PasswordSummaryProvider
++import org.koitharu.kotatsu.translate.TranslatePrefs
++import javax.inject.Inject
++
++/**
++ * How pages are translated: which languages, which readers, how the result is shown, and the
++ * keys a cloud provider needs, for those who want more than what runs on the device.
++ */
++class TranslateSettingsFragment : BasePreferenceFragment(R.string.translation) {
++
++	@Inject
++	lateinit var translatePrefs: TranslatePrefs
++
++	override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
++		addPreferencesFromResource(R.xml.pref_translate)
++		val provider = translatePrefs.cloudProvider
++		findPreference<Preference>(TranslatePrefs.KEY_DEEPL_KEY)?.isEnabled = provider == TranslatePrefs.CloudProvider.DEEPL
++		findPreference<Preference>(TranslatePrefs.KEY_GOOGLE_KEY)?.isEnabled = provider == TranslatePrefs.CloudProvider.GOOGLE
++		findPreference<EditTextPreference>(TranslatePrefs.KEY_DEEPL_KEY)?.summaryProvider = PasswordSummaryProvider()
++		findPreference<EditTextPreference>(TranslatePrefs.KEY_GOOGLE_KEY)?.summaryProvider = PasswordSummaryProvider()
++		findPreference<Preference>(TranslatePrefs.KEY_CLOUD_PROVIDER)?.setOnPreferenceChangeListener { _, newValue ->
++			val newProvider = runCatching { TranslatePrefs.CloudProvider.valueOf(newValue as String) }
++				.getOrDefault(TranslatePrefs.CloudProvider.NONE)
++			// A provider without its key would only ever fail, so the key fields follow it.
++			findPreference<Preference>(TranslatePrefs.KEY_DEEPL_KEY)?.isEnabled = newProvider == TranslatePrefs.CloudProvider.DEEPL
++			findPreference<Preference>(TranslatePrefs.KEY_GOOGLE_KEY)?.isEnabled = newProvider == TranslatePrefs.CloudProvider.GOOGLE
++			true
++		}
++	}
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/TranslateModule.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/TranslateModule.kt
+new file mode 100644
+index 0000000..cd2fcc9
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/TranslateModule.kt
+@@ -0,0 +1,41 @@
++package org.koitharu.kotatsu.translate
++
++import android.content.Context
++import dagger.Module
++import dagger.Provides
++import dagger.hilt.InstallIn
++import dagger.hilt.android.qualifiers.ApplicationContext
++import dagger.hilt.components.SingletonComponent
++import okhttp3.OkHttpClient
++import org.koitharu.kotatsu.core.network.BaseHttpClient
++import org.koitharu.kotatsu.translate.ocr.KoharuOnnxOcrEngine
++import org.koitharu.kotatsu.translate.ocr.koharuModelsDir
++import java.util.concurrent.TimeUnit
++import javax.inject.Named
++import javax.inject.Singleton
++
++/**
++ * Everything the translation feature needs that its classes cannot provide for themselves, kept
++ * together the way the source score feature is, so the whole thing can be reviewed - or taken out
++ * - as one piece.
++ *
++ * The engines and translators annotate their own constructors, so only the ones built with
++ * arguments beyond what Hilt already knows are provided here.
++ */
++@Module
++@InstallIn(SingletonComponent::class)
++object TranslateModule {
++
++	@Provides
++	@Singleton
++	fun provideKoharuOnnxOcrEngine(@ApplicationContext context: Context): KoharuOnnxOcrEngine =
++		KoharuOnnxOcrEngine(koharuModelsDir(context.filesDir))
++
++	@Provides
++	@Singleton
++	@Named("translate")
++	fun provideTranslateHttpClient(@BaseHttpClient base: OkHttpClient): OkHttpClient = base.newBuilder()
++		.connectTimeout(15, TimeUnit.SECONDS)
++		.readTimeout(30, TimeUnit.SECONDS)
++		.build()
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/TranslatePrefs.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/TranslatePrefs.kt
+new file mode 100644
+index 0000000..e8d2aac
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/TranslatePrefs.kt
+@@ -0,0 +1,105 @@
++package org.koitharu.kotatsu.translate
++
++import android.content.Context
++import androidx.appcompat.app.AppCompatDelegate
++import androidx.preference.PreferenceManager
++import dagger.hilt.android.qualifiers.ApplicationContext
++import org.koitharu.kotatsu.translate.domain.OcrEngine
++import org.koitharu.kotatsu.translate.domain.OcrEngineId
++import java.util.Locale
++import javax.inject.Inject
++import javax.inject.Singleton
++
++/**
++ * Everything the translation feature remembers, kept in the reader's own preferences file so it
++ * survives along with the rest, under keys prefixed with `translate_`.
++ */
++@Singleton
++class TranslatePrefs @Inject constructor(
++        @ApplicationContext context: Context,
++) {
++
++        private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
++
++        /** What every translation is meant for, as a BCP-47 tag. The phone's language, until changed. */
++        var targetLanguage: String
++                get() = prefs.getString(KEY_TARGET_LANGUAGE, null) ?: defaultTargetLanguage()
++                set(value) = prefs.edit().putString(KEY_TARGET_LANGUAGE, value).apply()
++
++        /** What the manga being read is written in, or "auto" to work it out page by page. */
++        var sourceLanguage: String
++                get() = prefs.getString(KEY_SOURCE_LANGUAGE, OcrEngine.SOURCE_AUTO) ?: OcrEngine.SOURCE_AUTO
++                set(value) = prefs.edit().putString(KEY_SOURCE_LANGUAGE, value).apply()
++
++        /** Which reader to trust with the words on the page. */
++        var ocrEngine: OcrEngineId
++                get() = runCatching { OcrEngineId.valueOf(prefs.getString(KEY_OCR_ENGINE, null) ?: OcrEngineId.AUTO.name) }
++                        .getOrDefault(OcrEngineId.AUTO)
++                set(value) = prefs.edit().putString(KEY_OCR_ENGINE, value.name).apply()
++
++        /** How a translation is shown: over the page, in a panel, or both. */
++        var displayMode: DisplayMode
++                get() = runCatching { DisplayMode.valueOf(prefs.getString(KEY_DISPLAY_MODE, null) ?: DisplayMode.OVERLAY.name) }
++                        .getOrDefault(DisplayMode.OVERLAY)
++                set(value) = prefs.edit().putString(KEY_DISPLAY_MODE, value.name).apply()
++
++        /** Whether the original words are painted out before the translation is drawn. */
++        var isInpaintingEnabled: Boolean
++                get() = prefs.getBoolean(KEY_INPAINTING, true)
++                set(value) = prefs.edit().putBoolean(KEY_INPAINTING, value).apply()
++
++        /** Where translations come from when the reader is online: nowhere, DeepL or Google. */
++        var cloudProvider: CloudProvider
++                get() = runCatching { CloudProvider.valueOf(prefs.getString(KEY_CLOUD_PROVIDER, null) ?: CloudProvider.NONE.name) }
++                        .getOrDefault(CloudProvider.NONE)
++                set(value) = prefs.edit().putString(KEY_CLOUD_PROVIDER, value.name).apply()
++
++        var deeplApiKey: String
++                get() = prefs.getString(KEY_DEEPL_KEY, "").orEmpty()
++                set(value) = prefs.edit().putString(KEY_DEEPL_KEY, value.trim()).apply()
++
++        var googleApiKey: String
++                get() = prefs.getString(KEY_GOOGLE_KEY, "").orEmpty()
++                set(value) = prefs.edit().putString(KEY_GOOGLE_KEY, value.trim()).apply()
++
++        /** Size of the translated text, as a percent of what would fit on its own. */
++        var textScale: Int
++                get() = prefs.getInt(KEY_TEXT_SCALE, 100)
++                set(value) = prefs.edit().putInt(KEY_TEXT_SCALE, value).apply()
++
++        /** Whether every page read is translated on its own, without asking. */
++        var isAutoTranslateEnabled: Boolean
++                get() = prefs.getBoolean(KEY_AUTO_TRANSLATE, false)
++                set(value) = prefs.edit().putBoolean(KEY_AUTO_TRANSLATE, value).apply()
++
++        /** Whether a cloud provider with a key is configured, and may be tried first. */
++        fun hasCloudProvider(): Boolean = when (cloudProvider) {
++                CloudProvider.DEEPL -> deeplApiKey.isNotEmpty()
++                CloudProvider.GOOGLE -> googleApiKey.isNotEmpty()
++                else -> false
++        }
++
++        enum class DisplayMode { OVERLAY, PANEL, BOTH }
++
++        enum class CloudProvider { NONE, DEEPL, GOOGLE }
++
++        companion object {
++
++                const val KEY_TARGET_LANGUAGE = "translate_target_language"
++                const val KEY_SOURCE_LANGUAGE = "translate_source_language"
++                const val KEY_OCR_ENGINE = "translate_ocr_engine"
++                const val KEY_DISPLAY_MODE = "translate_display_mode"
++                const val KEY_INPAINTING = "translate_inpainting"
++                const val KEY_CLOUD_PROVIDER = "translate_cloud_provider"
++                const val KEY_DEEPL_KEY = "translate_deepl_key"
++                const val KEY_GOOGLE_KEY = "translate_google_key"
++                const val KEY_TEXT_SCALE = "translate_text_scale"
++                const val KEY_AUTO_TRANSLATE = "translate_auto"
++
++                private fun defaultTargetLanguage(): String {
++                        val tag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
++                                .ifEmpty { Locale.getDefault().toLanguageTag() }
++                        return tag.substringBefore('-').lowercase(Locale.ROOT)
++                }
++        }
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/OcrEngine.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/OcrEngine.kt
+new file mode 100644
+index 0000000..ea4fd59
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/OcrEngine.kt
+@@ -0,0 +1,43 @@
++package org.koitharu.kotatsu.translate.domain
++
++import android.graphics.Bitmap
++
++/**
++ * Where the words on a page come from, before any translation.
++ *
++ * Two engines ship with the app, mirroring the pipeline of the Koharu project
++ * (https://github.com/mayocream/koharu) adapted for a phone:
++ *
++ * - [OcrEngineId.KOHARU_ONNX] runs detection + recognition models through ONNX Runtime, which
++ *   the reader already carries for its offline TTS. The models, exported from Koharu, are dropped
++ *   into `files/models/koharu/` by the reader; nothing is loaded until they are there.
++ *
++ * - [OcrEngineId.ML_KIT] uses Google's ML Kit Text Recognition v2 (bundled, offline) with the
++ *   Japanese, Korean, Chinese and Latin recognizers. It works for every source out of the box.
++ */
++interface OcrEngine {
++
++	val isAvailable: Boolean
++
++	/**
++	 * Reads every region of text out of [bitmap].
++	 *
++	 * @param sourceLanguage a BCP-47 tag, or [SOURCE_AUTO] to let the engine decide
++	 * @return blocks in [bitmap] pixel coordinates
++	 */
++	suspend fun recognize(bitmap: Bitmap, sourceLanguage: String): List<TextBlock>
++
++	companion object {
++
++		const val SOURCE_AUTO = "auto"
++	}
++}
++
++/**
++ * Which OCR engine to use, as picked in the translation settings.
++ */
++enum class OcrEngineId {
++	AUTO,
++	ML_KIT,
++	KOHARU_ONNX,
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/PageTranslation.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/PageTranslation.kt
+new file mode 100644
+index 0000000..8e9d3f1
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/PageTranslation.kt
+@@ -0,0 +1,47 @@
++package org.koitharu.kotatsu.translate.domain
++
++import android.graphics.Bitmap
++import android.graphics.Color
++import androidx.annotation.ColorInt
++import androidx.core.graphics.ColorUtils
++
++/**
++ * Everything there is to show for one translated page.
++ *
++ * [patchOf] carries, per block, the small bitmap with the original words painted out
++ * ([org.koitharu.kotatsu.translate.text.SimpleInpainter]) and the colour that fill is made of,
++ * so the translated text can pick black or white to stay readable. The patch is null when
++ * inpainting is turned off: the original words are then still on screen.
++ */
++class PageTranslation(
++        val pageId: Long,
++        val sourceWidth: Int,
++        val sourceHeight: Int,
++        val blocks: List<TranslatedBlock>,
++        private val patches: Map<Int, InpaintPatch>,
++) {
++
++        operator fun get(index: Int): InpaintPatch? = patches[index]
++
++        class InpaintPatch(val bitmap: Bitmap?, val backgroundColor: Int)
++
++        companion object {
++
++                /** Black or white, whichever reads on [backgroundColor]. */
++                @ColorInt
++                fun readableColorOn(@ColorInt backgroundColor: Int): Int =
++                        if (ColorUtils.luminance(backgroundColor) > 0.5f) Color.BLACK else Color.WHITE
++        }
++}
++
++/** What a page translation is doing, told back to the reader a line at a time. */
++sealed interface TranslationProgress {
++
++        data object Idle : TranslationProgress
++        data object Decoding : TranslationProgress
++        data object Reading : TranslationProgress
++        data class Translating(val count: Int) : TranslationProgress
++        data object Painting : TranslationProgress
++        data class Done(val count: Int) : TranslationProgress
++        data class Failed(val cause: Throwable) : TranslationProgress
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/PageTranslator.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/PageTranslator.kt
+new file mode 100644
+index 0000000..38e6af7
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/PageTranslator.kt
+@@ -0,0 +1,176 @@
++package org.koitharu.kotatsu.translate.domain
++
++import android.content.Context
++import android.graphics.Bitmap
++import android.graphics.Color
++import android.graphics.RectF
++import android.net.Uri
++import dagger.Lazy
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext
++import org.koitharu.kotatsu.LocalizedAppContext
++import org.koitharu.kotatsu.core.image.BitmapDecoderCompat
++import org.koitharu.kotatsu.core.util.ext.isZipUri
++import org.koitharu.kotatsu.core.zip.ZipFilePool
++import org.koitharu.kotatsu.parsers.model.MangaPage
++import org.koitharu.kotatsu.reader.domain.PageLoader
++import org.koitharu.kotatsu.translate.TranslatePrefs
++import org.koitharu.kotatsu.translate.ocr.KoharuOnnxOcrEngine
++import org.koitharu.kotatsu.translate.ocr.MlKitOcrEngine
++import org.koitharu.kotatsu.translate.text.SimpleInpainter
++import org.koitharu.kotatsu.translate.tr.CloudTranslator
++import org.koitharu.kotatsu.translate.tr.MlKitTranslator
++import java.io.File
++import javax.inject.Inject
++import javax.inject.Singleton
++
++/**
++ * The whole pipeline, in the order Koharu does it: the page's file is decoded, its words are read,
++ * translated, painted out and their translations made ready to draw.
++ *
++ * Everything lives in the page's own pixel coordinates by the time it leaves here, so the reader
++ * can put each block back exactly where its words were, whatever zoom the page is at. A page is
++ * worked on one at a time; whoever asks waits for the answer, and the steps report themselves
++ * through [onProgress] so the reader can say what it is doing.
++ */
++@Singleton
++class PageTranslator @Inject constructor(
++	@LocalizedAppContext private val context: Context,
++	private val pageLoader: PageLoader,
++	private val prefs: TranslatePrefs,
++	private val mlKitOcr: Lazy<MlKitOcrEngine>,
++	private val koharuOcr: Lazy<KoharuOnnxOcrEngine>,
++	private val mlKitTranslator: MlKitTranslator,
++	private val cloudTranslator: CloudTranslator,
++) {
++
++	suspend fun translatePage(
++		page: MangaPage,
++		onProgress: suspend (TranslationProgress) -> Unit,
++	): PageTranslation? = withContext(Dispatchers.Default) {
++		try {
++			onProgress(TranslationProgress.Decoding)
++			val full = decodePageBitmap(pageLoader.loadPage(page, force = false))
++
++			// A very tall page is read smaller, and every box is put back on the original scale after.
++			val downscale = if (full.width > MAX_OCR_WIDTH) MAX_OCR_WIDTH / full.width.toFloat() else 1f
++			val ocrBitmap = if (downscale < 1f) {
++				Bitmap.createScaledBitmap(full, MAX_OCR_WIDTH, (full.height * downscale).toInt().coerceAtLeast(1), true)
++			} else {
++				full
++			}
++			try {
++				onProgress(TranslationProgress.Reading)
++				val engine = pickOcrEngine()
++				val sourceLanguage = prefs.sourceLanguage
++				val blocks = engine.recognize(ocrBitmap, sourceLanguage)
++				if (blocks.isEmpty()) {
++					onProgress(TranslationProgress.Done(0))
++					return@withContext null
++				}
++
++				onProgress(TranslationProgress.Translating(blocks.size))
++				val targetLanguage = prefs.targetLanguage
++				val translations = translateBlocks(blocks.map { it.text }, sourceLanguage, targetLanguage)
++
++				onProgress(TranslationProgress.Painting)
++				val patches = HashMap<Int, PageTranslation.InpaintPatch>(blocks.size)
++				for ((index, block) in blocks.withIndex()) {
++					patches[index] = if (prefs.isInpaintingEnabled) {
++						SimpleInpainter.inpaint(ocrBitmap, block.rect)?.let {
++							PageTranslation.InpaintPatch(it.bitmap, it.backgroundColor)
++						} ?: PageTranslation.InpaintPatch(null, DEFAULT_BACKGROUND)
++					} else {
++						// Without inpainting, translated text takes the colour under the block's corner.
++						val x = block.rect.centerX().toInt().coerceIn(0, ocrBitmap.width - 1)
++						val y = (block.rect.top + 2).toInt().coerceIn(0, ocrBitmap.height - 1)
++						PageTranslation.InpaintPatch(null, ocrBitmap.getPixel(x, y))
++					}
++				}
++
++				val translated = blocks.mapIndexed { index, block ->
++					TranslatedBlock(
++						rect = scaleToSource(block.rect, downscale, full.width, full.height),
++						original = block.text,
++						translation = translations.getOrElse(index) { block.text },
++						isVertical = block.isVertical,
++						sourceLanguage = block.language,
++					)
++				}
++				val result = PageTranslation(page.id, full.width, full.height, translated, patches)
++				onProgress(TranslationProgress.Done(translated.size))
++				result
++			} finally {
++				if (ocrBitmap !== full) {
++					ocrBitmap.recycle()
++				}
++				full.recycle()
++			}
++		} catch (error: Throwable) {
++			onProgress(TranslationProgress.Failed(error))
++			null
++		}
++	}
++
++	/** The cloud provider first, when one is configured; on-device otherwise. */
++	private suspend fun translateBlocks(
++		texts: List<String>,
++		sourceLanguage: String,
++		targetLanguage: String,
++	): List<String> {
++		if (prefs.hasCloudProvider()) {
++			return try {
++				cloudTranslator.translate(texts, sourceLanguage, targetLanguage)
++			} catch (_: Throwable) {
++				mlKitTranslator.translate(texts, sourceLanguage, targetLanguage)
++			}
++		}
++		return mlKitTranslator.translate(texts, sourceLanguage, targetLanguage)
++	}
++
++	/** Which reader of the page's words to trust, as the settings pick and the models allow. */
++	private fun pickOcrEngine(): OcrEngine {
++		val koharu = koharuOcr.get()
++		return when (prefs.ocrEngine) {
++			OcrEngineId.KOHARU_ONNX -> koharu.takeIf { it.isAvailable } ?: mlKitOcr.get()
++			OcrEngineId.ML_KIT -> mlKitOcr.get()
++			OcrEngineId.AUTO -> koharu.takeIf { it.isAvailable } ?: mlKitOcr.get()
++		}
++	}
++
++	/** From the smaller space the OCR read, back to the page's own pixels. */
++	private fun scaleToSource(rect: RectF, downscale: Float, sourceWidth: Int, sourceHeight: Int): RectF {
++		if (downscale >= 1f) {
++			return rect
++		}
++		val back = 1f / downscale
++		return RectF(
++			(rect.left * back).coerceIn(0f, sourceWidth.toFloat()),
++			(rect.top * back).coerceIn(0f, sourceHeight.toFloat()),
++			(rect.right * back).coerceIn(0f, sourceWidth.toFloat()),
++			(rect.bottom * back).coerceIn(0f, sourceHeight.toFloat()),
++		)
++	}
++
++	/** The page as downloaded, decoded whole the same way the reader itself decodes it. */
++	private suspend fun decodePageBitmap(uri: Uri): Bitmap = withContext(Dispatchers.IO) {
++		if (uri.isZipUri()) {
++			ZipFilePool.withZip(requireNotNull(uri.schemeSpecificPart)) { zip ->
++				val entry = zip.getEntry(uri.fragment)
++				zip.getInputStream(entry).use {
++					BitmapDecoderCompat.decode(it, null)
++				}
++			}
++		} else {
++			BitmapDecoderCompat.decode(File(uri.path ?: uri.toString()))
++		}
++	}
++
++	private companion object {
++
++		const val DEFAULT_BACKGROUND = Color.WHITE
++
++		/** Pages are read at most this wide: enough for OCR, sparing on memory. */
++		const val MAX_OCR_WIDTH = 1600
++	}
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/TextBlock.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/TextBlock.kt
+new file mode 100644
+index 0000000..a289080
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/TextBlock.kt
+@@ -0,0 +1,28 @@
++package org.koitharu.kotatsu.translate.domain
++
++import android.graphics.RectF
++
++/**
++ * One region of text found on a page, as [OcrEngine] reports it.
++ *
++ * [rect] is in the full source coordinates of the page file (the same space
++ * [org.koitharu.kotatsu.translate.ui.TranslatePageTarget] maps to the screen), whatever
++ * resolution the OCR itself ran at.
++ */
++data class TextBlock(
++	val rect: RectF,
++	val text: String,
++	val isVertical: Boolean,
++	val language: String,
++)
++
++/**
++ * A [TextBlock] after translation, ready to be drawn over its original place.
++ */
++data class TranslatedBlock(
++	val rect: RectF,
++	val original: String,
++	val translation: String,
++	val isVertical: Boolean,
++	val sourceLanguage: String,
++)
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/Translator.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/Translator.kt
+new file mode 100644
+index 0000000..feaa612
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/domain/Translator.kt
+@@ -0,0 +1,23 @@
++package org.koitharu.kotatsu.translate.domain
++
++/**
++ * Turns the words found on a page into another language.
++ *
++ * Two implementations back it, chosen per request by [org.koitharu.kotatsu.translate.domain.PageTranslator]:
++ *
++ * - [org.koitharu.kotatsu.translate.tr.MlKitTranslator] runs entirely on the device (ML Kit
++ *   on-device translation, ~59 languages), free and private, models fetched on first use.
++ *
++ * - [org.koitharu.kotatsu.translate.tr.CloudTranslator] calls DeepL or Google Cloud Translation
++ *   with the key the reader keeps in its settings, for the best quality when one is configured.
++ */
++interface Translator {
++
++	/**
++	 * @param texts the fragments to translate, in order
++	 * @param sourceLanguage BCP-47 tag, or [OcrEngine.SOURCE_AUTO] to detect
++	 * @param targetLanguage BCP-47 tag
++	 * @return the translations, in the same order as [texts]
++	 */
++	suspend fun translate(texts: List<String>, sourceLanguage: String, targetLanguage: String): List<String>
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/ocr/KoharuOnnxOcrEngine.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ocr/KoharuOnnxOcrEngine.kt
+new file mode 100644
+index 0000000..9a58f6e
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ocr/KoharuOnnxOcrEngine.kt
+@@ -0,0 +1,288 @@
++package org.koitharu.kotatsu.translate.ocr
++
++import android.graphics.Bitmap
++import android.graphics.Color
++import android.graphics.RectF
++import ai.onnxruntime.OnnxTensor
++import ai.onnxruntime.OrtEnvironment
++import ai.onnxruntime.OrtSession
++import org.koitharu.kotatsu.translate.domain.OcrEngine
++import org.koitharu.kotatsu.translate.domain.TextBlock
++import java.io.Closeable
++import java.io.File
++import java.nio.FloatBuffer
++
++/**
++ * The Koharu pipeline (https://github.com/mayocream/koharu) as the reader runs it: a text detector
++ * and a text recognizer as ONNX models, driven by ONNX Runtime - the same native runtime the
++ * offline read-aloud already carries, reached through its own JNI bindings.
++ *
++ * The models are not built into the app. Once exported to ONNX from Koharu's detection and OCR
++ * models, they are dropped into `files/models/koharu/` as:
++ *
++ * - `detector.onnx` - a DBNet-style detector: 1x3xHxW (values 0..1) in, 1xHxW probability map out.
++ *   H and W must be multiples of 32; the engine pads to that.
++ * - `recognizer.onnx` - a CRNN-style recognizer: 1x1x48xW in, sequence of class scores out.
++ * - `dictionary.txt` - one character per line, the recognizer's classes in order. Index 0 is the
++ *   CTC blank and is not read from the file.
++ *
++ * Until those are in place the engine reports itself unavailable and the reader falls back to
++ * [MlKitOcrEngine], so nothing here is on the critical path of the feature.
++ */
++class KoharuOnnxOcrEngine(private val modelDir: File) : OcrEngine {
++
++        private val detectorFile = File(modelDir, DETECTOR_FILE)
++        private val recognizerFile = File(modelDir, RECOGNIZER_FILE)
++        private val dictionaryFile = File(modelDir, DICTIONARY_FILE)
++
++        private val lock = Any()
++        private var environment: OrtEnvironment? = null
++        private var detectorSession: OrtSession? = null
++        private var recognizerSession: OrtSession? = null
++        private var labels: List<String>? = null
++
++        override val isAvailable: Boolean
++                get() = detectorFile.isFile && recognizerFile.isFile && dictionaryFile.isFile
++
++        override suspend fun recognize(bitmap: Bitmap, sourceLanguage: String): List<TextBlock> {
++                check(isAvailable) { "Koharu OCR models are not installed" }
++                val detector = openDetector() ?: return emptyList()
++                val recognizer = openRecognizer() ?: return emptyList()
++                val alphabet = openLabels() ?: return emptyList()
++
++                val boxes = detect(detector, bitmap)
++                return boxes.take(MAX_BLOCKS).mapNotNull { rect ->
++                        val text = recognize(recognizer, alphabet, bitmap, rect)
++                        if (text.isBlank()) null else {
++                                TextBlock(
++                                        rect = rect,
++                                        text = text,
++                                        isVertical = rect.height() > rect.width() * VERTICAL_RATIO,
++                                        language = sourceLanguage.ifEmpty { OcrEngine.SOURCE_AUTO },
++                                )
++                        }
++                }
++        }
++
++        /** Runs the detector and turns its probability map into boxes in [bitmap] coordinates. */
++        private fun detect(session: OrtSession, bitmap: Bitmap): List<RectF> {
++                val longSide = DETECT_MAX_SIDE
++                val scale = minOf(longSide / bitmap.width.toFloat(), longSide / bitmap.height.toFloat(), 1f)
++                val resizedWidth = (bitmap.width * scale).toInt().coerceAtLeast(32)
++                val resizedHeight = (bitmap.height * scale).toInt().coerceAtLeast(32)
++                val paddedWidth = (resizedWidth + 31) / 32 * 32
++                val paddedHeight = (resizedHeight + 31) / 32 * 32
++
++                val pixels = IntArray(bitmap.width * bitmap.height)
++                bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
++                val input = FloatArray(3 * paddedHeight * paddedWidth)
++                val planeSize = paddedHeight * paddedWidth
++                var i = 0
++                for (y in 0 until resizedHeight) {
++                        var rowStart = y * bitmap.width
++                        var outStart = y * paddedWidth
++                        for (x in 0 until resizedWidth) {
++                                val pixel = pixels[rowStart + x]
++                                input[outStart + x] = Color.red(pixel) / 255f
++                                input[planeSize + outStart + x] = Color.green(pixel) / 255f
++                                input[2 * planeSize + outStart + x] = Color.blue(pixel) / 255f
++                                i++
++                        }
++                }
++                if (i == 0) return emptyList()
++
++                val shape = longArrayOf(1, 3, paddedHeight.toLong(), paddedWidth.toLong())
++                OnnxTensor.createTensor(environment!!, FloatBuffer.wrap(input), shape).use { tensor ->
++                        session.run(mapOf(session.inputNames.first() to tensor)).use { results ->
++                                @Suppress("UNCHECKED_CAST")
++                                val output = results[0].value as? Array<Array<FloatArray>> ?: return emptyList()
++                                val probabilities = output[0][0]
++                                val height = probabilities.size
++                                val width = if (height > 0) probabilities[0].size else 0
++                                return findTextRectangles(probabilities, height, width)
++                                        .map { rect ->
++                                                // From the padded, resized space back to the page's own pixels
++                                                RectF(
++                                                        rect.left / scale,
++                                                        rect.top / scale,
++                                                        rect.right / scale,
++                                                        rect.bottom / scale,
++                                                )
++                                        }
++                        }
++                }
++        }
++
++        /**
++         * Groups the pixels the detector is sure about into rectangles. A plain flood fill keeps it
++         * dependency-free; each region then grows a little, the way DBNet's unclipping does, so that
++         * the words just inside the border are not shaved off.
++         */
++        private fun findTextRectangles(probabilities: Array<FloatArray>, height: Int, width: Int): List<RectF> {
++                val visited = BooleanArray(height * width)
++                val stack = IntArray(height * width)
++                val rectangles = ArrayList<RectF>()
++                for (y in 0 until height) {
++                        val row = probabilities[y]
++                        for (x in 0 until width) {
++                                val index = y * width + x
++                                if (visited[index] || row[x] < BOX_THRESHOLD) continue
++                                var top = 0
++                                var stackSize = 0
++                                visited[index] = true
++                                stack[stackSize++] = index
++                                var count = 0
++                                var left = x
++                                var right = x
++                                var rectTop = y
++                                var rectBottom = y
++                                while (top < stackSize) {
++                                        val current = stack[--top]
++                                        count++
++                                        val cy = current / width
++                                        val cx = current % width
++                                        if (cx < left) left = cx
++                                        if (cx > right) right = cx
++                                        if (cy < rectTop) rectTop = cy
++                                        if (cy > rectBottom) rectBottom = cy
++                                        if (cx > 0 && !visited[current - 1] && probabilities[cy][cx - 1] >= BOX_THRESHOLD) {
++                                                visited[current - 1] = true
++                                                stack[stackSize++] = current - 1
++                                        }
++                                        if (cx < width - 1 && !visited[current + 1] && probabilities[cy][cx + 1] >= BOX_THRESHOLD) {
++                                                visited[current + 1] = true
++                                                stack[stackSize++] = current + 1
++                                        }
++                                        if (cy > 0 && !visited[current - width] && probabilities[cy - 1][cx] >= BOX_THRESHOLD) {
++                                                visited[current - width] = true
++                                                stack[stackSize++] = current - width
++                                        }
++                                        if (cy < height - 1 && !visited[current + width] && probabilities[cy + 1][cx] >= BOX_THRESHOLD) {
++                                                visited[current + width] = true
++                                                stack[stackSize++] = current + width
++                                        }
++                                }
++                                if (count < MIN_REGION_PIXELS) continue
++                                val growLeft = (right - left + 1) * UNCLIP_RATIO
++                                val growTop = (rectBottom - rectTop + 1) * UNCLIP_RATIO
++                                rectangles.add(
++                                        RectF(
++                                                (left - growLeft).coerceAtLeast(0f),
++                                                (rectTop - growTop).coerceAtLeast(0f),
++                                                (right + growLeft).coerceAtMost(width.toFloat()),
++                                                (rectBottom + growTop).coerceAtMost(height.toFloat()),
++                                        ),
++                                )
++                        }
++                }
++                return rectangles
++        }
++
++        /** Reads one box through the recognizer, returning the characters CTC keeps. */
++        private fun recognize(session: OrtSession, alphabet: List<String>, bitmap: Bitmap, rect: RectF): String {
++                val left = rect.left.toInt().coerceIn(0, bitmap.width - 1)
++                val top = rect.top.toInt().coerceIn(0, bitmap.height - 1)
++                val width = (rect.width().toInt()).coerceIn(1, bitmap.width - left)
++                val height = (rect.height().toInt()).coerceIn(1, bitmap.height - top)
++                val crop = Bitmap.createBitmap(bitmap, left, top, width, height)
++                val inputWidth = (width * RECOGNIZER_HEIGHT / height.toFloat())
++                        .toInt()
++                        .coerceIn(MIN_INPUT_WIDTH, MAX_INPUT_WIDTH)
++                val scaled = Bitmap.createScaledBitmap(crop, inputWidth, RECOGNIZER_HEIGHT, true)
++
++                val input = FloatArray(RECOGNIZER_HEIGHT * inputWidth)
++                val pixels = IntArray(RECOGNIZER_HEIGHT * inputWidth)
++                scaled.getPixels(pixels, 0, inputWidth, 0, 0, inputWidth, RECOGNIZER_HEIGHT)
++                for (i in pixels.indices) {
++                        val pixel = pixels[i]
++                        val luma = (Color.red(pixel) * 299 + Color.green(pixel) * 587 + Color.blue(pixel) * 114) / 1000
++                        input[i] = (luma / 255f - 0.5f) / 0.5f
++                }
++                if (scaled !== crop) {
++                        scaled.recycle()
++                }
++
++                val shape = longArrayOf(1, 1, RECOGNIZER_HEIGHT.toLong(), inputWidth.toLong())
++                OnnxTensor.createTensor(environment!!, FloatBuffer.wrap(input), shape).use { tensor ->
++                        session.run(mapOf(session.inputNames.first() to tensor)).use { results ->
++                                val value = results[0].value
++                                return decodeCtc(value, alphabet)
++                        }
++                }
++        }
++
++        /** Greedy CTC: the strongest class each step, repeated ones collapsed, blanks dropped. */
++        private fun decodeCtc(value: Any, alphabet: List<String>): String {
++                val scores = flattenToSteps(value) ?: return ""
++                var previous = -1
++                val builder = StringBuilder()
++                for (step in scores) {
++                        var best = 0
++                        for (c in 1 until step.size) {
++                                if (step[c] > step[best]) best = c
++                        }
++                        if (best != 0 && best != previous && best < alphabet.size) {
++                                builder.append(alphabet[best])
++                        }
++                        previous = best
++                }
++                return builder.toString()
++        }
++
++        /** Whatever shape the model emits, reduce it to one row of class scores per time step. */
++        private fun flattenToSteps(value: Any): Array<FloatArray>? = when (value) {
++                is Array<*> -> value.firstOrNull()?.let { flattenToSteps(it) }
++                is Array<FloatArray> -> value
++                else -> null
++        }
++
++        private fun ensureEnvironment(): OrtEnvironment = environment ?: OrtEnvironment.getEnvironment().also { environment = it }
++
++        private fun openDetector(): OrtSession? = synchronized(lock) {
++                detectorSession ?: ensureEnvironment().createSession(detectorFile.absolutePath).also { detectorSession = it }
++        }
++
++        private fun openRecognizer(): OrtSession? = synchronized(lock) {
++                recognizerSession ?: ensureEnvironment().createSession(recognizerFile.absolutePath).also { recognizerSession = it }
++        }
++
++        private fun openLabels(): List<String>? = synchronized(lock) {
++                labels ?: dictionaryFile.takeIf { it.isFile }
++                        ?.readLines()
++                        ?.filter { it.isNotEmpty() }
++                        ?.let { listOf("") + it } // index 0 stays the CTC blank
++                        ?.also { labels = it }
++        }
++
++        fun close() = synchronized(lock) {
++                listOfNotNull(detectorSession, recognizerSession).forEach(Closeable::close)
++                detectorSession = null
++                recognizerSession = null
++                labels = null
++        }
++
++        private companion object {
++
++                const val DETECTOR_FILE = "detector.onnx"
++                const val RECOGNIZER_FILE = "recognizer.onnx"
++                const val DICTIONARY_FILE = "dictionary.txt"
++
++                const val DETECT_MAX_SIDE = 960
++                const val BOX_THRESHOLD = 0.35f
++                const val MIN_REGION_PIXELS = 12
++                const val UNCLIP_RATIO = 0.12f
++
++                const val RECOGNIZER_HEIGHT = 48
++                const val MIN_INPUT_WIDTH = 16
++                const val MAX_INPUT_WIDTH = 320
++
++                const val VERTICAL_RATIO = 1.5f
++                const val MAX_BLOCKS = 200
++        }
++}
++
++/** Where Koharu's exported models are looked for, under the reader's own files directory. */
++fun koharuModelsDir(filesDir: File): File = File(File(filesDir, MODELS_DIR), MODELS_SUBDIR).apply { mkdirs() }
++
++private const val MODELS_DIR = "models"
++private const val MODELS_SUBDIR = "koharu"
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/ocr/MlKitOcrEngine.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ocr/MlKitOcrEngine.kt
+new file mode 100644
+index 0000000..038673a
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ocr/MlKitOcrEngine.kt
+@@ -0,0 +1,118 @@
++package org.koitharu.kotatsu.translate.ocr
++
++import android.graphics.Bitmap
++import android.graphics.Rect
++import android.graphics.RectF
++import com.google.android.gms.tasks.Task
++import com.google.mlkit.vision.common.InputImage
++import com.google.mlkit.vision.text.Text
++import com.google.mlkit.vision.text.TextRecognition
++import com.google.mlkit.vision.text.TextRecognizer
++import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
++import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
++import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
++import com.google.mlkit.vision.text.latin.TextRecognizerOptions
++import kotlinx.coroutines.suspendCancellableCoroutine
++import org.koitharu.kotatsu.translate.domain.OcrEngine
++import org.koitharu.kotatsu.translate.domain.TextBlock
++import java.util.Locale
++import kotlin.coroutines.resume
++import kotlin.coroutines.resumeWithException
++
++/**
++ * ML Kit Text Recognition v2, with the bundled Japanese, Korean, Chinese and Latin recognizers.
++ * Nothing leaves the device, and no recognizer is built until it is first needed.
++ *
++ * When [OcrEngine.SOURCE_AUTO] is asked for, the scripts are tried in the order manga tends to
++ * appear in - Japanese, Korean, Chinese, then Latin - and the first one that finds words wins.
++ */
++class MlKitOcrEngine : OcrEngine {
++
++	private val recognizers = mutableMapOf<Script, TextRecognizer>()
++
++	override val isAvailable: Boolean
++		get() = true
++
++	override suspend fun recognize(bitmap: Bitmap, sourceLanguage: String): List<TextBlock> {
++		val image = InputImage.fromBitmap(bitmap, 0)
++		val scripts = scriptOrder(sourceLanguage)
++		var best: List<TextBlock> = emptyList()
++		for (script in scripts) {
++			val result = with(recognizer(script)) { process(image).await() }
++			val blocks = result.toTextBlocks(script)
++			if (blocks.size > best.size) {
++				best = blocks
++			}
++			if (blocks.size >= MIN_BLOCKS_TO_STOP) {
++				return blocks
++			}
++		}
++		return best
++	}
++
++	private fun Text.toTextBlocks(script: Script): List<TextBlock> = textBlocks.mapNotNull { block ->
++		val rect = block.boundingBox ?: return@mapNotNull null
++		val text = block.text.trim()
++		if (text.isEmpty()) {
++			return@mapNotNull null
++		}
++		TextBlock(
++			rect = RectF(rect),
++			text = text,
++			isVertical = script != Script.LATIN && isTallerThanWide(rect),
++			language = script.tag,
++		)
++	}
++
++	private fun isTallerThanWide(rect: Rect): Boolean = rect.height() > rect.width() * VERTICAL_RATIO
++
++	private fun recognizer(script: Script): TextRecognizer = recognizers.getOrPut(script) {
++		TextRecognition.getClient(
++			when (script) {
++				Script.JAPANESE -> JapaneseTextRecognizerOptions.Builder().build()
++				Script.KOREAN -> KoreanTextRecognizerOptions.Builder().build()
++				Script.CHINESE -> ChineseTextRecognizerOptions.Builder().build()
++				Script.LATIN -> TextRecognizerOptions.DEFAULT_OPTIONS
++			},
++		)
++	}
++
++	private fun scriptOrder(sourceLanguage: String): List<Script> = when (sourceLanguage.substringBefore('-').lowercase(Locale.ROOT)) {
++		"ja", "jpn" -> listOf(Script.JAPANESE)
++		"ko", "kor" -> listOf(Script.KOREAN)
++		"zh", "zho", "ch" -> listOf(Script.CHINESE)
++		"en", "fr", "es", "de", "it", "pt", "ru", "la", "latin" -> listOf(Script.LATIN)
++		else -> SCRIPT_AUTO_ORDER
++	}
++
++	private enum class Script(val tag: String) {
++		JAPANESE("ja"),
++		KOREAN("ko"),
++		CHINESE("zh"),
++		LATIN("en"),
++	}
++
++	private companion object {
++
++		val SCRIPT_AUTO_ORDER = listOf(Script.JAPANESE, Script.KOREAN, Script.CHINESE, Script.LATIN)
++
++		/** A script that found at least this many regions is taken as the one on the page. */
++		const val MIN_BLOCKS_TO_STOP = 1
++
++		/** How much taller than wide a CJK region has to look before it is read as vertical text. */
++		const val VERTICAL_RATIO = 1.5f
++	}
++}
++
++/** [Task] awaits like any other suspension point, with no extra dependency. */
++internal suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { continuation ->
++	addOnSuccessListener { result ->
++		if (continuation.isActive) continuation.resume(result)
++	}
++	addOnFailureListener { error ->
++		if (continuation.isActive) continuation.resumeWithException(error)
++	}
++	addOnCanceledListener {
++		if (continuation.isActive) continuation.cancel()
++	}
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/text/SimpleInpainter.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/text/SimpleInpainter.kt
+new file mode 100644
+index 0000000..a4fff69
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/text/SimpleInpainter.kt
+@@ -0,0 +1,184 @@
++package org.koitharu.kotatsu.translate.text
++
++import android.graphics.Bitmap
++import android.graphics.Color
++import android.graphics.RectF
++
++/**
++ * Paints the original words out, the light way Koharu's LaMa would: the colour the words sat on is
++ * worked out from the four borders of their region, spread across it as a soft blend, then a few
++ * rounds of diffusion smooth the seams into the art around it.
++ *
++ * Everything happens on a small copy of the region - at most [MAX_PATCH_SIDE] pixels on its long
++ * side - so a full page of bubbles costs a few milliseconds, and the small patch is scaled back up
++ * when drawn, which blurs it into the page by itself.
++ */
++object SimpleInpainter {
++
++        /**
++         * @return the patch with [rect] filled in, and the dominant colour the fill uses; null when the
++         * rectangle falls outside the page.
++         */
++        fun inpaint(bitmap: Bitmap, rect: RectF): Patch? {
++                val left = rect.left.toInt().coerceIn(0, bitmap.width - 1)
++                val top = rect.top.toInt().coerceIn(0, bitmap.height - 1)
++                val width = (rect.width().toInt() + 1).coerceAtMost(bitmap.width - left)
++                val height = (rect.height().toInt() + 1).coerceAtMost(bitmap.height - top)
++                if (width < 2 || height < 2) {
++                        return null
++                }
++                val crop = Bitmap.createBitmap(bitmap, left, top, width, height)
++                val scale = minOf(MAX_PATCH_SIDE / width.toFloat(), MAX_PATCH_SIDE / height.toFloat(), 1f)
++                val small = if (scale < 1f) {
++                        val scaled = Bitmap.createScaledBitmap(crop, (width * scale).toInt().coerceAtLeast(2), (height * scale).toInt().coerceAtLeast(2), true)
++                        if (scaled !== crop) crop.recycle()
++                        scaled
++                } else {
++                        crop
++                }
++                try {
++                        val background = dominantBorderColour(small)
++                        val filled = fillAndDiffuse(small, background)
++                        return Patch(filled, background)
++                } finally {
++                        if (small !== filled) {
++                                small.recycle()
++                        }
++                }
++        }
++
++        /** The colour most of the border ring shares: what the bubble was printed on. */
++        private fun dominantBorderColour(bitmap: Bitmap): Int {
++                val buckets = HashMap<Int, Int>()
++                fun count(x: Int, y: Int) {
++                        val pixel = bitmap.getPixel(x, y)
++                        val bucket = (Color.red(pixel) / COLOUR_BUCKET * COLOUR_BUCKET).toLong() shl 16 or
++                                ((Color.green(pixel) / COLOUR_BUCKET * COLOUR_BUCKET).toLong() shl 8) or
++                                (Color.blue(pixel) / COLOUR_BUCKET * COLOUR_BUCKET).toLong()
++                        buckets[bucket.toInt()] = (buckets[bucket.toInt()] ?: 0) + 1
++                }
++                for (x in 0 until bitmap.width) {
++                        count(x, 0)
++                        count(x, bitmap.height - 1)
++                }
++                for (y in 1 until bitmap.height - 1) {
++                        count(0, y)
++                        count(bitmap.width - 1, y)
++                }
++                val best = buckets.entries.maxByOrNull { it.value }?.key
++                if (best == null) {
++                        return Color.WHITE
++                }
++                return Color.rgb(
++                        (best shr 16 and 0xFF).toInt(),
++                        (best shr 8 and 0xFF).toInt(),
++                        (best and 0xFF).toInt(),
++                )
++        }
++
++        /**
++         * Every pixel starts on a blend of the four border colours by how far it sits from them, then
++         * a few diffusion rounds let the fill settle next to whatever art borders the region.
++         */
++        private fun fillAndDiffuse(bitmap: Bitmap, background: Int): Bitmap {
++                val width = bitmap.width
++                val height = bitmap.height
++
++                val topColour = dominantEdge(bitmap, 0, 1, background)
++                val bottomColour = dominantEdge(bitmap, (height - 1) * width, 1, background)
++                val leftColour = dominantEdge(bitmap, 0, width, background)
++                val rightColour = dominantEdge(bitmap, width - 1, width, background)
++
++                var field = FloatArray(width * height * 3)
++                for (y in 0 until height) {
++                        val fy = y / (height - 1).coerceAtLeast(1).toFloat()
++                        for (x in 0 until width) {
++                                val fx = x / (width - 1).coerceAtLeast(1).toFloat()
++                                val i = (y * width + x) * 3
++                                field[i] = lerp(lerp(leftColour[0], rightColour[0], fx), lerp(topColour[0], bottomColour[0], fy), 0.5f)
++                                field[i + 1] = lerp(lerp(leftColour[1], rightColour[1], fx), lerp(topColour[1], bottomColour[1], fy), 0.5f)
++                                field[i + 2] = lerp(lerp(leftColour[2], rightColour[2], fx), lerp(topColour[2], bottomColour[2], fy), 0.5f)
++                        }
++                }
++                repeat(DIFFUSION_ROUNDS) {
++                        for (y in 0 until height) {
++                                for (x in 0 until width) {
++                                        val i = (y * width + x) * 3
++                                        var sumR = 0f
++                                        var sumG = 0f
++                                        var sumB = 0f
++                                        var n = 0
++                                        if (x > 0) {
++                                                sumR += field[i - 3]; sumG += field[i - 2]; sumB += field[i - 1]; n++
++                                        }
++                                        if (x < width - 1) {
++                                                sumR += field[i + 3]; sumG += field[i + 4]; sumB += field[i + 5]; n++
++                                        }
++                                        if (y > 0) {
++                                                sumR += field[i - width * 3]; sumG += field[i - width * 3 + 1]; sumB += field[i - width * 3 + 2]; n++
++                                        }
++                                        if (y < height - 1) {
++                                                sumR += field[i + width * 3]; sumG += field[i + width * 3 + 1]; sumB += field[i + width * 3 + 2]; n++
++                                        }
++                                        if (n > 0) {
++                                                field[i] = field[i] * (1 - DIFFUSION_RATE) + sumR / n * DIFFUSION_RATE
++                                                field[i + 1] = field[i + 1] * (1 - DIFFUSION_RATE) + sumG / n * DIFFUSION_RATE
++                                                field[i + 2] = field[i + 2] * (1 - DIFFUSION_RATE) + sumB / n * DIFFUSION_RATE
++                                        }
++                                }
++                        }
++                }
++
++                val result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
++                val out = IntArray(width * height)
++                for (y in 0 until height) {
++                        for (x in 0 until width) {
++                                val i = (y * width + x) * 3
++                                out[y * width + x] = Color.rgb(
++                                        field[i].toInt().coerceIn(0, 255),
++                                        field[i + 1].toInt().coerceIn(0, 255),
++                                        field[i + 2].toInt().coerceIn(0, 255),
++                                )
++                        }
++                }
++                result.setPixels(out, 0, width, 0, 0, width, height)
++                return result
++        }
++
++        /** The average colour of one border edge of [bitmap], starting at pixel [start] and stepping [step]. */
++        private fun dominantEdge(bitmap: Bitmap, start: Int, step: Int, fallback: Int): FloatArray {
++                var sumR = 0f
++                var sumG = 0f
++                var sumB = 0f
++                var n = 0
++                var i = start
++                while (i >= 0 && i < bitmap.width * bitmap.height) {
++                        val pixel = bitmap.getPixel(i % bitmap.width, i / bitmap.width)
++                        sumR += Color.red(pixel)
++                        sumG += Color.green(pixel)
++                        sumB += Color.blue(pixel)
++                        n++
++                        i += step
++                }
++                if (n == 0) {
++                        return floatArrayOf(
++                                Color.red(fallback).toFloat(),
++                                Color.green(fallback).toFloat(),
++                                Color.blue(fallback).toFloat(),
++                        )
++                }
++                return floatArrayOf(sumR / n, sumG / n, sumB / n)
++        }
++
++        private fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
++
++        class Patch(val bitmap: Bitmap, val backgroundColor: Int)
++
++        private companion object {
++
++                const val MAX_PATCH_SIDE = 192
++                const val COLOUR_BUCKET = 24
++                const val DIFFUSION_ROUNDS = 6
++                const val DIFFUSION_RATE = 0.55f
++        }
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/tr/CloudTranslator.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/tr/CloudTranslator.kt
+new file mode 100644
+index 0000000..0329fa3
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/tr/CloudTranslator.kt
+@@ -0,0 +1,127 @@
++package org.koitharu.kotatsu.translate.tr
++
++import android.text.Html
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext
++import kotlinx.serialization.json.Json
++import kotlinx.serialization.json.jsonArray
++import kotlinx.serialization.json.jsonObject
++import kotlinx.serialization.json.jsonPrimitive
++import okhttp3.MediaType.Companion.toMediaType
++import okhttp3.OkHttpClient
++import okhttp3.Request
++import okhttp3.RequestBody.Companion.toRequestBody
++import org.json.JSONArray
++import org.json.JSONObject
++import org.koitharu.kotatsu.translate.TranslatePrefs
++import org.koitharu.kotatsu.translate.domain.OcrEngine
++import org.koitharu.kotatsu.translate.domain.Translator
++import java.util.Locale
++import javax.inject.Inject
++import javax.inject.Named
++import javax.inject.Singleton
++
++/**
++ * Translation over the network, for the best quality a key buys: DeepL, or Google Cloud
++ * Translation, whichever is configured. The key lives in the reader's settings and goes only to
++ * its own provider. When a call fails, [PageTranslator][org.koitharu.kotatsu.translate.domain.PageTranslator]
++ * quietly falls back to on-device translation instead of leaving a page unread.
++ */
++@Singleton
++class CloudTranslator @Inject constructor(
++        @Named("translate") private val client: OkHttpClient,
++        private val prefs: TranslatePrefs,
++) : Translator {
++
++        override suspend fun translate(texts: List<String>, sourceLanguage: String, targetLanguage: String): List<String> = withContext(Dispatchers.IO) {
++                when (prefs.cloudProvider) {
++                        TranslatePrefs.CloudProvider.DEEPL -> translateWithDeepl(texts, sourceLanguage, targetLanguage)
++                        TranslatePrefs.CloudProvider.GOOGLE -> translateWithGoogle(texts, sourceLanguage, targetLanguage)
++                        TranslatePrefs.CloudProvider.NONE -> error("No cloud translation provider is configured")
++                }
++        }
++
++        private fun translateWithDeepl(texts: List<String>, sourceLanguage: String, targetLanguage: String): List<String> {
++                val key = prefs.deeplApiKey
++                check(key.isNotEmpty()) { "No DeepL key is configured" }
++                // The free plan lives on its own host and is told by the ":fx" the key ends with.
++                val host = if (key.endsWith(FREE_KEY_SUFFIX)) DEEPL_FREE_HOST else DEEPL_HOST
++                val body = JSONObject().apply {
++                        put("text", JSONArray(texts))
++                        put("target_lang", deeplLanguageCode(targetLanguage))
++                        if (sourceLanguage != OcrEngine.SOURCE_AUTO) {
++                                put("source_lang", deeplLanguageCode(sourceLanguage))
++                        }
++                }
++                val request = Request.Builder()
++                        .url("https://$host/v2/translate")
++                        .header("Authorization", "DeepL-Auth-Key $key")
++                        .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
++                        .build()
++                val response = client.newCall(request).await()
++                response.use {
++                        check(it.isSuccessful) { "DeepL answered ${it.code}" }
++                        val json = Json.parseToJsonElement(it.body.string())
++                        val translations = json.jsonObject["translations"]?.jsonArray ?: error("DeepL answered nothing usable")
++                        return translations.map { element -> element.jsonObject["text"]!!.jsonPrimitive.content }
++                }
++        }
++
++        private fun translateWithGoogle(texts: List<String>, sourceLanguage: String, targetLanguage: String): List<String> {
++                val key = prefs.googleApiKey
++                check(key.isNotEmpty()) { "No Google Cloud Translation key is configured" }
++                val body = JSONObject().apply {
++                        put("q", JSONArray(texts))
++                        put("target", targetLanguage.substringBefore('-'))
++                        if (sourceLanguage != OcrEngine.SOURCE_AUTO) {
++                                put("source", sourceLanguage.substringBefore('-'))
++                        }
++                        put("format", "text")
++                }
++                val request = Request.Builder()
++                        .url("$GOOGLE_HOST?key=$key")
++                        .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
++                        .build()
++                val response = client.newCall(request).await()
++                response.use {
++                        check(it.isSuccessful) { "Google answered ${it.code}" }
++                        val json = Json.parseToJsonElement(it.body.string())
++                        val translations = json.jsonObject["data"]?.jsonObject?.get("translations")?.jsonArray
++                                ?: error("Google answered nothing usable")
++                        return translations.map { element ->
++                                val text = element.jsonObject["translatedText"]!!.jsonPrimitive.content
++                                Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY).toString()
++                        }
++                }
++        }
++
++        /** DeepL wants upper-case codes, and treats Chinese as a choice of scripts. */
++        private fun deeplLanguageCode(tag: String): String = when (val base = tag.substringBefore('-').lowercase(Locale.ROOT)) {
++                "zh" -> if (tag.contains("Hant", ignoreCase = true) || tag.contains("TW", ignoreCase = true)) "ZH-TW" else "ZH"
++                "pt" -> if (tag.contains("BR", ignoreCase = true)) "PT-BR" else "PT"
++                else -> base.uppercase(Locale.ROOT)
++        }
++
++        private suspend fun okhttp3.Call.await(): okhttp3.Response = kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
++                enqueue(object : okhttp3.Callback {
++                        override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
++                                if (continuation.isActive) continuation.resume(response) {}
++                        }
++
++                        override fun onFailure(call: okhttp3.Call, error: java.io.IOException) {
++                                if (continuation.isActive) continuation.resumeWithException(error)
++                        }
++                })
++                continuation.invokeOnCancellation { cancel() }
++        }
++
++        private companion object {
++
++                const val DEEPL_HOST = "api.deepl.com"
++                const val DEEPL_FREE_HOST = "api-free.deepl.com"
++                const val GOOGLE_HOST = "https://translation.googleapis.com/language/translate/v2"
++                const val FREE_KEY_SUFFIX = ":fx"
++
++                val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
++        }
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/tr/MlKitTranslator.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/tr/MlKitTranslator.kt
+new file mode 100644
+index 0000000..7789a02
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/tr/MlKitTranslator.kt
+@@ -0,0 +1,57 @@
++package org.koitharu.kotatsu.translate.tr
++
++import com.google.mlkit.nl.translate.DownloadConditions
++import com.google.mlkit.nl.translate.TranslateLanguage
++import com.google.mlkit.nl.translate.Translation
++import com.google.mlkit.nl.translate.TranslatorOptions
++import org.koitharu.kotatsu.translate.domain.OcrEngine
++import org.koitharu.kotatsu.translate.domain.Translator
++import org.koitharu.kotatsu.translate.ocr.await
++import javax.inject.Inject
++import javax.inject.Singleton
++
++/**
++ * On-device translation, ML Kit's: around fifty-nine languages, downloaded once per language and
++ * from then on entirely offline. Nothing read ever leaves the phone.
++ *
++ * Models are fetched the first time a language pair is used, which needs the reader to be online
++ * just that once; every later page is translated without any network at all.
++ */
++@Singleton
++class MlKitTranslator @Inject constructor() : Translator {
++
++        private val translators = mutableMapOf<Pair<String, String>, com.google.mlkit.nl.translate.Translator>()
++
++        override suspend fun translate(texts: List<String>, sourceLanguage: String, targetLanguage: String): List<String> {
++                if (texts.isEmpty()) return texts
++                val translator = translatorFor(sourceLanguage, targetLanguage)
++                translator.downloadModelIfNeeded(DownloadConditions.Builder().build()).await()
++                return texts.map { text ->
++                        if (text.isBlank()) text else translator.translate(text).await()
++                }
++        }
++
++        private fun translatorFor(sourceLanguage: String, targetLanguage: String): com.google.mlkit.nl.translate.Translator {
++                val source = TranslateLanguage.fromLanguageTag(pickSupported(sourceLanguage)) ?: TranslateLanguage.ENGLISH
++                val target = TranslateLanguage.fromLanguageTag(pickSupported(targetLanguage)) ?: TranslateLanguage.ENGLISH
++                return translators.getOrPut(source to target) {
++                        Translation.getClient(
++                                TranslatorOptions.Builder()
++                                        .setSourceLanguage(source)
++                                        .setTargetLanguage(target)
++                                        .build(),
++                        )
++                }
++        }
++
++        /** Falls back to English when a tag is not one of the languages ML Kit carries. */
++        private fun pickSupported(tag: String): String {
++                val base = tag.substringBefore('-')
++                return if (TranslateLanguage.getAllLanguages().contains(base)) base else FALLBACK_LANGUAGE
++        }
++
++        private companion object {
++
++                const val FALLBACK_LANGUAGE = "en"
++        }
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslateController.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslateController.kt
+new file mode 100644
+index 0000000..6b20cd7
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslateController.kt
+@@ -0,0 +1,122 @@
++package org.koitharu.kotatsu.translate.ui
++
++import androidx.annotation.StringRes
++import kotlinx.coroutines.CoroutineScope
++import kotlinx.coroutines.Job
++import kotlinx.coroutines.launch
++import org.koitharu.kotatsu.R
++import org.koitharu.kotatsu.core.util.ext.getDisplayMessage
++import org.koitharu.kotatsu.translate.TranslatePrefs
++import org.koitharu.kotatsu.translate.domain.PageTranslation
++import org.koitharu.kotatsu.translate.domain.TranslationProgress
++
++/**
++ * Runs a page translation from the reader: the button is pressed, the page is found, the pipeline
++ * works, and what came out goes over the page and, if wanted, into the panel.
++ *
++ * One page at a time; a new request replaces the old one. What is shown goes away on Back, on a
++ * page turn, or when the same button is pressed again.
++ */
++class TranslateController(
++        private val overlay: TranslateOverlayView,
++        private val scope: CoroutineScope,
++        private val prefs: TranslatePrefs,
++        private val translator: org.koitharu.kotatsu.translate.domain.PageTranslator,
++        private val host: Host,
++) {
++
++        interface Host {
++
++                /** The page currently under the reader's eye, or null when nothing is on screen yet. */
++                fun findTranslateTarget(): TranslatePageTarget?
++
++                /** One line about what is happening, said over the page. */
++                fun showMessage(message: CharSequence)
++
++                /** Opens the panel with the finished translation, when the settings ask for it. */
++                fun showPanel(result: PageTranslation)
++        }
++
++        private var job: Job? = null
++        private var shownPageId: Long = -1
++
++        val isActive: Boolean
++                get() = overlay.isActive || job?.isActive == true
++
++        /** Translates the page the reader is on. Pressed again while one runs, it stops it instead. */
++        fun translateCurrentPage() {
++                if (job?.isActive == true) {
++                        job?.cancel()
++                        job = null
++                        return
++                }
++                val target = host.findTranslateTarget() ?: run {
++                        host.showMessage(context.getString(R.string.translate_not_ready))
++                        return
++                }
++                overlay.clear()
++                shownPageId = target.page.id
++                job = scope.launch {
++                        val result = translator.translatePage(target.page.toMangaPage()) { progress ->
++                                onProgress(progress)
++                        }
++                        if (result != null) {
++                                overlay.textScale = prefs.textScale / PERCENT
++                                overlay.show(result, target)
++                                when (prefs.displayMode) {
++                                        TranslatePrefs.DisplayMode.PANEL, TranslatePrefs.DisplayMode.BOTH -> host.showPanel(result)
++                                        else -> Unit
++                                }
++                        }
++                }
++        }
++
++        /** A page turn takes the translation of the page it was for down with it. */
++        fun onPageSelected(pageId: Long) {
++                if (overlay.isActive && pageId != shownPageId) {
++                        overlay.clear()
++                }
++        }
++
++        /** Back, while a translation is up or on its way: it stops, and nothing else happens. */
++        fun onBackPressed(): Boolean {
++                if (!isActive) {
++                        return false
++                }
++                job?.cancel()
++                job = null
++                overlay.clear()
++                return true
++        }
++
++        private suspend fun onProgress(progress: TranslationProgress) {
++                when (progress) {
++                        is TranslationProgress.Decoding -> show(R.string.translate_progress_decoding)
++                        is TranslationProgress.Reading -> show(R.string.translate_progress_reading)
++                        is TranslationProgress.Translating -> show(R.string.translate_progress_translating, progress.count)
++                        is TranslationProgress.Painting -> show(R.string.translate_progress_painting)
++                        is TranslationProgress.Done -> if (progress.count == 0) {
++                                show(R.string.translate_no_text)
++                        } else {
++                                show(R.string.translate_done, progress.count)
++                        }
++                        is TranslationProgress.Failed -> {
++                                val reason = progress.cause.getDisplayMessage(overlay.context.resources)
++                                host.showMessage(reason ?: context.getString(R.string.translate_failed))
++                        }
++                        is TranslationProgress.Idle -> Unit
++                }
++        }
++
++        private fun show(@StringRes id: Int, vararg args: Any?) {
++                host.showMessage(context.getString(id, *args))
++        }
++
++        private val context
++                get() = overlay.context
++
++        private companion object {
++
++                const val PERCENT = 100f
++        }
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslateOverlayView.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslateOverlayView.kt
+new file mode 100644
+index 0000000..287d766
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslateOverlayView.kt
+@@ -0,0 +1,207 @@
++package org.koitharu.kotatsu.translate.ui
++
++import android.content.Context
++import android.graphics.Canvas
++import android.graphics.Color
++import android.graphics.Paint
++import android.graphics.RectF
++import android.text.Layout
++import android.text.StaticLayout
++import android.text.TextPaint
++import android.util.AttributeSet
++import android.util.TypedValue
++import android.view.View
++import org.koitharu.kotatsu.translate.domain.PageTranslation
++import org.koitharu.kotatsu.translate.domain.TranslatedBlock
++import kotlin.math.ceil
++import kotlin.math.max
++import kotlin.math.min
++
++/**
++ * What a translated page looks like while it is up: over each block of words, the patch that hides
++ * them, and the translation in their place.
++ *
++ * The blocks live in the page's own pixels and are placed on screen through
++ * [TranslatePageTarget] on every draw, so zooming and panning move them with the art. While it is
++ * shown it redraws itself a few times a second, which costs little and follows the reader wherever
++ * it goes; touching passes straight through, so the page stays readable underneath.
++ */
++class TranslateOverlayView @JvmOverloads constructor(
++        context: Context,
++        attrs: AttributeSet? = null,
++        defStyleAttr: Int = 0,
++) : View(context, attrs, defStyleAttr) {
++
++        /** Told when the translation goes up or away, so Back can be offered for it. */
++        var onActiveChanged: ((Boolean) -> Unit)? = null
++
++        /** How large the translated text is drawn, as a factor of what would fit on its own. */
++        var textScale: Float = 1f
++
++        private var target: TranslatePageTarget? = null
++        private var translation: PageTranslation? = null
++
++        private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
++        private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
++                textAlign = Paint.Align.CENTER
++        }
++        private val screenRect = RectF()
++        private val corner = FloatArray(2)
++
++        private var wasActive = false
++
++        var isActive: Boolean = false
++                private set
++
++        /** Puts a finished translation over the page it belongs to. Must be called on the main thread. */
++        fun show(result: PageTranslation, pageTarget: TranslatePageTarget) {
++                target = pageTarget
++                translation = result
++                setActive(true)
++                invalidate()
++        }
++
++        /** Takes the translation down, leaving the page exactly as it was. */
++        fun clear() {
++                target = null
++                translation = null
++                setActive(false)
++                invalidate()
++        }
++
++        private fun setActive(active: Boolean) {
++                isActive = active
++                visibility = if (active) VISIBLE else GONE
++                if (wasActive != active) {
++                        wasActive = active
++                        onActiveChanged?.invoke(active)
++                }
++        }
++
++        override fun onDraw(canvas: Canvas) {
++                val currentTarget = target
++                val currentTranslation = translation
++                if (currentTarget == null || currentTranslation == null) {
++                        return
++                }
++                for ((index, block) in currentTranslation.blocks.withIndex()) {
++                        val patch = currentTranslation[index]
++                        if (!mapBlock(block, currentTarget)) {
++                                continue
++                        }
++                        patch?.bitmap?.let {
++                                canvas.drawBitmap(it, null, screenRect, bitmapPaint)
++                        }
++                        val background = patch?.backgroundColor ?: Color.WHITE
++                        textPaint.color = PageTranslation.readableColorOn(background)
++                        drawTranslatedText(canvas, block, textScale)
++                }
++                // Follows the reader around: zooming, panning and page turns all end up here.
++                postInvalidateDelayed(REFRESH_MS)
++        }
++
++        /** From the page's own pixels to wherever on screen this block now sits. */
++        private fun mapBlock(block: TranslatedBlock, currentTarget: TranslatePageTarget): Boolean {
++                val start = currentTarget.sourceToScreen(block.rect.left, block.rect.top) ?: return false
++                val end = currentTarget.sourceToScreen(block.rect.right, block.rect.bottom) ?: return false
++                val left = min(start.x, end.x)
++                val right = max(start.x, end.x)
++                val top = min(start.y, end.y)
++                val bottom = max(start.y, end.y)
++                if (right - left < MIN_BLOCK_SIZE || bottom - top < MIN_BLOCK_SIZE) {
++                        return false
++                }
++                if (left > width || top > height || right < 0 || bottom < 0) {
++                        return false
++                }
++                screenRect.set(left, top, right, bottom)
++                return true
++        }
++
++        /**
++         * The largest text that fits its block: measured by stepping the size down until the laid out
++         * lines are inside, vertical blocks going top to bottom in right-to-left columns.
++         */
++        private fun drawTranslatedText(canvas: Canvas, block: TranslatedBlock, textScale: Float) {
++                val inset = resources.displayMetrics.density * TEXT_INSET_DP
++                val boxWidth = screenRect.width() - inset * 2
++                val boxHeight = screenRect.height() - inset * 2
++                if (boxWidth < MIN_BLOCK_SIZE || boxHeight < MIN_BLOCK_SIZE) {
++                        return
++                }
++                val maxSp = min(MAX_TEXT_SP * textScale, boxHeight / resources.displayMetrics.density)
++                var sizeSp = maxSp
++                while (sizeSp > MIN_TEXT_SP) {
++                        val sizePx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, resources.displayMetrics)
++                        val layout = if (block.isVertical) {
++                                layoutVertical(block.translation, sizePx, boxHeight)
++                        } else {
++                                layoutHorizontal(block.translation, sizePx, boxWidth)
++                        }
++                        if (layout.width <= boxWidth && layout.height <= boxHeight) {
++                                break
++                        }
++                        sizeSp *= SIZE_STEP
++                }
++                val finalSizePx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, maxOf(sizeSp, MIN_TEXT_SP), resources.displayMetrics)
++                val finalLayout = if (block.isVertical) {
++                        layoutVertical(block.translation, finalSizePx, boxHeight)
++                } else {
++                        layoutHorizontal(block.translation, finalSizePx, boxWidth)
++                }
++                textPaint.textSize = finalSizePx
++                val dx = screenRect.left + inset + (boxWidth - finalLayout.width) / 2f
++                val dy = screenRect.top + inset + (boxHeight - finalLayout.height) / 2f
++                canvas.withTranslation(dx, dy) { finalLayout.draw(this) }
++        }
++
++        private fun layoutHorizontal(text: String, sizePx: Float, boxWidth: Float): StaticLayout {
++                textPaint.textSize = sizePx
++                return StaticLayout.Builder.obtain(text, 0, text.length, textPaint, ceil(boxWidth).toInt().coerceAtLeast(1))
++                        .setAlignment(Layout.Alignment.ALIGN_CENTER)
++                        .setLineSpacing(0f, LINE_SPACING)
++                        .build()
++        }
++
++        /** One column of characters per line, read top to bottom, columns right to left. */
++        private fun layoutVertical(text: String, sizePx: Float, boxHeight: Float): StaticLayout {
++                textPaint.textSize = sizePx
++                val charsPerColumn = max(1, (boxHeight / (sizePx * LINE_SPACING)).toInt())
++                val builder = StringBuilder()
++                var count = 0
++                for (char in text) {
++                        if (char == '\n') {
++                                count = 0
++                        }
++                        builder.append(char)
++                        count++
++                        if (count >= charsPerColumn) {
++                                builder.append('\n')
++                                count = 0
++                        }
++                }
++                return layoutHorizontal(builder.toString(), sizePx, sizePx * COLUMN_WIDTH_FACTOR)
++        }
++
++        private inline fun Canvas.withTranslation(dx: Float, dy: Float, block: Canvas.() -> Unit) {
++                val save = save()
++                translate(dx, dy)
++                try {
++                        block()
++                } finally {
++                        restoreToCount(save)
++                }
++        }
++
++        private companion object {
++
++                const val REFRESH_MS = 66L
++                const val TEXT_INSET_DP = 2f
++                const val LINE_SPACING = 1.15f
++                const val COLUMN_WIDTH_FACTOR = 1.25f
++                const val MIN_BLOCK_SIZE = 8f
++                const val MAX_TEXT_SP = 32f
++                const val MIN_TEXT_SP = 5f
++                const val SIZE_STEP = 0.92f
++        }
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslatePageTarget.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslatePageTarget.kt
+new file mode 100644
+index 0000000..0b6cc1e
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslatePageTarget.kt
+@@ -0,0 +1,98 @@
++package org.koitharu.kotatsu.translate.ui
++
++import android.graphics.Matrix
++import android.graphics.PointF
++import android.net.Uri
++import android.view.View
++import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
++import kotlinx.coroutines.flow.StateFlow
++import org.koitharu.kotatsu.reader.domain.erase.PageMask
++import org.koitharu.kotatsu.reader.ui.pager.ReaderPage
++import org.koitharu.kotatsu.reader.ui.pager.vm.PageState
++
++/**
++ * One page on screen, and the way between screen pixels and that page's source pixels, built for
++ * translations the way [org.koitharu.kotatsu.reader.ui.erase.ErasePageTarget] is built for erasing.
++ *
++ * A webtoon zoom scales the parent instead of the image, a page transformer may be moving the
++ * pager, and a page with something already hidden shows a shorter picture than its file, so the
++ * path is walked view by view rather than trusting any one view's position on screen.
++ */
++class TranslatePageTarget(
++        val page: ReaderPage,
++        val imageUri: Uri,
++        val view: SubsamplingScaleImageView,
++        region: android.graphics.Rect?,
++        private val mask: PageMask?,
++        private val pageState: StateFlow<PageState>,
++) {
++
++        private val offsetX = region?.left ?: 0
++        private val offsetY = region?.top ?: 0
++        private val point = FloatArray(2)
++        private val inverse = Matrix()
++
++        /** The page as downloaded, in its own pixels, ready for the OCR and the inpainting. */
++        val sourceWidth: Float
++                get() = view.sWidth
++
++        val sourceHeight: Float
++                get() = view.sHeight
++
++        fun screenToSource(rawX: Float, rawY: Float): PointF? {
++                point[0] = rawX
++                point[1] = rawY
++                screenToLocal(view)
++                val source = view.viewToSourceCoord(point[0], point[1]) ?: return null
++                source.offset(offsetX.toFloat(), offsetY.toFloat())
++                if (mask != null) {
++                        source.y = mask.toSource(source.y.toInt()).toFloat()
++                }
++                return source
++        }
++
++        fun sourceToScreen(sourceX: Float, sourceY: Float): PointF? {
++                val visibleY = mask?.toVisible(sourceY.toInt())?.toFloat() ?: sourceY
++                val local = view.sourceToViewCoord(sourceX - offsetX, visibleY - offsetY) ?: return null
++                point[0] = local.x
++                point[1] = local.y
++                localToScreen(view)
++                return PointF(point[0], point[1])
++        }
++
++        private fun screenToLocal(target: View) {
++                val parent = target.parent as? View
++                if (parent == null) {
++                        val location = IntArray(2)
++                        target.getLocationOnScreen(location)
++                        point[0] -= location[0]
++                        point[1] -= location[1]
++                        return
++                }
++                screenToLocal(parent)
++                point[0] += parent.scrollX - target.left
++                point[1] += parent.scrollY - target.top
++                val matrix = target.matrix
++                if (!matrix.isIdentity && matrix.invert(inverse)) {
++                        inverse.mapPoints(point)
++                }
++        }
++
++        private fun localToScreen(target: View) {
++                val parent = target.parent as? View
++                if (parent == null) {
++                        val location = IntArray(2)
++                        target.getLocationOnScreen(location)
++                        point[0] += location[0]
++                        point[1] += location[1]
++                        return
++                }
++                val matrix = target.matrix
++                if (!matrix.isIdentity) {
++                        matrix.mapPoints(point)
++                }
++                point[0] += target.left - parent.scrollX
++                point[1] += target.top - parent.scrollY
++                localToScreen(parent)
++        }
++}
+diff --git a/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslatePanelSheet.kt b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslatePanelSheet.kt
+new file mode 100644
+index 0000000..b9821f6
+--- /dev/null
++++ b/app/src/main/kotlin/org/koitharu/kotatsu/translate/ui/TranslatePanelSheet.kt
+@@ -0,0 +1,58 @@
++package org.koitharu.kotatsu.translate.ui
++
++import android.os.Bundle
++import android.view.LayoutInflater
++import android.view.ViewGroup
++import androidx.core.os.bundleOf
++import androidx.fragment.app.FragmentManager
++import org.koitharu.kotatsu.core.ui.sheet.BaseAdaptiveSheet
++import org.koitharu.kotatsu.databinding.ItemTranslateBlockBinding
++import org.koitharu.kotatsu.databinding.SheetTranslatePanelBinding
++
++/**
++ * The words of a page and what became of them, side by side: what the OCR read above, the
++ * translation below, block by block in the order they appear on the page.
++ */
++class TranslatePanelSheet : BaseAdaptiveSheet<SheetTranslatePanelBinding>() {
++
++        override fun onCreateViewBinding(
++                inflater: LayoutInflater,
++                container: ViewGroup?,
++        ): SheetTranslatePanelBinding = SheetTranslatePanelBinding.inflate(inflater, container, false)
++
++        override fun onViewBindingCreated(
++                binding: SheetTranslatePanelBinding,
++                savedInstanceState: Bundle?,
++        ) {
++                super.onViewBindingCreated(binding, savedInstanceState)
++                val originals = requireArguments().getStringArrayList(ARG_ORIGINALS).orEmpty()
++                val translations = requireArguments().getStringArrayList(ARG_TRANSLATIONS).orEmpty()
++                binding.layoutBlocks.removeAllViews()
++                val inflater = layoutInflater
++                for (index in originals.indices) {
++                        val row = ItemTranslateBlockBinding.inflate(inflater, binding.layoutBlocks, true)
++                        row.textViewOriginal.text = originals[index]
++                        row.textViewTranslation.text = translations.getOrNull(index).orEmpty()
++                }
++        }
++
++        companion object {
++
++                private const val ARG_ORIGINALS = "originals"
++                private const val ARG_TRANSLATIONS = "translations"
++                private const val TAG = "translate_panel"
++
++                fun show(fragmentManager: FragmentManager, blocks: List<TranslatedBlock>) {
++                        if (blocks.isEmpty()) {
++                                return
++                        }
++                        val sheet = TranslatePanelSheet().apply {
++                                arguments = bundleOf(
++                                        ARG_ORIGINALS to ArrayList(blocks.map { it.original }),
++                                        ARG_TRANSLATIONS to ArrayList(blocks.map { it.translation }),
++                                )
++                        }
++                        sheet.show(fragmentManager, TAG)
++                }
++        }
++}
+diff --git a/app/src/main/res/layout/activity_reader.xml b/app/src/main/res/layout/activity_reader.xml
+index 733b9bf..18e8d04 100644
+--- a/app/src/main/res/layout/activity_reader.xml
++++ b/app/src/main/res/layout/activity_reader.xml
+@@ -1,154 +1,161 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <androidx.coordinatorlayout.widget.CoordinatorLayout
+-	xmlns:android="http://schemas.android.com/apk/res/android"
+-	xmlns:app="http://schemas.android.com/apk/res-auto"
+-	xmlns:tools="http://schemas.android.com/tools"
+-	android:layout_width="match_parent"
+-	android:layout_height="match_parent">
+-
+-	<androidx.fragment.app.FragmentContainerView
+-		android:id="@+id/container"
+-		android:layout_width="match_parent"
+-		android:layout_height="match_parent"
+-		tools:background="@color/grey" />
+-
+-	<com.google.android.material.button.MaterialButton
+-		android:id="@+id/button_timer"
+-		style="?materialIconButtonOutlinedStyle"
+-		android:layout_width="wrap_content"
+-		android:layout_height="wrap_content"
+-		android:layout_gravity="bottom|end"
+-		android:layout_margin="16dp"
+-		app:backgroundTint="@color/bg_floating_button"
+-		app:icon="@drawable/ic_timelapse"
+-		app:layout_insetEdge="bottom" />
+-
+-	<org.koitharu.kotatsu.core.ui.widgets.ZoomControl
+-		android:id="@+id/zoomControl"
+-		android:layout_width="wrap_content"
+-		android:layout_height="wrap_content"
+-		android:layout_gravity="bottom|end"
+-		android:layout_margin="16dp"
+-		android:orientation="vertical"
+-		android:spacing="2dp"
+-		android:visibility="gone"
+-		app:layout_dodgeInsetEdges="bottom"
+-		tools:visibility="visible" />
+-
+-	<org.koitharu.kotatsu.reader.ui.ReaderInfoBarView
+-		android:id="@+id/infoBar"
+-		android:layout_width="match_parent"
+-		android:layout_height="wrap_content"
+-		android:layout_gravity="top"
+-		android:padding="6dp"
+-		android:textSize="12sp"
+-		android:visibility="gone"
+-		tools:visibility="visible" />
+-
+-	<org.koitharu.kotatsu.reader.ui.ScrollTimerControlView
+-		android:id="@+id/timerControl"
+-		android:layout_width="match_parent"
+-		android:layout_height="wrap_content"
+-		android:layout_gravity="bottom"
+-		android:layout_margin="@dimen/screen_padding"
+-		android:background="@drawable/bg_card"
+-		android:elevation="@dimen/m3_card_elevated_elevation"
+-		android:visibility="gone"
+-		app:layout_dodgeInsetEdges="bottom" />
+-
+-	<com.google.android.material.appbar.AppBarLayout
+-		android:id="@+id/appbar_top"
+-		android:layout_width="match_parent"
+-		android:layout_height="wrap_content"
+-		android:elevation="@dimen/m3_card_elevated_elevation"
+-		app:elevation="@dimen/m3_card_elevated_elevation"
+-		app:liftOnScroll="false">
+-
+-		<com.google.android.material.appbar.MaterialToolbar
+-			android:id="@id/toolbar"
+-			android:layout_width="match_parent"
+-			android:layout_height="wrap_content"
+-			android:elevation="@dimen/m3_card_elevated_elevation"
+-			app:elevation="@dimen/m3_card_elevated_elevation"
+-			app:popupTheme="@style/ThemeOverlay.Kotatsu"
+-			tools:menu="@menu/opt_reader" />
+-
+-	</com.google.android.material.appbar.AppBarLayout>
+-
+-	<com.google.android.material.dockedtoolbar.DockedToolbarLayout
+-		android:id="@+id/toolbar_docked"
+-		android:layout_width="match_parent"
+-		android:layout_height="wrap_content"
+-		android:layout_gravity="bottom"
+-		android:fitsSystemWindows="false"
+-		app:cardBackgroundColor="?colorSurfaceContainer"
+-		app:layout_insetEdge="bottom">
+-
+-		<org.koitharu.kotatsu.reader.ui.ReaderActionsView
+-			android:id="@+id/actionsView"
+-			android:layout_width="match_parent"
+-			android:layout_height="wrap_content"
+-			android:minHeight="?actionBarSize" />
+-
+-	</com.google.android.material.dockedtoolbar.DockedToolbarLayout>
+-
+-	<org.koitharu.kotatsu.reader.ui.ReaderToastView
+-		android:id="@+id/toastView"
+-		android:layout_width="wrap_content"
+-		android:layout_height="wrap_content"
+-		android:layout_gravity="bottom|center_horizontal"
+-		android:layout_marginBottom="20dp"
+-		android:background="@drawable/bg_reader_indicator"
+-		android:drawablePadding="6dp"
+-		android:elevation="1000dp"
+-		android:singleLine="true"
+-		android:textAppearance="?attr/textAppearanceBodySmall"
+-		android:theme="@style/ThemeOverlay.Material3.Dark"
+-		android:visibility="gone"
+-		app:layout_dodgeInsetEdges="bottom"
+-		tools:text="@string/loading_"
+-		tools:visibility="visible" />
+-
+-	<LinearLayout
+-		android:id="@+id/layout_loading"
+-		android:layout_width="wrap_content"
+-		android:layout_height="wrap_content"
+-		android:layout_gravity="center"
+-		android:background="@drawable/bg_card"
+-		android:backgroundTint="?colorSurfaceContainer"
+-		android:gravity="center_horizontal"
+-		android:orientation="vertical"
+-		android:outlineProvider="background"
+-		android:padding="@dimen/screen_padding">
+-
+-		<com.google.android.material.progressindicator.CircularProgressIndicator
+-			android:id="@+id/progressBar"
+-			android:layout_width="wrap_content"
+-			android:layout_height="wrap_content"
+-			android:indeterminate="true" />
+-
+-		<TextView
+-			android:id="@+id/textView_loading"
+-			android:layout_width="wrap_content"
+-			android:layout_height="wrap_content"
+-			android:layout_marginTop="10dp"
+-			android:text="@string/loading_"
+-			android:textAppearance="?attr/textAppearanceTitleMedium" />
+-
+-	</LinearLayout>
+-
+-	<org.koitharu.kotatsu.reader.ui.erase.EraseOverlayView
+-		android:id="@+id/eraseOverlay"
+-		android:layout_width="match_parent"
+-		android:layout_height="match_parent"
+-		android:elevation="1001dp"
+-		android:visibility="gone" />
+-
+-	<org.koitharu.kotatsu.reader.ui.erase.EraseTutorialView
+-		android:id="@+id/eraseTutorial"
+-		android:layout_width="match_parent"
+-		android:layout_height="match_parent"
+-		android:elevation="1002dp"
+-		android:visibility="gone" />
++        xmlns:android="http://schemas.android.com/apk/res/android"
++        xmlns:app="http://schemas.android.com/apk/res-auto"
++        xmlns:tools="http://schemas.android.com/tools"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent">
++
++        <androidx.fragment.app.FragmentContainerView
++                android:id="@+id/container"
++                android:layout_width="match_parent"
++                android:layout_height="match_parent"
++                tools:background="@color/grey" />
++
++        <com.google.android.material.button.MaterialButton
++                android:id="@+id/button_timer"
++                style="?materialIconButtonOutlinedStyle"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_gravity="bottom|end"
++                android:layout_margin="16dp"
++                app:backgroundTint="@color/bg_floating_button"
++                app:icon="@drawable/ic_timelapse"
++                app:layout_insetEdge="bottom" />
++
++        <org.koitharu.kotatsu.core.ui.widgets.ZoomControl
++                android:id="@+id/zoomControl"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_gravity="bottom|end"
++                android:layout_margin="16dp"
++                android:orientation="vertical"
++                android:spacing="2dp"
++                android:visibility="gone"
++                app:layout_dodgeInsetEdges="bottom"
++                tools:visibility="visible" />
++
++        <org.koitharu.kotatsu.reader.ui.ReaderInfoBarView
++                android:id="@+id/infoBar"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:layout_gravity="top"
++                android:padding="6dp"
++                android:textSize="12sp"
++                android:visibility="gone"
++                tools:visibility="visible" />
++
++        <org.koitharu.kotatsu.reader.ui.ScrollTimerControlView
++                android:id="@+id/timerControl"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:layout_gravity="bottom"
++                android:layout_margin="@dimen/screen_padding"
++                android:background="@drawable/bg_card"
++                android:elevation="@dimen/m3_card_elevated_elevation"
++                android:visibility="gone"
++                app:layout_dodgeInsetEdges="bottom" />
++
++        <com.google.android.material.appbar.AppBarLayout
++                android:id="@+id/appbar_top"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:elevation="@dimen/m3_card_elevated_elevation"
++                app:elevation="@dimen/m3_card_elevated_elevation"
++                app:liftOnScroll="false">
++
++                <com.google.android.material.appbar.MaterialToolbar
++                        android:id="@id/toolbar"
++                        android:layout_width="match_parent"
++                        android:layout_height="wrap_content"
++                        android:elevation="@dimen/m3_card_elevated_elevation"
++                        app:elevation="@dimen/m3_card_elevated_elevation"
++                        app:popupTheme="@style/ThemeOverlay.Kotatsu"
++                        tools:menu="@menu/opt_reader" />
++
++        </com.google.android.material.appbar.AppBarLayout>
++
++        <com.google.android.material.dockedtoolbar.DockedToolbarLayout
++                android:id="@+id/toolbar_docked"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:layout_gravity="bottom"
++                android:fitsSystemWindows="false"
++                app:cardBackgroundColor="?colorSurfaceContainer"
++                app:layout_insetEdge="bottom">
++
++                <org.koitharu.kotatsu.reader.ui.ReaderActionsView
++                        android:id="@+id/actionsView"
++                        android:layout_width="match_parent"
++                        android:layout_height="wrap_content"
++                        android:minHeight="?actionBarSize" />
++
++        </com.google.android.material.dockedtoolbar.DockedToolbarLayout>
++
++        <org.koitharu.kotatsu.reader.ui.ReaderToastView
++                android:id="@+id/toastView"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_gravity="bottom|center_horizontal"
++                android:layout_marginBottom="20dp"
++                android:background="@drawable/bg_reader_indicator"
++                android:drawablePadding="6dp"
++                android:elevation="1000dp"
++                android:singleLine="true"
++                android:textAppearance="?attr/textAppearanceBodySmall"
++                android:theme="@style/ThemeOverlay.Material3.Dark"
++                android:visibility="gone"
++                app:layout_dodgeInsetEdges="bottom"
++                tools:text="@string/loading_"
++                tools:visibility="visible" />
++
++        <LinearLayout
++                android:id="@+id/layout_loading"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_gravity="center"
++                android:background="@drawable/bg_card"
++                android:backgroundTint="?colorSurfaceContainer"
++                android:gravity="center_horizontal"
++                android:orientation="vertical"
++                android:outlineProvider="background"
++                android:padding="@dimen/screen_padding">
++
++                <com.google.android.material.progressindicator.CircularProgressIndicator
++                        android:id="@+id/progressBar"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:indeterminate="true" />
++
++                <TextView
++                        android:id="@+id/textView_loading"
++                        android:layout_width="wrap_content"
++                        android:layout_height="wrap_content"
++                        android:layout_marginTop="10dp"
++                        android:text="@string/loading_"
++                        android:textAppearance="?attr/textAppearanceTitleMedium" />
++
++        </LinearLayout>
++
++        <org.koitharu.kotatsu.reader.ui.erase.EraseOverlayView
++                android:id="@+id/eraseOverlay"
++                android:layout_width="match_parent"
++                android:layout_height="match_parent"
++                android:elevation="1001dp"
++                android:visibility="gone" />
++
++        <org.koitharu.kotatsu.translate.ui.TranslateOverlayView
++                android:id="@+id/translateOverlay"
++                android:layout_width="match_parent"
++                android:layout_height="match_parent"
++                android:elevation="1000dp"
++                android:visibility="gone" />
++
++        <org.koitharu.kotatsu.reader.ui.erase.EraseTutorialView
++                android:id="@+id/eraseTutorial"
++                android:layout_width="match_parent"
++                android:layout_height="match_parent"
++                android:elevation="1002dp"
++                android:visibility="gone" />
+ 
+ </androidx.coordinatorlayout.widget.CoordinatorLayout>
+diff --git a/app/src/main/res/layout/item_translate_block.xml b/app/src/main/res/layout/item_translate_block.xml
+new file mode 100644
+index 0000000..7e8c659
+--- /dev/null
++++ b/app/src/main/res/layout/item_translate_block.xml
+@@ -0,0 +1,24 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout
++	xmlns:android="http://schemas.android.com/apk/res/android"
++	android:layout_width="match_parent"
++	android:layout_height="wrap_content"
++	android:orientation="vertical"
++	android:paddingHorizontal="@dimen/margin_normal"
++	android:paddingTop="@dimen/margin_small">
++
++	<TextView
++		android:id="@+id/textView_original"
++		android:layout_width="match_parent"
++		android:layout_height="wrap_content"
++		android:textAppearance="?attr/textAppearanceBodySmall"
++		android:textColor="?android:textColorSecondary" />
++
++	<TextView
++		android:id="@+id/textView_translation"
++		android:layout_width="match_parent"
++		android:layout_height="wrap_content"
++		android:layout_marginTop="2dp"
++		android:textAppearance="?attr/textAppearanceBodyMedium" />
++
++</LinearLayout>
+diff --git a/app/src/main/res/layout/sheet_reader_config.xml b/app/src/main/res/layout/sheet_reader_config.xml
+index 9d80836..6414e03 100644
+--- a/app/src/main/res/layout/sheet_reader_config.xml
++++ b/app/src/main/res/layout/sheet_reader_config.xml
+@@ -41,6 +41,13 @@
+                 android:text="@string/bookmark_add"
+                 app:drawableStartCompat="@drawable/ic_bookmark" />
+ 
++            <org.koitharu.kotatsu.core.ui.widgets.ListItemTextView
++                android:id="@+id/button_translate"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:text="@string/translate_page"
++                app:drawableStartCompat="@drawable/ic_text_translate" />
++
+             <org.koitharu.kotatsu.core.ui.widgets.ListItemTextView
+                 android:id="@+id/button_image_server"
+                 android:layout_width="match_parent"
+diff --git a/app/src/main/res/layout/sheet_translate_panel.xml b/app/src/main/res/layout/sheet_translate_panel.xml
+new file mode 100644
+index 0000000..0c910d2
+--- /dev/null
++++ b/app/src/main/res/layout/sheet_translate_panel.xml
+@@ -0,0 +1,29 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout
++	xmlns:android="http://schemas.android.com/apk/res/android"
++	xmlns:app="http://schemas.android.com/apk/res-auto"
++	android:layout_width="match_parent"
++	android:layout_height="wrap_content"
++	android:orientation="vertical">
++
++	<org.koitharu.kotatsu.core.ui.sheet.AdaptiveSheetHeaderBar
++		android:id="@+id/headerBar"
++		android:layout_width="match_parent"
++		android:layout_height="wrap_content"
++		app:title="@string/translation" />
++
++	<androidx.core.widget.NestedScrollView
++		android:id="@+id/scrollView"
++		android:layout_width="match_parent"
++		android:layout_height="wrap_content"
++		android:clipToPadding="false">
++
++		<LinearLayout
++			android:id="@+id/layout_blocks"
++			android:layout_width="match_parent"
++			android:layout_height="wrap_content"
++			android:orientation="vertical"
++			android:paddingBottom="@dimen/margin_normal" />
++
++	</androidx.core.widget.NestedScrollView>
++</LinearLayout>
+diff --git a/app/src/main/res/menu/opt_reader.xml b/app/src/main/res/menu/opt_reader.xml
+index a366102..5662beb 100644
+--- a/app/src/main/res/menu/opt_reader.xml
++++ b/app/src/main/res/menu/opt_reader.xml
+@@ -1,19 +1,25 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <menu
+-	xmlns:android="http://schemas.android.com/apk/res/android"
+-	xmlns:app="http://schemas.android.com/apk/res-auto">
++        xmlns:android="http://schemas.android.com/apk/res/android"
++        xmlns:app="http://schemas.android.com/apk/res-auto">
+ 
+-	<item
+-		android:id="@+id/action_info"
+-		android:icon="@drawable/ic_info_outline"
+-		android:title="@string/details"
+-		android:visible="false"
+-		app:showAsAction="always" />
++        <item
++                android:id="@+id/action_info"
++                android:icon="@drawable/ic_info_outline"
++                android:title="@string/details"
++                android:visible="false"
++                app:showAsAction="always" />
+ 
+-	<item
+-		android:id="@+id/action_hidden_images"
+-		android:icon="@drawable/ic_eye_off"
+-		android:title="@string/hidden_images"
+-		app:showAsAction="never" />
++        <item
++                android:id="@+id/action_hidden_images"
++                android:icon="@drawable/ic_eye_off"
++                android:title="@string/hidden_images"
++                app:showAsAction="never" />
++
++        <item
++                android:id="@+id/action_translate"
++                android:icon="@drawable/ic_text_translate"
++                android:title="@string/translate_page"
++                app:showAsAction="never" />
+ 
+ </menu>
+diff --git a/app/src/main/res/values-fr/strings.xml b/app/src/main/res/values-fr/strings.xml
+index ba1c50f..55d1380 100644
+--- a/app/src/main/res/values-fr/strings.xml
++++ b/app/src/main/res/values-fr/strings.xml
+@@ -1273,4 +1273,34 @@
+         <item quantity="one">%1$d partie</item>
+         <item quantity="other">%1$d parties</item>
+     </plurals>
++
++    <string name="translate_page">Traduire la page</string>
++    <string name="translate_source_language">Langue du manga</string>
++    <string name="translate_target_language">Traduire vers</string>
++    <string name="translate_reading">Traduction dans le lecteur</string>
++    <string name="translate_ocr_engine">Lecture du texte (OCR)</string>
++    <string name="translate_ocr_mlkit">ML Kit (intégré, hors ligne)</string>
++    <string name="translate_ocr_onnx">Modèles Koharu (ONNX)</string>
++    <string name="translate_display_mode">Afficher la traduction</string>
++    <string name="translate_overlay">Sur la page</string>
++    <string name="translate_panel">Dans un panneau</string>
++    <string name="translate_both">Sur la page et dans un panneau</string>
++    <string name="translate_inpainting">Effacer le texte original</string>
++    <string name="translate_inpainting_summary">Remplit les zones de texte avec les couleurs autour avant d\'y dessiner la traduction.</string>
++    <string name="translate_auto">Traduire les pages automatiquement</string>
++    <string name="translate_auto_summary">Traduit chaque page dès son ouverture, sans demander.</string>
++    <string name="translate_cloud">Traduction en ligne</string>
++    <string name="translate_cloud_provider">Fournisseur</string>
++    <string name="translate_cloud_summary">Meilleure qualité que la traduction embarquée, mais le texte de la page est envoyé au fournisseur.</string>
++    <string name="translate_cloud_none">Aucun (hors ligne)</string>
++    <string name="translate_deepl_key">Clé API DeepL</string>
++    <string name="translate_google_key">Clé API Google Cloud Translation</string>
++    <string name="translate_not_ready">La page n\'est pas encore à l\'écran</string>
++    <string name="translate_progress_decoding">Décodage de la page…</string>
++    <string name="translate_progress_reading">Lecture du texte…</string>
++    <string name="translate_progress_translating">Traduction de %1$d zones…</string>
++    <string name="translate_progress_painting">Dessin de la traduction…</string>
++    <string name="translate_done">%1$d zones traduites</string>
++    <string name="translate_no_text">Aucun texte trouvé sur cette page</string>
++    <string name="translate_failed">Échec de la traduction</string>
+ </resources>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index b5e1af1..833b2ff 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -1637,4 +1637,34 @@ Optional — skip it and you appear as anon.</string>
+     <string name="text_reader_supertonic_unsupported_32bit">Read Aloud is not available on 32-bit devices.</string>
+     <string name="text_reader_autoscroll_pace_learning">Learning your book reading pace (%1$d of %2$d)… Using the speed above until ready.</string>
+     <string name="text_reader_autoscroll_pace_following">Following your book reading pace (separate from webtoons).</string>
++
++    <string name="translate_page">Translate page</string>
++    <string name="translate_source_language">Language of the manga</string>
++    <string name="translate_target_language">Translate into</string>
++    <string name="translate_reading">Translation in the reader</string>
++    <string name="translate_ocr_engine">Text reader (OCR)</string>
++    <string name="translate_ocr_mlkit">ML Kit (built-in, offline)</string>
++    <string name="translate_ocr_onnx">Koharu models (ONNX)</string>
++    <string name="translate_display_mode">Show the translation</string>
++    <string name="translate_overlay">Over the page</string>
++    <string name="translate_panel">In a panel</string>
++    <string name="translate_both">Over the page and in a panel</string>
++    <string name="translate_inpainting">Erase the original text</string>
++    <string name="translate_inpainting_summary">Fill the text areas with the colours around them before drawing the translation.</string>
++    <string name="translate_auto">Translate pages automatically</string>
++    <string name="translate_auto_summary">Translate every page as it opens, without asking.</string>
++    <string name="translate_cloud">Cloud translation</string>
++    <string name="translate_cloud_provider">Provider</string>
++    <string name="translate_cloud_summary">Better quality than on-device translation, at the cost of sending the page\'s words to the provider.</string>
++    <string name="translate_cloud_none">None (on-device)</string>
++    <string name="translate_deepl_key">DeepL API key</string>
++    <string name="translate_google_key">Google Cloud Translation API key</string>
++    <string name="translate_not_ready">The page is not on screen yet</string>
++    <string name="translate_progress_decoding">Decoding the page…</string>
++    <string name="translate_progress_reading">Reading the text…</string>
++    <string name="translate_progress_translating">Translating %1$d regions…</string>
++    <string name="translate_progress_painting">Drawing the translation…</string>
++    <string name="translate_done">%1$d regions translated</string>
++    <string name="translate_no_text">No text found on this page</string>
++    <string name="translate_failed">Translation failed</string>
+ </resources>
+diff --git a/app/src/main/res/values/translate_arrays.xml b/app/src/main/res/values/translate_arrays.xml
+new file mode 100644
+index 0000000..21ad001
+--- /dev/null
++++ b/app/src/main/res/values/translate_arrays.xml
+@@ -0,0 +1,100 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++
++	<string-array name="translate_source_languages">
++		<item>@string/translate_auto</item>
++		<item>日本語</item>
++		<item>한국어</item>
++		<item>中文</item>
++		<item>English</item>
++		<item>Français</item>
++	</string-array>
++
++	<string-array name="translate_source_language_values" translatable="false">
++		<item>auto</item>
++		<item>ja</item>
++		<item>ko</item>
++		<item>zh</item>
++		<item>en</item>
++		<item>fr</item>
++	</string-array>
++
++	<string-array name="translate_target_languages">
++		<item>English</item>
++		<item>Français</item>
++		<item>Español</item>
++		<item>Deutsch</item>
++		<item>Italiano</item>
++		<item>Português</item>
++		<item>Русский</item>
++		<item>Türkçe</item>
++		<item>Polski</item>
++		<item>Nederlands</item>
++		<item>العربية</item>
++		<item>हिन्दी</item>
++		<item>ไทย</item>
++		<item>Tiếng Việt</item>
++		<item>Bahasa Indonesia</item>
++		<item>日本語</item>
++		<item>한국어</item>
++		<item>中文</item>
++	</string-array>
++
++	<string-array name="translate_target_language_values" translatable="false">
++		<item>en</item>
++		<item>fr</item>
++		<item>es</item>
++		<item>de</item>
++		<item>it</item>
++		<item>pt</item>
++		<item>ru</item>
++		<item>tr</item>
++		<item>pl</item>
++		<item>nl</item>
++		<item>ar</item>
++		<item>hi</item>
++		<item>th</item>
++		<item>vi</item>
++		<item>id</item>
++		<item>ja</item>
++		<item>ko</item>
++		<item>zh</item>
++	</string-array>
++
++	<string-array name="translate_ocr_engines">
++		<item>@string/translate_auto</item>
++		<item>@string/translate_ocr_mlkit</item>
++		<item>@string/translate_ocr_onnx</item>
++	</string-array>
++
++	<string-array name="translate_ocr_engine_values" translatable="false">
++		<item>auto</item>
++		<item>ML_KIT</item>
++		<item>KOHARU_ONNX</item>
++	</string-array>
++
++	<string-array name="translate_display_modes">
++		<item>@string/translate_overlay</item>
++		<item>@string/translate_panel</item>
++		<item>@string/translate_both</item>
++	</string-array>
++
++	<string-array name="translate_display_mode_values" translatable="false">
++		<item>OVERLAY</item>
++		<item>PANEL</item>
++		<item>BOTH</item>
++	</string-array>
++
++	<string-array name="translate_cloud_providers">
++		<item>@string/translate_cloud_none</item>
++		<item>DeepL</item>
++		<item>Google Cloud Translation</item>
++	</string-array>
++
++	<string-array name="translate_cloud_provider_values" translatable="false">
++		<item>NONE</item>
++		<item>DEEPL</item>
++		<item>GOOGLE</item>
++	</string-array>
++
++</resources>
+diff --git a/app/src/main/res/xml/pref_root.xml b/app/src/main/res/xml/pref_root.xml
+index 9402645..5aec807 100644
+--- a/app/src/main/res/xml/pref_root.xml
++++ b/app/src/main/res/xml/pref_root.xml
+@@ -1,100 +1,106 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <PreferenceScreen
+-	xmlns:android="http://schemas.android.com/apk/res/android"
+-	xmlns:app="http://schemas.android.com/apk/res-auto">
+-	<PreferenceCategory android:title="@string/settings_group_reading">
+-
+-		<Preference
+-			android:icon="@drawable/ic_wrap"
+-			android:key="wrap"
+-			android:persistent="false"
+-			android:summary="@string/wrap_settings_summary"
+-			android:title="@string/wrap" />
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.ReaderSettingsFragment"
+-			android:icon="@drawable/ic_book_page"
+-			android:key="reader"
+-			android:title="@string/reader_settings" />
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.AppearanceSettingsFragment"
+-			android:icon="@drawable/ic_appearance"
+-			android:key="appearance"
+-			android:title="@string/appearance" />
+-
+-	</PreferenceCategory>
+-
+-	<PreferenceCategory android:title="@string/settings_group_finding">
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.sources.SourcesSettingsFragment"
+-			android:icon="@drawable/ic_manga_source"
+-			android:key="remote_sources"
+-			android:title="@string/remote_sources" />
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.SuggestionsSettingsFragment"
+-			android:icon="@drawable/ic_suggestion"
+-			android:key="suggestions"
+-			android:title="@string/suggestions" />
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.tracker.TrackerSettingsFragment"
+-			android:icon="@drawable/ic_feed"
+-			android:key="tracker"
+-			android:title="@string/new_chapters" />
+-
+-	</PreferenceCategory>
+-
+-	<PreferenceCategory android:title="@string/settings_group_data">
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.DownloadsSettingsFragment"
+-			android:icon="@drawable/ic_download"
+-			android:key="downloads"
+-			android:title="@string/downloads_and_storage" />
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.userdata.BackupsSettingsFragment"
+-			android:icon="@drawable/ic_backup_restore"
+-			android:key="userdata"
+-			android:title="@string/backup_restore" />
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.AccountsSettingsFragment"
+-			android:icon="@drawable/ic_user"
+-			android:key="accounts"
+-			android:title="@string/accounts_and_sync" />
+-
+-	</PreferenceCategory>
+-
+-	<PreferenceCategory android:title="@string/settings_group_app">
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.NotificationsSettingsFragment"
+-			android:icon="@drawable/ic_notification"
+-			android:key="notifications"
+-			android:title="@string/notifications" />
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.PrivacySettingsFragment"
+-			android:icon="@drawable/ic_data_privacy"
+-			android:key="privacy"
+-			android:title="@string/privacy_and_content" />
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.NetworkSettingsFragment"
+-			android:icon="@drawable/ic_web"
+-			android:key="network"
+-			android:title="@string/network" />
+-
+-		<PreferenceScreen
+-			android:fragment="org.koitharu.kotatsu.settings.about.AboutSettingsFragment"
+-			android:icon="@drawable/ic_info_outline"
+-			android:key="about"
+-			android:title="@string/about" />
+-
+-	</PreferenceCategory>
++        xmlns:android="http://schemas.android.com/apk/res/android"
++        xmlns:app="http://schemas.android.com/apk/res-auto">
++        <PreferenceCategory android:title="@string/settings_group_reading">
++
++                <Preference
++                        android:icon="@drawable/ic_wrap"
++                        android:key="wrap"
++                        android:persistent="false"
++                        android:summary="@string/wrap_settings_summary"
++                        android:title="@string/wrap" />
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.ReaderSettingsFragment"
++                        android:icon="@drawable/ic_book_page"
++                        android:key="reader"
++                        android:title="@string/reader_settings" />
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.translate.TranslateSettingsFragment"
++                        android:icon="@drawable/ic_text_translate"
++                        android:key="translate"
++                        android:title="@string/translation" />
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.AppearanceSettingsFragment"
++                        android:icon="@drawable/ic_appearance"
++                        android:key="appearance"
++                        android:title="@string/appearance" />
++
++        </PreferenceCategory>
++
++        <PreferenceCategory android:title="@string/settings_group_finding">
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.sources.SourcesSettingsFragment"
++                        android:icon="@drawable/ic_manga_source"
++                        android:key="remote_sources"
++                        android:title="@string/remote_sources" />
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.SuggestionsSettingsFragment"
++                        android:icon="@drawable/ic_suggestion"
++                        android:key="suggestions"
++                        android:title="@string/suggestions" />
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.tracker.TrackerSettingsFragment"
++                        android:icon="@drawable/ic_feed"
++                        android:key="tracker"
++                        android:title="@string/new_chapters" />
++
++        </PreferenceCategory>
++
++        <PreferenceCategory android:title="@string/settings_group_data">
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.DownloadsSettingsFragment"
++                        android:icon="@drawable/ic_download"
++                        android:key="downloads"
++                        android:title="@string/downloads_and_storage" />
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.userdata.BackupsSettingsFragment"
++                        android:icon="@drawable/ic_backup_restore"
++                        android:key="userdata"
++                        android:title="@string/backup_restore" />
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.AccountsSettingsFragment"
++                        android:icon="@drawable/ic_user"
++                        android:key="accounts"
++                        android:title="@string/accounts_and_sync" />
++
++        </PreferenceCategory>
++
++        <PreferenceCategory android:title="@string/settings_group_app">
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.NotificationsSettingsFragment"
++                        android:icon="@drawable/ic_notification"
++                        android:key="notifications"
++                        android:title="@string/notifications" />
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.PrivacySettingsFragment"
++                        android:icon="@drawable/ic_data_privacy"
++                        android:key="privacy"
++                        android:title="@string/privacy_and_content" />
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.NetworkSettingsFragment"
++                        android:icon="@drawable/ic_web"
++                        android:key="network"
++                        android:title="@string/network" />
++
++                <PreferenceScreen
++                        android:fragment="org.koitharu.kotatsu.settings.about.AboutSettingsFragment"
++                        android:icon="@drawable/ic_info_outline"
++                        android:key="about"
++                        android:title="@string/about" />
++
++        </PreferenceCategory>
+ 
+ </PreferenceScreen>
+diff --git a/app/src/main/res/xml/pref_translate.xml b/app/src/main/res/xml/pref_translate.xml
+new file mode 100644
+index 0000000..b834e5a
+--- /dev/null
++++ b/app/src/main/res/xml/pref_translate.xml
+@@ -0,0 +1,76 @@
++<?xml version="1.0" encoding="utf-8"?>
++<PreferenceScreen
++        xmlns:android="http://schemas.android.com/apk/res/android"
++        xmlns:app="http://schemas.android.com/apk/res-auto">
++
++        <ListPreference
++                android:defaultValue="auto"
++                android:entries="@array/translate_source_languages"
++                android:entryValues="@array/translate_source_language_values"
++                android:key="translate_source_language"
++                android:title="@string/translate_source_language"
++                app:icon="@drawable/ic_language"
++                app:useSimpleSummaryProvider="true" />
++
++        <ListPreference
++                android:defaultValue="en"
++                android:entries="@array/translate_target_languages"
++                android:entryValues="@array/translate_target_language_values"
++                android:key="translate_target_language"
++                android:title="@string/translate_target_language"
++                app:icon="@drawable/ic_text_translate"
++                app:useSimpleSummaryProvider="true" />
++
++        <PreferenceCategory android:title="@string/translate_reading">
++
++                <ListPreference
++                        android:defaultValue="auto"
++                        android:entries="@array/translate_ocr_engines"
++                        android:entryValues="@array/translate_ocr_engine_values"
++                        android:key="translate_ocr_engine"
++                        android:title="@string/translate_ocr_engine"
++                        app:useSimpleSummaryProvider="true" />
++
++                <ListPreference
++                        android:defaultValue="overlay"
++                        android:entries="@array/translate_display_modes"
++                        android:entryValues="@array/translate_display_mode_values"
++                        android:key="translate_display_mode"
++                        android:title="@string/translate_display_mode"
++                        app:useSimpleSummaryProvider="true" />
++
++                <SwitchPreferenceCompat
++                        android:defaultValue="true"
++                        android:key="translate_inpainting"
++                        android:summary="@string/translate_inpainting_summary"
++                        android:title="@string/translate_inpainting" />
++
++                <SwitchPreferenceCompat
++                        android:defaultValue="false"
++                        android:key="translate_auto"
++                        android:summary="@string/translate_auto_summary"
++                        android:title="@string/translate_auto" />
++
++        </PreferenceCategory>
++
++        <PreferenceCategory android:title="@string/translate_cloud">
++
++                <ListPreference
++                        android:defaultValue="none"
++                        android:entries="@array/translate_cloud_providers"
++                        android:entryValues="@array/translate_cloud_provider_values"
++                        android:key="translate_cloud_provider"
++                        android:summary="@string/translate_cloud_summary"
++                        android:title="@string/translate_cloud_provider" />
++
++                <EditTextPreference
++                        android:key="translate_deepl_key"
++                        android:title="@string/translate_deepl_key" />
++
++                <EditTextPreference
++                        android:key="translate_google_key"
++                        android:title="@string/translate_google_key" />
++
++        </PreferenceCategory>
++
++</PreferenceScreen>
+diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
+index 525a4e1..7b65c03 100644
+--- a/gradle/libs.versions.toml
++++ b/gradle/libs.versions.toml
+@@ -6,6 +6,9 @@ appcompat = "1.7.1"
+ avifDecoder = "1.3.0.841110fd"
+ biometric = "1.4.0-alpha04"
+ coil = "3.4.0"
++# ML Kit OCR + on-device translation, bundled variants (models inside the APK, no Play Services needed)
++mlkitTextRecognition = "16.0.1"
++mlkitTranslate = "17.0.3"
+ collections = "1.5.0"
+ composeBom = "2024.12.01"
+ # https://github.com/google/conscrypt/issues/1268
+@@ -31,7 +34,6 @@ kotlin = "2.2.10"
+ ksp = "2.2.10-2.0.2"
+ leakcanary = "3.0-alpha-8"
+ lifecycle = "2.9.4"
+-markwon = "4.6.2"
+ material = "1.14.0"
+ moshi = "1.15.2"
+ okhttp = "5.3.2"
+@@ -119,6 +121,11 @@ lifecycle-service = { module = "androidx.lifecycle:lifecycle-service", version.r
+ lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+ markwon = { module = "io.noties.markwon:core", version.ref = "markwon" }
+ material = { module = "com.google.android.material:material", version.ref = "material" }
++mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "mlkitTextRecognition" }
++mlkit-text-recognition-japanese = { module = "com.google.mlkit:text-recognition-japanese", version.ref = "mlkitTextRecognition" }
++mlkit-text-recognition-korean = { module = "com.google.mlkit:text-recognition-korean", version.ref = "mlkitTextRecognition" }
++mlkit-text-recognition-chinese = { module = "com.google.mlkit:text-recognition-chinese", version.ref = "mlkitTextRecognition" }
++mlkit-translate = { module = "com.google.mlkit:translate", version.ref = "mlkitTranslate" }
+ moshi-kotlin = { module = "com.squareup.moshi:moshi-kotlin", version.ref = "moshi" }
+ okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
+ okhttp-dnsoverhttps = { module = "com.squareup.okhttp3:okhttp-dnsoverhttps", version.ref = "okhttp" }
