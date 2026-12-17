@@ -14,6 +14,7 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
@@ -37,6 +38,7 @@ private const val SLIDER_MIN = 0.000001f
 private const val SLIDER_MAX = 0.97f
 private const val INTERACTION_SKIP_MS = 2_000L
 private const val NOT_RESUMED_RECHECK_MS = 500L
+private const val FRAME_INTERVAL_HEADROOM_FACTOR = 0.87f
 
 /**
  * Autoscroll. Continuous readers (webtoon) are moved once per display frame; paged readers are not
@@ -56,8 +58,12 @@ class ScrollTimer @AssistedInject constructor(
 	private val frameMath = AutoscrollFrameMath()
 	private val frameCallback = Choreographer.FrameCallback { onFrame(it) }
 	private var pagedJob: Job? = null
+	private var resumeJob: Job? = null
 	private var frameCallbackPosted = false
 	private var lastFrameNanos = 0L
+	private var pendingElapsedNanos = 0L
+	private var lastReportedMoving = false
+	private var lastReportedTargetHz = -1f
 	private var speed = 0f
 	private var sliderVelocity = 0f
 	private var isPaced = false
@@ -75,6 +81,12 @@ class ScrollTimer @AssistedInject constructor(
 
 	var pageSwitchDelay: Long = 100L
 		private set
+
+	/** Notifies the reader refresh-rate controller when smooth pixel autoscroll starts, changes tier, or stops. */
+	var onAutoscrollRateChanged: ((moving: Boolean, velocityPxPerSec: Float) -> Unit)? = null
+
+	/** Supplies the display-aligned target Hz (e.g. 24/30/40/60 Hz, or 0 for peak) for the current velocity. */
+	var targetHzProvider: ((velocityPxPerSec: Float) -> Float)? = null
 
 	val isActive: StateFlow<Boolean>
 		get() = isRunning
@@ -99,7 +111,13 @@ class ScrollTimer @AssistedInject constructor(
 					Lifecycle.Event.ON_START,
 					Lifecycle.Event.ON_STOP -> restart()
 
-					Lifecycle.Event.ON_RESUME,
+					Lifecycle.Event.ON_RESUME -> {
+						pokes.trySend(Unit)
+						if (!isPaged && shouldRun() && !frameCallbackPosted && !isTouchDown) {
+							scheduleFrameResume()
+						}
+					}
+
 					Lifecycle.Event.ON_PAUSE -> pokes.trySend(Unit)
 
 					else -> Unit
@@ -124,12 +142,17 @@ class ScrollTimer @AssistedInject constructor(
 	fun onUserInteraction() {
 		resumeAt = SystemClock.elapsedRealtime() + INTERACTION_SKIP_MS
 		pokes.trySend(Unit)
+		if (!isPaged && shouldRun() && !frameCallbackPosted && !isTouchDown) {
+			scheduleFrameResume()
+		}
 	}
 
 	fun onTouchEvent(event: MotionEvent) {
 		when (event.actionMasked) {
 			MotionEvent.ACTION_DOWN -> {
 				isTouchDown = true
+				resumeJob?.cancel()
+				resumeJob = null
 				pokes.trySend(Unit)
 			}
 
@@ -138,6 +161,9 @@ class ScrollTimer @AssistedInject constructor(
 				isTouchDown = false
 				resumeAt = SystemClock.elapsedRealtime() + INTERACTION_SKIP_MS
 				pokes.trySend(Unit)
+				if (!isPaged && shouldRun() && !frameCallbackPosted) {
+					scheduleFrameResume()
+				}
 			}
 		}
 	}
@@ -203,11 +229,15 @@ class ScrollTimer @AssistedInject constructor(
 		refreshLearned()
 		choreographer.removeFrameCallback(frameCallback)
 		frameCallbackPosted = false
+		resumeJob?.cancel()
+		resumeJob = null
 		pagedJob?.cancel()
 		pagedJob = null
 		resumeAt = 0L
 		frameMath.reset()
 		lastFrameNanos = 0L
+		pendingElapsedNanos = 0L
+		notifyAutoscrollState(moving = false, velocity = 0f)
 		if (!shouldRun()) {
 			return
 		}
@@ -220,8 +250,33 @@ class ScrollTimer @AssistedInject constructor(
 
 	private fun postFrame() {
 		if (!frameCallbackPosted) {
+			resumeJob?.cancel()
+			resumeJob = null
 			frameCallbackPosted = true
 			choreographer.postFrameCallback(frameCallback)
+		}
+	}
+
+	private fun scheduleFrameResume() {
+		resumeJob?.cancel()
+		if (!shouldRun() || isPaged || isTouchDown) {
+			resumeJob = null
+			return
+		}
+		resumeJob = coroutineScope.launch {
+			while (isActive && shouldRun() && !isPaged && !isTouchDown) {
+				val remaining = resumeAt - SystemClock.elapsedRealtime()
+				if (remaining > 0L) {
+					delay(remaining)
+				} else if (!listener.isReaderResumed()) {
+					delay(NOT_RESUMED_RECHECK_MS)
+				} else {
+					lastFrameNanos = 0L
+					frameMath.reset()
+					postFrame()
+					return@launch
+				}
+			}
 		}
 	}
 
@@ -230,20 +285,61 @@ class ScrollTimer @AssistedInject constructor(
 		if (!shouldRun() || isPaged) {
 			return
 		}
-		val elapsed = if (lastFrameNanos == 0L) 0L else frameTimeNanos - lastFrameNanos
-		lastFrameNanos = frameTimeNanos
 		val moving = listener.isReaderResumed() && !isPaused()
-		frameMath.velocity = currentVelocity()
-		val pixels = frameMath.step(elapsed, moving)
+		if (!moving) {
+			// Stop ticking at display refresh rate (e.g. 120 Hz) while paused or obscured so
+			// LTPO displays can drop refresh rate and the UI thread stays idle.
+			lastFrameNanos = 0L
+			pendingElapsedNanos = 0L
+			frameMath.reset()
+			notifyAutoscrollState(moving = false, velocity = 0f)
+			if (!isTouchDown) {
+				scheduleFrameResume()
+			}
+			return
+		}
+		val rawElapsed = if (lastFrameNanos == 0L) 0L else frameTimeNanos - lastFrameNanos
+		lastFrameNanos = frameTimeNanos
+		val velocity = currentVelocity()
+		val targetHz = targetHzProvider?.invoke(velocity)
+			?: ReaderRefreshRateController.selectAutoscrollHz(velocity, 120f)
+		notifyAutoscrollState(moving = true, velocity = velocity, targetHz = targetHz)
+		val elapsed = if (targetHz > 0f) {
+			// Pace autoscroll at the selected integer VSYNC divisor (e.g. 24/30/40/60 Hz) even if
+			// the display runs higher, avoiding empty 0-pixel wakes on slow reading crawls.
+			val minIntervalNanos = ((1_000_000_000.0 / targetHz) * FRAME_INTERVAL_HEADROOM_FACTOR).toLong()
+			val total = pendingElapsedNanos + rawElapsed
+			if (total in 1L until minIntervalNanos) {
+				pendingElapsedNanos = total
+				postFrame()
+				return
+			}
+			pendingElapsedNanos = 0L
+			total
+		} else {
+			pendingElapsedNanos = 0L
+			rawElapsed
+		}
+		frameMath.velocity = velocity
+		val pixels = frameMath.step(elapsed, true)
 		// With no speed on the slider and only a paged pace learned, nothing is scrolled, so ask if this is a paged reader
 		val probe = pixels == 0 && frameMath.velocity == 0f && learnedPagedMs != null
 		if ((pixels != 0 || probe) && !listener.scrollBy(pixels, false)) {
 			// Nothing scrolls by pixels in this mode: pages are turned instead
 			isPaged = true
+			notifyAutoscrollState(moving = false, velocity = 0f, targetHz = 0f)
 			startPaged()
 			return
 		}
 		postFrame()
+	}
+
+	private fun notifyAutoscrollState(moving: Boolean, velocity: Float, targetHz: Float = 0f) {
+		if (moving != lastReportedMoving || (moving && targetHz != lastReportedTargetHz)) {
+			lastReportedMoving = moving
+			lastReportedTargetHz = targetHz
+			onAutoscrollRateChanged?.invoke(moving, velocity)
+		}
 	}
 
 	private fun startPaged() {

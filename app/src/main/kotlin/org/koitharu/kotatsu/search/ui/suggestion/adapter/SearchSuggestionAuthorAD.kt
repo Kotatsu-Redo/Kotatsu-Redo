@@ -22,6 +22,6 @@ fun searchSuggestionAuthorAD(
 	binding.root.setOnClickListener(viewClickListener)
 
 	bind {
-		binding.root.text = item.name
+		binding.root.text = item.name.replace(Regex("\\s+"), " ").trim()
 	}
 }

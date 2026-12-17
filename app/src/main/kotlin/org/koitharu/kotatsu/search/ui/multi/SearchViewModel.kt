@@ -11,9 +11,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
@@ -43,10 +41,11 @@ import org.koitharu.kotatsu.list.ui.model.ListModel
 import org.koitharu.kotatsu.list.ui.model.LoadingFooter
 import org.koitharu.kotatsu.list.ui.model.LoadingState
 import org.koitharu.kotatsu.parsers.model.Manga
-import org.koitharu.kotatsu.parsers.model.MangaSource
-import org.koitharu.kotatsu.parsers.model.MangaState
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
+import org.koitharu.kotatsu.parsers.model.MangaSource
+import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
+import org.koitharu.kotatsu.search.domain.SearchContentFilter
 import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.search.domain.SearchV2Helper
 import org.koitharu.kotatsu.sourcescore.domain.SourceRanker
@@ -74,11 +73,17 @@ class SearchViewModel @Inject constructor(
 	val query = savedStateHandle.get<String>(AppRouter.KEY_QUERY).orEmpty()
 	val kind = savedStateHandle.get<SearchKind>(AppRouter.KEY_KIND) ?: SearchKind.SIMPLE
 
+	val contentFilter = MutableStateFlow(
+		SearchContentFilter.fromName(savedStateHandle.get<String>(AppRouter.KEY_CONTENT_FILTER)),
+	)
+
+	val availableContentFilters: List<SearchContentFilter>
+		get() = SearchContentFilter.available(sourcesRepository.allMangaSources.mapToSet { it.contentType })
+
 	private var includeDisabledSources = MutableStateFlow(false)
 	private var pinnedOnly = MutableStateFlow(false)
 	private var hideEmpty = MutableStateFlow(false)
-	private val _selectedStates = MutableStateFlow<Set<MangaState>>(emptySet())
-	val selectedStates: StateFlow<Set<MangaState>> = _selectedStates.asStateFlow()
+	private val runState = MutableStateFlow(SearchRunState())
 	private val results = MutableStateFlow<List<SearchResultsListModel>>(emptyList())
 
 	/**
@@ -87,23 +92,21 @@ class SearchViewModel @Inject constructor(
 	 * down the page. Filled in before a sweep starts, so every result finds its entry.
 	 */
 	private val displayRanks = java.util.concurrent.ConcurrentHashMap<String, DisplayRank>()
-	private val sweptSources = java.util.concurrent.CopyOnWriteArrayList<MangaSource>()
 
 	private var searchJob: Job? = null
-	private var stateRefreshJob: Job? = null
 
 	val list: StateFlow<List<ListModel>> = combine(
 		results,
-		isLoading.dropWhile { !it },
+		runState,
 		includeDisabledSources,
 		hideEmpty,
-		_selectedStates,
-	) { list, loading, includeDisabled, hideEmptyVal, states ->
-		val stateFiltered = filterResultsByStates(list, states)
+		pinnedOnly,
+	) { list, state, includeDisabled, hideEmptyVal, pinnedOnlyVal ->
+		val loading = state.isLoading
 		val filteredList = if (hideEmptyVal) {
-			stateFiltered.filter { it.list.isNotEmpty() }
+			list.filter { it.list.isNotEmpty() }
 		} else {
-			stateFiltered
+			list
 		}.sortedForDisplay()
 		when {
 			filteredList.isEmpty() -> listOf(
@@ -113,7 +116,7 @@ class SearchViewModel @Inject constructor(
 						icon = R.drawable.ic_empty_common,
 						textPrimary = R.string.nothing_found,
 						textSecondary = R.string.text_search_holder_secondary,
-						actionStringRes = 0,
+						actionStringRes = if (includeDisabled || pinnedOnlyVal) 0 else R.string.search_disabled_sources,
 					)
 				},
 			)
@@ -142,13 +145,7 @@ class SearchViewModel @Inject constructor(
 	}
 
 	fun retry() {
-		searchJob?.cancel()
-		stateRefreshJob?.cancel()
-		results.value = emptyList()
-		displayRanks.clear()
-		sweptSources.clear()
-		includeDisabledSources.value = false
-		doSearch()
+		doSearch(reset = true)
 	}
 
 	fun setPinnedOnly(value: Boolean) {
@@ -162,40 +159,10 @@ class SearchViewModel @Inject constructor(
 		hideEmpty.value = value
 	}
 
-	fun toggleState(state: MangaState) {
-		val updated = _selectedStates.updateAndGet { current ->
-			if (state in current) current - state else current + state
-		}
-		refreshFilterCapableSources(updated)
-	}
-
-	private fun <T> MutableStateFlow<T>.updateAndGet(transform: (T) -> T): T {
-		while (true) {
-			val prev = value
-			val next = transform(prev)
-			if (compareAndSet(prev, next)) return next
-		}
-	}
-
-	private fun refreshFilterCapableSources(states: Set<MangaState>) {
-		val sourcesSnapshot = sweptSources.toList()
-		if (sourcesSnapshot.isEmpty()) return
-		val prevRefresh = stateRefreshJob
-		stateRefreshJob = launchLoadingJob(Dispatchers.Default) {
-			prevRefresh?.cancelAndJoin()
-			val capable = sourcesSnapshot.filter { source ->
-				runCatchingCancellable { searchHelperFactory.create(source).supportsStateFilter(kind) }.getOrDefault(false)
-			}
-			if (capable.isEmpty()) return@launchLoadingJob
-			val semaphore = Semaphore(MAX_PARALLELISM)
-			capable.map { source ->
-				launch {
-					semaphore.withPermit {
-						val fresh = searchSource(source, states)
-						replaceSourceResult(source, fresh)
-					}
-				}
-			}.joinAll()
+	fun setContentFilter(value: SearchContentFilter) {
+		if (contentFilter.value != value) {
+			contentFilter.value = value
+			retry()
 		}
 	}
 
@@ -203,57 +170,87 @@ class SearchViewModel @Inject constructor(
 		if (includeDisabledSources.value) {
 			return
 		}
+		val activeFilter = contentFilter.value
 		val prevJob = searchJob
-		searchJob = launchLoadingJob(Dispatchers.Default) {
+		runState.update { it.beginSearch() }
+		val job = launchLoadingJob(Dispatchers.Default) {
 			includeDisabledSources.value = true
 			prevJob?.join()
-			val states = _selectedStates.value
 			val sources = if (pinnedOnly.value) {
 				emptyList()
 			} else {
-				sourcesRepository.getDisabledSources().toList().rankedForSweep(batch = 1)
+				sourcesRepository.getDisabledSources()
+					.filter { activeFilter.matchesSource(it) }
+					.rankedForSweep(batch = 1)
 			}
-			sweptSources.addAll(sources)
 			val semaphore = Semaphore(MAX_PARALLELISM)
 			sources.map { source ->
 				launch {
 					semaphore.withPermit {
-						appendResult(searchSource(source, states))
+						appendResult(searchSource(source))
 					}
 				}
 			}.joinAll()
 		}
+		job.invokeOnCompletion { runState.update { it.finishSearch() } }
+		searchJob = job
 	}
 
-	private fun doSearch() {
+	private fun doSearch(reset: Boolean = false) {
+		val activeFilter = contentFilter.value
 		val prevJob = searchJob
-		searchJob = launchLoadingJob(Dispatchers.Default) {
+		runState.update { it.beginSearch() }
+		if (reset) {
+			results.value = emptyList()
+			displayRanks.clear()
+			includeDisabledSources.value = false
+		}
+		prevJob?.cancel()
+		val job = launchLoadingJob(Dispatchers.Default) {
 			prevJob?.cancelAndJoin()
-			val states = _selectedStates.value
-			appendResult(searchHistory())
-			appendResult(searchFavorites())
-			appendResult(searchLocal())
-			val sources = getPresetSourcesOrDefault().rankedForSweep(batch = 0)
-			sweptSources.addAll(sources)
+			if (reset) {
+				results.value = emptyList()
+				displayRanks.clear()
+				includeDisabledSources.value = false
+			}
+			appendResult(searchHistory(activeFilter))
+			appendResult(searchFavorites(activeFilter))
+			appendResult(searchLocal(activeFilter))
+			val enabledSources = getPresetSourcesOrDefault()
+				.filter { activeFilter.matchesSource(it) }
+			val selection = resolveSearchSources(
+				filter = activeFilter,
+				pinnedOnly = pinnedOnly.value,
+				enabledSources = enabledSources,
+				fallbackSources = {
+					val skipNsfw = settings.isNsfwContentDisabled
+					sourcesRepository.allMangaSources.filter { source ->
+						activeFilter.matchesSource(source) && (!skipNsfw || !source.isNsfw())
+					}
+				},
+			)
+			if (selection.usedDisabledFallback) {
+				includeDisabledSources.value = true
+			}
+			val sources = selection.sources.rankedForSweep(batch = if (selection.usedDisabledFallback) 1 else 0)
 			val semaphore = Semaphore(MAX_PARALLELISM)
 			sources.map { source ->
 				launch {
 					semaphore.withPermit {
-						appendResult(searchSource(source, states))
+						appendResult(searchSource(source))
 					}
 				}
 			}.joinAll()
 		}
+		job.invokeOnCompletion { runState.update { it.finishSearch() } }
+		searchJob = job
 	}
 
 	// impl
 
-	private suspend fun searchSource(
-		source: MangaSource,
-		states: Set<MangaState> = _selectedStates.value,
-	): SearchResultsListModel? = runCatchingCancellable {
+	private suspend fun searchSource(source: MangaSource): SearchResultsListModel? = runCatchingCancellable {
 		val searchHelper = searchHelperFactory.create(source)
-		searchHelper(query, kind, states)
+		searchHelper(query, kind)
 	}.fold(
 		onSuccess = { result ->
 			if (result == null || result.manga.isEmpty()) {
@@ -292,8 +289,8 @@ class SearchViewModel @Inject constructor(
 		},
 	)
 
-	private suspend fun searchHistory(): SearchResultsListModel? = runCatchingCancellable {
-		historyRepository.search(query, kind, Int.MAX_VALUE)
+	private suspend fun searchHistory(filter: SearchContentFilter): SearchResultsListModel? = runCatchingCancellable {
+		historyRepository.search(query, kind, Int.MAX_VALUE).filter { filter.matchesManga(it) }
 	}.fold(
 		onSuccess = { result ->
 			if (result.isNotEmpty()) {
@@ -321,8 +318,8 @@ class SearchViewModel @Inject constructor(
 		},
 	)
 
-	private suspend fun searchFavorites(): SearchResultsListModel? = runCatchingCancellable {
-		favouritesRepository.search(query, kind, Int.MAX_VALUE)
+	private suspend fun searchFavorites(filter: SearchContentFilter): SearchResultsListModel? = runCatchingCancellable {
+		favouritesRepository.search(query, kind, Int.MAX_VALUE).filter { filter.matchesManga(it) }
 	}.fold(
 		onSuccess = { result ->
 			if (result.isNotEmpty()) {
@@ -354,22 +351,23 @@ class SearchViewModel @Inject constructor(
 		},
 	)
 
-	private suspend fun searchLocal(): SearchResultsListModel? = runCatchingCancellable {
+	private suspend fun searchLocal(filter: SearchContentFilter): SearchResultsListModel? = runCatchingCancellable {
 		searchHelperFactory.create(LocalMangaSource).invoke(query, kind)
 	}.fold(
 		onSuccess = { result ->
-			if (!result?.manga.isNullOrEmpty()) {
+			val filtered = result?.manga?.filter { filter.matchesManga(it) }.orEmpty()
+			if (filtered.isNotEmpty()) {
 				SearchResultsListModel(
 					titleResId = 0,
 					source = LocalMangaSource,
 					list = mangaListMapper.toListModelList(
-						manga = result.manga,
+						manga = filtered,
 						mode = ListMode.GRID,
 						flags = MangaListMapper.NO_SAVED,
 					),
 					error = null,
-					listFilter = result.listFilter,
-					sortOrder = result.sortOrder,
+					listFilter = result?.listFilter,
+					sortOrder = result?.sortOrder,
 				)
 			} else {
 				null
@@ -390,13 +388,6 @@ class SearchViewModel @Inject constructor(
 	private fun appendResult(item: SearchResultsListModel?) {
 		if (item != null) {
 			results.append(item)
-		}
-	}
-
-	private fun replaceSourceResult(source: MangaSource, item: SearchResultsListModel?) {
-		results.update { current ->
-			val without = current.filterNot { it.titleResId == 0 && it.source == source }
-			if (item != null) without + item else without
 		}
 	}
 
@@ -471,37 +462,42 @@ class SearchViewModel @Inject constructor(
 			sourcesRepository.getEnabledSources()
 		}
 	}
+}
 
-	companion object {
-		val FILTERABLE_STATES: List<MangaState> = listOf(
-			MangaState.ONGOING,
-			MangaState.FINISHED,
-			MangaState.PAUSED,
-			MangaState.ABANDONED,
-			MangaState.UPCOMING,
-		)
+internal data class SearchRunState(
+	val started: Boolean = false,
+	val activeCount: Int = 0,
+) {
 
-		internal fun filterResultsByStates(
-			rows: List<SearchResultsListModel>,
-			states: Set<MangaState>,
-		): List<SearchResultsListModel> {
-			if (states.isEmpty()) return rows
-			return rows.mapNotNull { row ->
-				if (row.error != null && row.list.isEmpty()) {
-					return@mapNotNull null
-				}
-				val serverApplied = row.listFilter?.states.orEmpty()
-				val isServerFiltered = serverApplied.isNotEmpty() && serverApplied == states
-				val filteredItems = row.list.filter { item ->
-					val st = item.manga.state
-					if (isServerFiltered) {
-						st == null || st in states
-					} else {
-						st in states
-					}
-				}
-				if (filteredItems.isEmpty()) null else row.copy(list = filteredItems)
-			}
+	val isLoading: Boolean
+		get() = !started || activeCount > 0
+
+	fun beginSearch(): SearchRunState = copy(started = true, activeCount = activeCount + 1)
+
+	fun finishSearch(): SearchRunState = copy(activeCount = (activeCount - 1).coerceAtLeast(0))
+}
+
+internal data class SearchSourceSelection(
+	val sources: List<MangaSource>,
+	val usedDisabledFallback: Boolean,
+)
+
+/**
+ * When the user narrows global search to a specific content type (e.g. Books or Novels) and has no
+ * enabled sources of that type, sweep the matching disabled sources automatically instead of
+ * returning an instant empty screen.
+ */
+internal inline fun resolveSearchSources(
+	filter: SearchContentFilter,
+	pinnedOnly: Boolean,
+	enabledSources: List<MangaSource>,
+	fallbackSources: () -> List<MangaSource>,
+): SearchSourceSelection {
+	if (enabledSources.isEmpty() && filter != SearchContentFilter.ALL && !pinnedOnly) {
+		val fallback = fallbackSources()
+		if (fallback.isNotEmpty()) {
+			return SearchSourceSelection(sources = fallback, usedDisabledFallback = true)
 		}
 	}
+	return SearchSourceSelection(sources = enabledSources, usedDisabledFallback = false)
 }

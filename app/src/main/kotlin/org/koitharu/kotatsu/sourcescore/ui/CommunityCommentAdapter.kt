@@ -1,9 +1,13 @@
 package org.koitharu.kotatsu.sourcescore.ui
 
+import android.animation.ValueAnimator
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.TextViewCompat
@@ -14,6 +18,8 @@ import androidx.recyclerview.widget.RecyclerView
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.databinding.ItemCommunityCommentBinding
 import org.koitharu.kotatsu.sourcescore.data.CommentDto
+import org.koitharu.kotatsu.sourcescore.ui.avatar.AvatarCodec
+import org.koitharu.kotatsu.sourcescore.ui.avatar.AvatarDrawableCache
 import java.time.Instant
 import java.time.format.DateTimeParseException
 
@@ -32,6 +38,7 @@ interface CommentActions {
 
 class CommunityCommentAdapter(
 	private val actions: CommentActions,
+	private val ownAvatarProvider: () -> String? = { null },
 ) : ListAdapter<CommentDto, CommunityCommentAdapter.Holder>(DIFF) {
 
 	/**
@@ -42,6 +49,18 @@ class CommunityCommentAdapter(
 	 * and reloading the thread should.
 	 */
 	private val revealed = mutableSetOf<String>()
+	private var highlightedCommentId: String? = null
+
+	/** Briefly outlines [commentId] when jumped to from notifications or My comments. */
+	fun highlightComment(commentId: String) {
+		val previous = highlightedCommentId
+		highlightedCommentId = commentId
+		currentList.forEachIndexed { index, item ->
+			if (item.id == previous || item.id == commentId) {
+				notifyItemChanged(index)
+			}
+		}
+	}
 
 	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(
 		ItemCommunityCommentBinding.inflate(LayoutInflater.from(parent.context), parent, false),
@@ -98,30 +117,28 @@ class CommunityCommentAdapter(
 			}
 
 			binding.textViewAuthor.text = comment.author
-			// Views are reused, so this has to be undone for everybody else too
-			val hasCrown = comment.isSupporter && !comment.deleted
-			binding.textViewAuthor.setCompoundDrawablesRelativeWithIntrinsicBounds(
-				0,
-				0,
-				if (hasCrown) R.drawable.ic_crown else 0,
-				0,
-			)
-			binding.textViewAuthor.contentDescription = if (hasCrown) {
-				context.getString(R.string.community_supporter_author, comment.author)
-			} else {
-				null
-			}
+			binding.textViewAuthor.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, 0, 0)
+			binding.textViewAuthor.contentDescription = null
 			binding.textViewTime.text = relativeTime(comment.createdAt)
 
 			if (comment.deleted) {
 				// The tombstone holds its place so the replies under it still make sense, and says
 				// nothing else at all.
+				binding.imageViewAvatar.isVisible = false
+				binding.imageViewAvatar.setImageDrawable(null)
 				binding.textViewBody.setText(R.string.community_comment_deleted)
 				binding.textViewBody.isEnabled = false
 				binding.textViewAuthor.setText(R.string.community_comment_deleted_author)
 				binding.groupActions.isVisible = false
 				return
 			}
+
+			val rawAvatar = comment.effectiveAvatar ?: if (comment.isMine) ownAvatarProvider() else null
+			val avatarSpec = AvatarCodec.decodeOrFallback(rawAvatar, comment.author)
+			binding.imageViewAvatar.isVisible = true
+			binding.imageViewAvatar.setImageDrawable(
+				AvatarDrawableCache.getDrawable(context, avatarSpec, sizeDp = 32),
+			)
 
 			bindBody(comment, onContainer)
 			binding.groupActions.isVisible = true
@@ -146,6 +163,50 @@ class CommunityCommentAdapter(
 			binding.buttonReply.setOnClickListener { actions.onReply(comment) }
 			binding.buttonEdit.setOnClickListener { actions.onEdit(comment) }
 			binding.buttonDelete.setOnClickListener { actions.onDelete(comment) }
+
+			if (highlightedCommentId == comment.id) {
+				highlightedCommentId = null
+				animateFocusOutline(binding.root, isReply)
+			} else {
+				binding.root.foreground = null
+			}
+		}
+
+		private fun animateFocusOutline(target: android.view.View, isReply: Boolean) {
+			val density = target.resources.displayMetrics.density
+			val strokePx = (2f * density).toInt().coerceAtLeast(1)
+			val big = 20f * density
+			val small = 6f * density
+			val primary = MaterialColors.getColor(target, androidx.appcompat.R.attr.colorPrimary)
+			val isRtl = target.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL
+			val radii = if (isReply) {
+				if (isRtl) {
+					floatArrayOf(big, big, small, small, big, big, big, big)
+				} else {
+					floatArrayOf(small, small, big, big, big, big, big, big)
+				}
+			} else {
+				floatArrayOf(big, big, big, big, big, big, big, big)
+			}
+			val outline = GradientDrawable().apply {
+				shape = GradientDrawable.RECTANGLE
+				setColor(Color.TRANSPARENT)
+				cornerRadii = radii
+				setStroke(strokePx, primary)
+			}
+			target.foreground = outline
+			ValueAnimator.ofInt(220, 0).apply {
+				duration = 1200L
+				addUpdateListener { anim ->
+					val alpha = anim.animatedValue as Int
+					if (alpha <= 0) {
+						if (target.foreground === outline) target.foreground = null
+					} else {
+						outline.setStroke(strokePx, ColorUtils.setAlphaComponent(primary, alpha))
+					}
+				}
+				start()
+			}
 		}
 
 		private fun tintVote(button: TextView, chosen: Boolean) {

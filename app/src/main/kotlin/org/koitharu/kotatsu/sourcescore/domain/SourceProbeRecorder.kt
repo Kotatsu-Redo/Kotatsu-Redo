@@ -2,7 +2,6 @@ package org.koitharu.kotatsu.sourcescore.domain
 
 import android.content.Context
 import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +9,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.core.exceptions.CloudFlareException
 import org.koitharu.kotatsu.core.model.unwrap
+import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.model.MangaSource
@@ -134,15 +134,13 @@ class SourceProbeRecorder @Inject constructor(
 	}
 
 	/**
-	 * Android's own verdict that the active network reaches the internet. Read directly rather than
-	 * through NetworkState, which only checks that a network exists and can be forced online by the
-	 * "disable offline check" setting - neither of which says whether a failure was the source's fault.
+	 * Android's own verdict that the active network (and, when a VPN is active, an underlying
+	 * non-VPN transport) reaches the internet. Bypasses the "disable connectivity check" setting,
+	 * which says nothing about whether a failure was the source's fault.
 	 */
 	private fun isNetworkValidated(): Boolean = runCatching {
 		val manager = context.getSystemService(ConnectivityManager::class.java) ?: return@runCatching true
-		val network = manager.activeNetwork ?: return@runCatching false
-		manager.getNetworkCapabilities(network)
-			?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+		NetworkState.hasValidatedInternet(manager)
 	}.getOrDefault(true) // If the check itself fails, fall back to counting as before.
 
 	companion object {

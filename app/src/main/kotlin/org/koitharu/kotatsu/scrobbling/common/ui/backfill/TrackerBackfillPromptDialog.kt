@@ -343,14 +343,13 @@ private fun TrackerPill(service: ScrobblerService?, ink: Color, modifier: Modifi
 }
 
 /**
- * The header's centrepiece: the number of unlinked series, large and tabular on a marigold pill that
- * pops off the cobalt, with what it counts written right under it. The planner stops at
- * [TrackerBackfillPlanner.MAX_BACKFILL_ITEMS], so a full batch reads "120+" rather than an exact total.
+ * The header's centrepiece: the exact number of unlinked series, large and tabular on a marigold pill
+ * that pops off the cobalt, with what it counts written right under it.
  */
 @Composable
 private fun UnlinkedHero(count: Int, ink: Color) {
 	val sun = WrapHue.MARIGOLD
-	val shown = if (count >= TrackerBackfillPlanner.MAX_BACKFILL_ITEMS) "$count+" else count.toString()
+	val shown = count.toString()
 	Column(
 		// Read as one phrase by screen readers: "120 unlinked series ready".
 		Modifier

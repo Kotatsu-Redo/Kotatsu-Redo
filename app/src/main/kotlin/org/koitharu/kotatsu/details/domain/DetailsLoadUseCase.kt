@@ -18,10 +18,12 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.runInterruptible
 import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.nav.MangaIntent
+import org.koitharu.kotatsu.core.network.OfflineInterceptor
 import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.parser.CachingMangaRepository
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.parser.MangaRepository
+import org.koitharu.kotatsu.core.parser.ParserMangaRepository
 import org.koitharu.kotatsu.core.parser.bundle.ParsersUpdater
 import org.koitharu.kotatsu.core.ui.model.MangaOverride
 import org.koitharu.kotatsu.core.util.ext.sanitize
@@ -34,6 +36,7 @@ import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import org.koitharu.kotatsu.parsers.util.recoverNotNull
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
+import java.net.UnknownHostException
 import javax.inject.Inject
 
 class DetailsLoadUseCase @Inject constructor(
@@ -128,6 +131,29 @@ class DetailsLoadUseCase @Inject constructor(
         override: MangaOverride?,
         force: Boolean
     ) = coroutineScope {
+        val repository = mangaRepositoryFactory.create(manga.source)
+        val isPrivateHost = (repository as? ParserMangaRepository)?.domain
+            ?.let(OfflineInterceptor::isLocalOrPrivateHost) == true
+        if (!force && !isPrivateHost && !networkState.isOnline()) {
+            val localManga = localMangaRepository.findSavedManga(manga, withDetails = true)
+            val cachedDetails = (repository as? CachingMangaRepository)?.peekDetails(manga)
+            val baseManga = cachedDetails ?: manga
+            val hasChapters = !baseManga.chapters.isNullOrEmpty() || !localManga?.manga?.chapters.isNullOrEmpty()
+            emit(
+                MangaDetails(
+                    manga = baseManga,
+                    localManga = localManga,
+                    override = override,
+                    description = (baseManga.description ?: localManga?.manga?.description)
+                        ?.parseAsHtml(withImages = false),
+                    isLoaded = hasChapters,
+                ),
+            )
+            if (!hasChapters) {
+                throw UnknownHostException("No internet connection")
+            }
+            return@coroutineScope
+        }
         val remoteDeferred = async {
             getDetails(manga, force)
         }

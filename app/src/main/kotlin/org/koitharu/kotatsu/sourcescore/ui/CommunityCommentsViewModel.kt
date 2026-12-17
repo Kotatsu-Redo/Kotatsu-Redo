@@ -12,12 +12,17 @@ import org.koitharu.kotatsu.sourcescore.data.CommentDto
 import org.koitharu.kotatsu.sourcescore.data.CommentRulesDto
 import org.koitharu.kotatsu.sourcescore.data.CommunityApi
 import org.koitharu.kotatsu.sourcescore.data.CommunityApiException
+import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
+import org.koitharu.kotatsu.sourcescore.domain.CommunityCommentHistoryRepository
 import org.koitharu.kotatsu.sourcescore.domain.CommunityWorkResolver
 import java.time.Instant
 import javax.inject.Inject
 
 /** What the sheet is being asked to do, so the send button can say so and refuse to double-fire. */
 enum class ComposeMode { NEW, REPLY, EDIT }
+
+/** Optional initial action when opening a thread from a history card. */
+enum class InitialCommentAction { VIEW, REPLY, EDIT }
 
 data class ComposeTarget(
 	val mode: ComposeMode = ComposeMode.NEW,
@@ -39,6 +44,8 @@ data class CommentRejection(val error: ApiErrorDto)
 class CommunityCommentsViewModel @Inject constructor(
 	private val api: CommunityApi,
 	private val resolver: CommunityWorkResolver,
+	private val historyRepository: CommunityCommentHistoryRepository,
+	private val settings: CommunitySettings,
 ) : ViewModel() {
 
 	val comments = MutableLiveData<List<CommentDto>>(emptyList())
@@ -54,17 +61,26 @@ class CommunityCommentsViewModel @Inject constructor(
 	/** Set once and cleared when shown: a rejection must not re-appear on every rotation. */
 	val rejection = MutableLiveData<CommentRejection?>()
 	val loadFailed = MutableLiveData(false)
+	/** Set once when a focused comment could not be found even after paging through the thread. */
+	val targetNotFound = MutableLiveData(false)
 
 	private var workId: String? = null
 	private var chapterId: Long? = null
+	private var chapterLabel: String? = null
 	private var sort: String = SORT_TOP
 	private var inFlight: Job? = null
 
-	fun start(workId: String, chapterId: Long?) {
+	fun start(
+		workId: String,
+		chapterId: Long?,
+		focusCommentId: String? = null,
+		chapterLabel: String? = null,
+	) {
 		if (this.workId == workId && this.chapterId == chapterId && comments.value?.isNotEmpty() == true) return
 		this.workId = workId
 		this.chapterId = chapterId
-		reload()
+		this.chapterLabel = chapterLabel
+		reload(focusCommentId = focusCommentId)
 	}
 
 	fun setSort(value: String) {
@@ -75,25 +91,109 @@ class CommunityCommentsViewModel @Inject constructor(
 
 	fun currentSort(): String = sort
 
-	fun reload() {
+	fun reload(focusCommentId: String? = null) {
 		val id = workId ?: return
 		inFlight?.cancel()
 		inFlight = viewModelScope.launch {
 			isLoading.value = true
 			loadFailed.value = false
+			targetNotFound.value = false
+			val scopeBefore = settings.accountScope()
 			runCatchingCancellable {
-				withCanonicalWork(id) { canonical -> api.fetchComments(canonical, chapterId, sort) }
+				fetchPagesUntilTarget(id, focusCommentId)
 			}
-				.onSuccess { page ->
-					comments.value = page.comments.threadOrdered()
-					total.value = page.total
-					otherLanguages.value = page.byLanguage
-					rules.value = page.rules
+				.onSuccess { fetched ->
+					val ordered = fetched.comments.threadOrdered()
+					comments.value = ordered
+					total.value = fetched.total
+					otherLanguages.value = fetched.byLanguage
+					rules.value = fetched.rules
+					if (focusCommentId != null && ordered.none { it.id == focusCommentId }) {
+						targetNotFound.value = true
+					}
+					val currentScope = settings.accountScope()
+					if (currentScope != null && (scopeBefore == null || scopeBefore == currentScope)) {
+						val effectiveWorkId = workId ?: id
+						runCatchingCancellable {
+							historyRepository.reconcileThread(
+								workId = effectiveWorkId,
+								chapterId = chapterId,
+								comments = ordered,
+								chapterLabel = chapterLabel,
+								scopeOverride = currentScope,
+							)
+						}
+					}
 				}
 				.onFailure { loadFailed.value = true }
 			isLoading.value = false
 		}
 	}
+
+	fun markReplyRead(commentId: String) {
+		viewModelScope.launch {
+			runCatchingCancellable { historyRepository.markReplyRead(commentId) }
+		}
+	}
+
+	fun consumeTargetNotFound() {
+		targetNotFound.value = false
+	}
+
+	private suspend fun fetchPagesUntilTarget(
+		id: String,
+		focusCommentId: String?,
+	): FetchedThread {
+		val accumulated = LinkedHashMap<String, CommentDto>()
+		var offset = 0
+		var firstPage: org.koitharu.kotatsu.sourcescore.data.CommentPageDto? = null
+		var pagesLoaded = 0
+
+		while (pagesLoaded < MAX_FOCUS_PAGES) {
+			val page = withCanonicalWork(id) { canonical ->
+				api.fetchComments(
+					workId = canonical,
+					chapterId = chapterId,
+					sort = sort,
+					limit = PAGE_LIMIT,
+					offset = offset,
+				)
+			}
+			if (firstPage == null) {
+				firstPage = page
+			}
+			var addedAny = false
+			for (comment in page.comments) {
+				if (accumulated.putIfAbsent(comment.id, comment) == null) {
+					addedAny = true
+				}
+			}
+			pagesLoaded++
+			if (focusCommentId == null || accumulated.containsKey(focusCommentId)) {
+				break
+			}
+			val rootCount = page.comments.count { it.parentId == null }
+			if (!addedAny || rootCount < PAGE_LIMIT || offset + PAGE_LIMIT >= page.total) {
+				break
+			}
+			offset += PAGE_LIMIT
+		}
+
+		val meta = checkNotNull(firstPage)
+		return FetchedThread(
+			comments = accumulated.values.toList(),
+			total = meta.total,
+			byLanguage = meta.byLanguage,
+			rules = meta.rules,
+		)
+	}
+
+	private data class FetchedThread(
+		val comments: List<CommentDto>,
+		val total: Int,
+		val byLanguage: Map<String, Int>,
+		val rules: CommentRulesDto,
+	)
 
 	fun replyTo(comment: CommentDto) {
 		compose.value = ComposeTarget(ComposeMode.REPLY, comment)
@@ -118,6 +218,7 @@ class CommunityCommentsViewModel @Inject constructor(
 		if (isSending.value == true) return false
 		isSending.value = true
 		try {
+			val scopeBefore = settings.accountScope()
 			val result = runCatchingCancellable {
 				if (target.isEditing) {
 					api.editComment(requireNotNull(target.comment).id, body)
@@ -133,7 +234,7 @@ class CommunityCommentsViewModel @Inject constructor(
 					}
 				}
 			}
-			result.onFailure { error ->
+			val saved = result.getOrElse { error ->
 				// Logged because a rejection the user never sees is indistinguishable from the send
 				// button doing nothing, and that is what a lost exception looks like from outside.
 				android.util.Log.w(
@@ -143,8 +244,31 @@ class CommunityCommentsViewModel @Inject constructor(
 				if (error is CommunityApiException) rejection.value = CommentRejection(error.error)
 				return false
 			}
+			val effectiveWorkId = workId ?: id
+			val currentScope = settings.accountScope()
+			if (currentScope != null && (scopeBefore == null || scopeBefore == currentScope)) {
+				runCatchingCancellable {
+					if (target.isEditing) {
+						historyRepository.recordEditedComment(
+							comment = saved,
+							workIdHint = effectiveWorkId,
+							chapterIdHint = chapterId,
+							chapterLabel = chapterLabel,
+							scopeOverride = currentScope,
+						)
+					} else {
+						historyRepository.recordPostedComment(
+							workId = effectiveWorkId,
+							chapterId = chapterId,
+							comment = saved,
+							chapterLabel = chapterLabel,
+							scopeOverride = currentScope,
+						)
+					}
+				}
+			}
 			compose.value = ComposeTarget()
-			reload()
+			reload(focusCommentId = saved.id)
 			return true
 		} finally {
 			isSending.value = false
@@ -164,13 +288,16 @@ class CommunityCommentsViewModel @Inject constructor(
 			// Withdrawing sends 0; the server restores whatever vote this one replaced.
 			val next = if (current == value) 0 else value
 			runCatchingCancellable { api.voteComment(comment.id, next) }
-				.onSuccess { updated -> replace(updated) }
+				.onSuccess { updated ->
+					replace(updated)
+					runCatchingCancellable { historyRepository.recordVotedComment(updated) }
+				}
 		}
 	}
 
 	fun delete(comment: CommentDto) {
 		viewModelScope.launch {
-			runCatchingCancellable { api.deleteComment(comment.id) }.onSuccess { reload() }
+			runCatchingCancellable { historyRepository.deleteComment(comment.id) }.onSuccess { reload() }
 		}
 	}
 
@@ -200,6 +327,8 @@ class CommunityCommentsViewModel @Inject constructor(
 	companion object {
 		const val SORT_TOP = "top"
 		const val SORT_NEW = "new"
+		private const val PAGE_LIMIT = 25
+		private const val MAX_FOCUS_PAGES = 20
 	}
 }
 

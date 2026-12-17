@@ -9,6 +9,7 @@ import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.list.domain.ListFilterOption
 import org.koitharu.kotatsu.list.domain.MangaListQuickFilter
 import org.koitharu.kotatsu.parsers.model.ContentType
+import org.koitharu.kotatsu.parsers.model.MangaState
 
 class FavoritesListQuickFilter @AssistedInject constructor(
 	@Assisted private val categoryId: Long,
@@ -27,16 +28,19 @@ class FavoritesListQuickFilter @AssistedInject constructor(
 			add(ListFilterOption.Macro.NEW_CHAPTERS)
 		}
 		add(ListFilterOption.Macro.COMPLETED)
+		add(ListFilterOption.State(MangaState.ONGOING))
+		add(ListFilterOption.State(MangaState.FINISHED))
+		val presentStates = repository.findStates(categoryId)
+		for (state in EXTRA_STATES) {
+			if (state in presentStates) {
+				add(ListFilterOption.State(state))
+			}
+		}
 		add(ListFilterOption.ContentType(ContentType.MANGA))
 		add(ListFilterOption.ContentType(ContentType.MANHWA))
 		add(ListFilterOption.ContentType(ContentType.MANHUA))
-		// Only when there are some: most libraries have no novels, and the chips would just be noise
-		val present = repository.findContentTypes(categoryId)
-		for (type in TEXT_TYPES) {
-			if (type in present) {
-				add(ListFilterOption.ContentType(type))
-			}
-		}
+		add(ListFilterOption.ContentType(ContentType.NOVEL))
+		BOOK_CONTENT_TYPE?.let { add(ListFilterOption.ContentType(it)) }
 		val popularTags = repository.findPopularTagTitles(categoryId, 3)
 		if (popularTags.isNotEmpty()) {
 			add(ListFilterOption.Genres)
@@ -51,7 +55,7 @@ class FavoritesListQuickFilter @AssistedInject constructor(
 
 	private companion object {
 
-		val TEXT_TYPES = listOfNotNull(ContentType.NOVEL, BOOK_CONTENT_TYPE)
+		val EXTRA_STATES = listOf(MangaState.PAUSED, MangaState.ABANDONED, MangaState.UPCOMING)
 	}
 
 	@AssistedFactory

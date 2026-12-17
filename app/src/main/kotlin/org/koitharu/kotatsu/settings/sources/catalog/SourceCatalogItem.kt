@@ -23,10 +23,11 @@ sealed interface SourceCatalogItem : ListModel {
 		@DrawableRes val icon: Int,
 		@StringRes val title: Int,
 		@StringRes val text: Int,
+		@StringRes val actionResId: Int = 0,
 	) : SourceCatalogItem {
 
 		override fun areItemsTheSame(other: ListModel): Boolean {
-			return other is Hint && other.title == title
+			return other is Hint && other.title == title && other.actionResId == actionResId
 		}
 	}
 }

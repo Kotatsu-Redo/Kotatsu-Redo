@@ -56,6 +56,7 @@ class CommunityReplyNotifier @Inject constructor(
 	@ApplicationContext private val context: Context,
 	private val settings: CommunitySettings,
 	private val api: CommunityApi,
+	private val historyRepository: CommunityCommentHistoryRepository,
 ) {
 
 	private val isWatching = AtomicBoolean(false)
@@ -116,9 +117,24 @@ class CommunityReplyNotifier @Inject constructor(
 	}
 
 	private suspend fun poll() {
+		val scopeBefore = settings.accountScope()
 		val response = runCatchingCancellable { api.fetchNotifications(settings.replyCursor) }
 			.onFailure { Log.d(TAG, "Reply poll failed", it) }
 			.getOrNull() ?: return
+
+		val scopeAfter = settings.accountScope()
+		if (!settings.isEnabled || (scopeBefore != null && scopeBefore != scopeAfter)) {
+			return
+		}
+
+		// Persist every reply before advancing the cursor — even when Android notification
+		// permission is denied — and never advance the cursor if the local write fails.
+		if (response.replies.isNotEmpty()) {
+			val saved = runCatchingCancellable {
+				historyRepository.recordReceivedReplies(response.replies, scopeOverride = scopeAfter)
+			}.onFailure { Log.w(TAG, "Failed to save received replies", it) }.isSuccess
+			if (!saved) return
+		}
 
 		// Advanced even when there is nothing to show, so a quiet week does not re-ask for a month of
 		// history on every launch.

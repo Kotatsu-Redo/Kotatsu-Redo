@@ -364,10 +364,8 @@ private fun UnifiedConnectedTrackersStrip(
 					verticalAlignment = Alignment.CenterVertically,
 					horizontalArrangement = Arrangement.spacedBy(6.dp),
 				) {
-					Icon(
-						painter = painterResource(svc.iconResId),
-						contentDescription = null,
-						tint = Color.Unspecified,
+					TrackerServiceIcon(
+						service = svc,
 						modifier = Modifier.size(15.dp),
 					)
 					Text(

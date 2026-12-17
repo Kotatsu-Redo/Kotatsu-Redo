@@ -15,6 +15,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.os.AppShortcutManager
 import org.koitharu.kotatsu.core.prefs.AppSettings
+import org.koitharu.kotatsu.core.prefs.CoverBackgroundStyle
 import org.koitharu.kotatsu.core.prefs.ListMode
 import org.koitharu.kotatsu.core.prefs.ProgressIndicatorMode
 import org.koitharu.kotatsu.core.prefs.SearchSuggestionType
@@ -49,6 +50,13 @@ class AppearanceSettingsFragment :
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.pref_appearance)
         findPreference<SliderPreference>(AppSettings.KEY_GRID_SIZE)?.summaryProvider = PercentSummaryProvider()
+        findPreference<SliderPreference>(AppSettings.KEY_COVER_BG_BLUR)?.summaryProvider = PercentSummaryProvider()
+        findPreference<SliderPreference>(AppSettings.KEY_COVER_BG_BRIGHTNESS)?.summaryProvider = PercentSummaryProvider()
+        findPreference<ListPreference>(AppSettings.KEY_COVER_BG_STYLE)?.run {
+            entryValues = CoverBackgroundStyle.entries.names()
+            setDefaultValueCompat(CoverBackgroundStyle.BALANCED_BLEED.name)
+        }
+        updateCoverBackgroundDependencies()
         findPreference<ListPreference>(AppSettings.KEY_LIST_MODE)?.run {
             entryValues = ListMode.entries.names()
             setDefaultValueCompat(ListMode.GRID.name)
@@ -114,6 +122,10 @@ class AppearanceSettingsFragment :
             AppSettings.KEY_NAV_MAIN -> {
                 bindNavSummary()
             }
+
+            AppSettings.KEY_COVER_BG_STYLE -> {
+                updateCoverBackgroundDependencies()
+            }
         }
     }
 
@@ -149,5 +161,15 @@ class AppearanceSettingsFragment :
         pref.summary = settings.mainNavItems.joinToString {
             getString(it.title)
         }
+    }
+
+    private fun updateCoverBackgroundDependencies() {
+        val style = settings.coverBackgroundStyle
+        val isEnabled = style != CoverBackgroundStyle.OFF
+        val supportsBottomBleed = style == CoverBackgroundStyle.BALANCED_BLEED ||
+            style == CoverBackgroundStyle.FRAMED_GLOW
+        findPreference<Preference>(AppSettings.KEY_COVER_BG_BLUR)?.isEnabled = isEnabled
+        findPreference<Preference>(AppSettings.KEY_COVER_BG_BRIGHTNESS)?.isEnabled = isEnabled
+        findPreference<Preference>(AppSettings.KEY_COVER_BG_BOTTOM_BLEED)?.isEnabled = supportsBottomBleed
     }
 }

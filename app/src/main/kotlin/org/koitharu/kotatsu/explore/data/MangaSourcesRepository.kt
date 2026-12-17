@@ -23,6 +23,7 @@ import org.koitharu.kotatsu.core.LocalizedAppContext
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.db.dao.MangaSourcesDao
 import org.koitharu.kotatsu.core.db.entity.MangaSourceEntity
+import org.koitharu.kotatsu.core.model.ContentTypeQueryMatcher
 import org.koitharu.kotatsu.core.model.MangaSourceInfo
 import org.koitharu.kotatsu.core.model.getTitle
 import org.koitharu.kotatsu.core.model.isNsfw
@@ -139,8 +140,15 @@ class MangaSourcesRepository @Inject constructor(
 			sources.retainAll { it.contentType in types }
 		}
 		if (!query.isNullOrEmpty()) {
+			val matchedTypes = ContentTypeQueryMatcher.match(
+				query = query,
+				context = context,
+				skipNsfw = settings.isNsfwContentDisabled,
+			)
 			sources.retainAll {
-				it.getTitle(context).contains(query, ignoreCase = true) || it.name.contains(query, ignoreCase = true)
+				it.getTitle(context).contains(query, ignoreCase = true) ||
+					it.name.contains(query, ignoreCase = true) ||
+					it.contentType in matchedTypes
 			}
 		}
 		return sources

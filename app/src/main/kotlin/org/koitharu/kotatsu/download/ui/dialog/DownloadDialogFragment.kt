@@ -33,8 +33,8 @@ import org.koitharu.kotatsu.core.util.ext.parentView
 import org.koitharu.kotatsu.core.util.ext.showOrHide
 import org.koitharu.kotatsu.databinding.DialogDownloadBinding
 import org.koitharu.kotatsu.main.ui.owners.BottomNavOwner
-import org.koitharu.kotatsu.parsers.util.format
 import org.koitharu.kotatsu.settings.storage.DirectoryModel
+import java.text.NumberFormat
 
 @AndroidEntryPoint
 class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), View.OnClickListener {
@@ -278,13 +278,13 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 	private fun showFirstChaptersCountSelection(v: View) {
 		val option = viewModel.chaptersSelectOptions.value.firstChapters ?: return
 		val menu = PopupMenu(v.context, v)
+		val formatter = NumberFormat.getIntegerInstance()
 		chaptersCount(option.maxAvailableCount).forEach { i ->
-			menu.menu.add(i.format())
+			menu.menu.add(Menu.NONE, i, Menu.NONE, formatter.format(i))
 		}
 		menu.setOnMenuItemClickListener {
-			viewModel.setFirstChaptersCount(
-				it.title?.toString()?.toIntOrNull() ?: return@setOnMenuItemClickListener false,
-			)
+			if (it.itemId <= 0) return@setOnMenuItemClickListener false
+			viewModel.setFirstChaptersCount(it.itemId)
 			true
 		}
 		menu.show()
@@ -293,33 +293,22 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 	private fun showUnreadChaptersCountSelection(v: View) {
 		val option = viewModel.chaptersSelectOptions.value.unreadChapters ?: return
 		val menu = PopupMenu(v.context, v)
+		val formatter = NumberFormat.getIntegerInstance()
 		chaptersCount(option.maxAvailableCount).forEach { i ->
-			menu.menu.add(i.format())
+			menu.menu.add(Menu.NONE, i, Menu.NONE, formatter.format(i))
 		}
-		menu.menu.add(getString(if (isBookDownload) R.string.book_parts_all else R.string.chapters_all))
+		menu.menu.add(
+			Menu.NONE,
+			Int.MAX_VALUE,
+			Menu.NONE,
+			getString(if (isBookDownload) R.string.book_parts_all else R.string.chapters_all),
+		)
 		menu.setOnMenuItemClickListener {
-			viewModel.setUnreadChaptersCount(it.title?.toString()?.toIntOrNull() ?: Int.MAX_VALUE)
+			if (it.itemId <= 0) return@setOnMenuItemClickListener false
+			viewModel.setUnreadChaptersCount(it.itemId)
 			true
 		}
 		menu.show()
-	}
-
-	private fun chaptersCount(max: Int) = sequence {
-		yield(1)
-		var seed = 5
-		var step = 5
-		while (seed + step <= max) {
-			yield(seed)
-			step = when {
-				seed < 20 -> 5
-				seed < 60 -> 10
-				else -> 20
-			}
-			seed += step
-		}
-		if (seed < max) {
-			yield(max)
-		}
 	}
 
 	private class SnackbarResultListener(
@@ -357,5 +346,28 @@ class DownloadDialogFragment : AlertDialogFragment<DialogDownloadBinding>(), Vie
 		) = fm.setFragmentResultListener(RESULT_KEY, lifecycleOwner, SnackbarResultListener(snackbarHost))
 
 		fun unregisterCallback(fm: FragmentManager) = fm.clearFragmentResultListener(RESULT_KEY)
+
+		internal fun chaptersCount(max: Int) = sequence {
+			if (max <= 0) return@sequence
+			yield(1)
+			var seed = 5
+			var step = 5
+			while (seed + step <= max) {
+				yield(seed)
+				step = when {
+					seed < 20 -> 5
+					seed < 60 -> 10
+					seed < 200 -> 20
+					seed < 500 -> 50
+					seed < 2_000 -> 100
+					seed < 10_000 -> 500
+					else -> 1_000
+				}
+				seed += step
+			}
+			if (seed < max) {
+				yield(max)
+			}
+		}
 	}
 }

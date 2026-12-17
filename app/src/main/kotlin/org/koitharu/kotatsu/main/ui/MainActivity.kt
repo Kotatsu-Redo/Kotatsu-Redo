@@ -60,6 +60,7 @@ import org.koitharu.kotatsu.core.prefs.NavItem
 import org.koitharu.kotatsu.core.ui.BaseActivity
 import org.koitharu.kotatsu.core.ui.util.FadingAppbarMediator
 import org.koitharu.kotatsu.core.ui.util.MenuInvalidator
+import org.koitharu.kotatsu.core.ui.util.OptionsMenuBadgeHelper
 import org.koitharu.kotatsu.core.ui.widgets.FloatingBottomNavigationView
 import org.koitharu.kotatsu.core.ui.widgets.SlidingBottomNavigationView
 import org.koitharu.kotatsu.core.util.ext.consume
@@ -87,9 +88,13 @@ import org.koitharu.kotatsu.search.ui.suggestion.SearchSuggestionViewModel
 import org.koitharu.kotatsu.search.ui.suggestion.adapter.SearchSuggestionAdapter
 import javax.inject.Inject
 import com.google.android.material.R as materialR
+import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
+import org.koitharu.kotatsu.sourcescore.data.CommunityApi
 import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
 import org.koitharu.kotatsu.sourcescore.ui.CommunityCommentsSheet
 import org.koitharu.kotatsu.sourcescore.ui.CommunityOnboardingDialog
+import org.koitharu.kotatsu.sourcescore.ui.avatar.CommunityAvatarSheet
+import org.koitharu.kotatsu.sourcescore.domain.CommunityCommentHistoryRepository
 import org.koitharu.kotatsu.sourcescore.domain.CommunityReplyNotifier
 import org.koitharu.kotatsu.sourcescore.domain.DonationReminder
 import org.koitharu.kotatsu.sourcescore.ui.DonationReminderDialog
@@ -112,10 +117,16 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	lateinit var communitySettings: CommunitySettings
 
 	@Inject
+	lateinit var communityApi: CommunityApi
+
+	@Inject
 	lateinit var sourceScoreSyncScheduler: SourceScoreSyncWorker.Scheduler
 
 	@Inject
 	lateinit var communityReplyNotifier: CommunityReplyNotifier
+
+	@Inject
+	lateinit var commentHistoryRepository: CommunityCommentHistoryRepository
 
 	@Inject
 	lateinit var donationReminder: DonationReminder
@@ -147,6 +158,10 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 	}
 	private lateinit var navigationDelegate: MainNavigationDelegate
 	private lateinit var fadingAppbarMediator: FadingAppbarMediator
+	private lateinit var myCommentsBadge: OptionsMenuBadgeHelper
+	private var isCommunityEnabled: Boolean = false
+	private var unreadRepliesCount: Int = 0
+	private var lastSearchBarWidth: Int = 0
 
 	/** How far up from the bottom the floating bar reaches, for the lists to keep clear of. */
 	private var floatingNavCover = 0
@@ -183,7 +198,44 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 			navigationDelegate.observeTitle().observe(this) { tv.text = it }
 		}
 
-		addMenuProvider(MainMenuProvider(router, viewModel))
+		myCommentsBadge = OptionsMenuBadgeHelper(viewBinding.searchBar, R.id.action_my_comments)
+		isCommunityEnabled = communitySettings.isEnabled
+		addMenuProvider(
+			MainMenuProvider(
+				context = this,
+				router = router,
+				viewModel = viewModel,
+				isCommunityEnabled = { communitySettings.isEnabled },
+				unreadRepliesCount = { unreadRepliesCount },
+				canShowMyCommentsInBar = ::canShowMyCommentsInSearchBar,
+				onMyCommentsMenuPrepared = { visible, shownInBar, unread ->
+					viewBinding.searchBar.post {
+						myCommentsBadge.setBadgeVisible(visible && shownInBar && unread > 0)
+					}
+				},
+			),
+		)
+		communitySettings.observeEnabled().onEach { enabled ->
+			if (isCommunityEnabled != enabled) {
+				isCommunityEnabled = enabled
+				invalidateOptionsMenu()
+			}
+		}.launchIn(lifecycleScope)
+		commentHistoryRepository.observeUnreadRepliesCount().onEach { count ->
+			if (unreadRepliesCount != count) {
+				unreadRepliesCount = count
+				invalidateOptionsMenu()
+			}
+		}.launchIn(lifecycleScope)
+		viewBinding.searchBar.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+			val w = v.width
+			if (w != lastSearchBarWidth) {
+				lastSearchBarWidth = w
+				if (communitySettings.isEnabled) {
+					invalidateOptionsMenu()
+				}
+			}
+		}
 
 		// The community features introduce themselves once, on the first launch that reaches the main
 		// screen. Nothing is created before the user answers: the identity is generated lazily, so
@@ -239,7 +291,12 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
 	private fun showDonationReminderIfDue() {
 		lifecycleScope.launch {
-			if (donationReminder.takeIfDue()) {
+			if (shouldPromptExistingUserForAvatar()) {
+				communitySettings.hasSeenAvatarPrompt = true
+				withResumed {
+					CommunityAvatarSheet.show(supportFragmentManager, CommunityAvatarSheet.MODE_PROMPT)
+				}
+			} else if (donationReminder.takeIfDue()) {
 				withResumed { DonationReminderDialog.show(supportFragmentManager) }
 			} else if (
 				WrapAvailability.isAvailable() &&
@@ -273,14 +330,47 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		}
 	}
 
+	override fun onResume() {
+		super.onResume()
+		val enabled = communitySettings.isEnabled
+		if (isCommunityEnabled != enabled) {
+			isCommunityEnabled = enabled
+		}
+		invalidateOptionsMenu()
+	}
+
 	override fun onNewIntent(intent: Intent) {
 		super.onNewIntent(intent)
 		openCommentsFromNotification(intent)
 	}
 
+	/**
+	 * One-time avatar picker prompt for existing community users who already opted in before custom
+	 * profile pictures existed. Checks the server first when registered so a restored account that
+	 * already picked an avatar elsewhere is never prompted again.
+	 */
+	private suspend fun shouldPromptExistingUserForAvatar(): Boolean {
+		if (!communitySettings.isEnabled) return false
+		if (communitySettings.nickname.isNullOrEmpty()) return false
+		if (communitySettings.avatar != null || communitySettings.hasSeenAvatarPrompt) return false
+		if (communitySettings.isRegistered) {
+			val remote = withContext(Dispatchers.Default) {
+				runCatchingCancellable { communityApi.hello() }.getOrNull()
+			}
+			if (!remote?.effectiveAvatar.isNullOrEmpty()) {
+				return false
+			}
+		}
+		return communitySettings.avatar == null && !communitySettings.hasSeenAvatarPrompt
+	}
+
 	/** A tapped reply notification: open that thread over whatever screen is showing. */
 	private fun openCommentsFromNotification(intent: Intent?) {
 		if (intent?.action != CommunityReplyNotifier.ACTION_OPEN_COMMENTS) return
+		if (!communitySettings.isEnabled) {
+			intent.action = null
+			return
+		}
 		val workId = intent.getStringExtra(CommunityReplyNotifier.EXTRA_WORK_ID) ?: return
 		val chapterId = intent.getLongExtra(CommunityReplyNotifier.EXTRA_CHAPTER_ID, 0L).takeIf { it != 0L }
 		CommunityCommentsSheet.show(
@@ -291,6 +381,17 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		)
 		// Consumed: a configuration change re-delivers the same intent, which must not reopen the sheet.
 		intent.action = null
+	}
+
+	private fun canShowMyCommentsInSearchBar(competingActionCount: Int): Boolean {
+		val barWidth = viewBinding.searchBar.width
+		if (barWidth <= 0) return competingActionCount <= 1
+		val density = resources.displayMetrics.density
+		// Reserve space for search icon (48dp), overflow (48dp), padding (16dp),
+		// competing bar actions (48dp each), and the My comments button itself (48dp).
+		val reservedDp = 48f + 48f + 16f + 48f + (competingActionCount * 48f)
+		val remainingDp = (barWidth / density) - reservedDp
+		return remainingDp >= 96f
 	}
 
 	override fun onRestoreInstanceState(savedInstanceState: Bundle) {

@@ -31,16 +31,34 @@
 		app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior"
 		tools:listitem="@layout/item_opds_catalogue" />
 
-	<TextView
-		android:id="@+id/textView_empty"
+	<LinearLayout
+		android:id="@+id/layout_empty"
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"
 		android:gravity="center"
+		android:orientation="vertical"
 		android:padding="24dp"
-		android:text="@string/opds_no_catalogues"
-		android:textAppearance="?attr/textAppearanceBodyMedium"
 		android:visibility="gone"
-		app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior" />
+		app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
+
+		<TextView
+			android:id="@+id/textView_empty"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:gravity="center"
+			android:text="@string/opds_no_catalogues"
+			android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_browse_online_sources"
+			style="?attr/materialButtonTonalStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:text="@string/opds_browse_online_sources"
+			app:icon="@drawable/ic_book_page" />
+
+	</LinearLayout>
 
 	<com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 		android:id="@+id/fab_add"

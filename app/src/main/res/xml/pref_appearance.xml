@@ -77,6 +77,38 @@
 
 	<PreferenceCategory android:title="@string/manga_page">
 
+		<ListPreference
+			android:entries="@array/cover_background_styles"
+			android:icon="@drawable/ic_appearance"
+			android:key="cover_bg_style"
+			android:title="@string/cover_background_style"
+			app:useSimpleSummaryProvider="true" />
+
+		<org.koitharu.kotatsu.settings.utils.SliderPreference
+			android:icon="@drawable/ic_images"
+			android:key="cover_bg_blur"
+			android:stepSize="5"
+			android:title="@string/cover_background_blur"
+			android:valueFrom="0"
+			android:valueTo="100"
+			app:defaultValue="35" />
+
+		<org.koitharu.kotatsu.settings.utils.SliderPreference
+			android:icon="@drawable/ic_theme_mode"
+			android:key="cover_bg_brightness"
+			android:stepSize="2"
+			android:title="@string/cover_background_brightness"
+			android:valueFrom="10"
+			android:valueTo="70"
+			app:defaultValue="38" />
+
+		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:icon="@drawable/ic_expand_more"
+			android:key="cover_bg_bottom_bleed"
+			android:summary="@string/cover_background_bottom_bleed_summary"
+			android:title="@string/cover_background_bottom_bleed" />
+
 		<SwitchPreferenceCompat
 			android:defaultValue="true"
 			android:icon="@drawable/ic_expand_more"

@@ -13,6 +13,14 @@
 		app:showAsAction="ifRoom" />
 
 	<item
+		android:id="@+id/action_my_comments"
+		android:icon="@drawable/ic_comment"
+		android:orderInCategory="80"
+		android:title="@string/community_my_comments"
+		android:visible="false"
+		app:showAsAction="ifRoom" />
+
+	<item
 		android:id="@+id/action_incognito"
 		android:checkable="true"
 		android:orderInCategory="90"

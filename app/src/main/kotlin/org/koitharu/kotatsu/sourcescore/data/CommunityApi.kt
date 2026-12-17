@@ -46,10 +46,17 @@ data class IdentityResponse(
 	/** Kept for wire compatibility with older servers. Hardened servers always return false. */
 	val restored: Boolean = false,
 	@SerialName("is_supporter") val isSupporter: Boolean = false,
-)
+	val avatar: String? = null,
+	@SerialName("avatar_v2") val avatarV2: String? = null,
+) {
+	val effectiveAvatar: String? get() = avatarV2 ?: avatar
+}
 
 @Serializable
 data class NicknameRequest(val nickname: String)
+
+@Serializable
+data class AvatarRequest(val avatar: String? = null)
 
 @Serializable
 data class FingerprintDto(
@@ -186,9 +193,15 @@ data class CommentDto(
 	@SerialName("my_vote") val myVote: Int = 0,
 	@SerialName("is_mine") val isMine: Boolean = false,
 	val deleted: Boolean = false,
-	/** The author donated, so their name gets a crown. */
+	/** Retained for wire compatibility with older servers; comments no longer draw a username crown. */
 	@SerialName("is_supporter") val isSupporter: Boolean = false,
-)
+	/** The author's legacy-safe geometric avatar code, or null. */
+	val avatar: String? = null,
+	/** Full supporter-perk geometric avatar code when present. */
+	@SerialName("avatar_v2") val avatarV2: String? = null,
+) {
+	val effectiveAvatar: String? get() = avatarV2 ?: avatar
+}
 
 @Serializable
 data class CommentPageDto(
@@ -239,7 +252,11 @@ data class NotificationDto(
 	val author: String = "",
 	val preview: String = "",
 	@SerialName("created_at") val createdAt: String = "",
-)
+	val avatar: String? = null,
+	@SerialName("avatar_v2") val avatarV2: String? = null,
+) {
+	val effectiveAvatar: String? get() = avatarV2 ?: avatar
+}
 
 @Serializable
 data class NotificationsResponse(
@@ -273,6 +290,7 @@ data class ApiErrorDto(
 	val limit: String? = null,
 	@SerialName("moved_to") val movedTo: String? = null,
 	val field: String? = null,
+	val required: String? = null,
 ) {
 	companion object {
 		const val FILTER_BLOCKED = "filter_blocked"
@@ -280,11 +298,18 @@ data class ApiErrorDto(
 		const val CHAIN_DEPTH_EXCEEDED = "chain_depth_exceeded"
 		const val RATE_LIMITED = "rate_limited"
 		const val BANNED = "banned"
+		const val FORBIDDEN = "forbidden"
 		const val UNAUTHORIZED = "unauthorized"
 		const val WORK_MOVED = "work_moved"
 		const val NOT_FOUND = "not_found"
 	}
 }
+
+fun Throwable.isSupporterRequired(): Boolean =
+	this is CommunityApiException &&
+		status == 403 &&
+		error.error == ApiErrorDto.FORBIDDEN &&
+		error.required == "supporter"
 
 /** A rejection the user should see explained, as opposed to a network failure they should not. */
 class CommunityApiException(
@@ -381,13 +406,29 @@ class CommunityApi @Inject constructor(
 		)
 		val response = authedClient.newCall(request("/v1/identity/hello").post(body.asJson()).build()).await()
 		return response.use { HelloResult(json.decodeFromString(it.requireBody()), it.code == 201) }
-			.also { settings.isSupporter = it.identity.isSupporter }
+			.also { result ->
+				settings.isSupporter = result.identity.isSupporter
+				val remoteAvatar = result.identity.effectiveAvatar
+				if (!remoteAvatar.isNullOrEmpty() && !isAvatarPending) {
+					settings.avatar = remoteAvatar
+					settings.syncedAvatar = remoteAvatar
+					settings.hasSeenAvatarPrompt = true
+				}
+			}
 	}
 
 	suspend fun setNickname(nickname: String): IdentityResponse {
 		val body = json.encodeToString(NicknameRequest(nickname))
 		val response = authedClient.newCall(
 			request("/v1/identity/nickname").post(body.asJson()).build(),
+		).await()
+		return response.use { json.decodeFromString(it.requireBody()) }
+	}
+
+	suspend fun setAvatar(avatar: String?): IdentityResponse {
+		val body = json.encodeToString(AvatarRequest(avatar))
+		val response = authedClient.newCall(
+			request("/v1/identity/avatar").post(body.asJson()).build(),
 		).await()
 		return response.use { json.decodeFromString(it.requireBody()) }
 	}
@@ -627,7 +668,10 @@ class CommunityApi @Inject constructor(
 				// Without waiting: a push already in flight covers this request too, since the server
 				// shows a comment under whatever name its author has when it is read. Every call
 				// queueing to repeat a failing push stacked whole timeouts onto the rating row.
-				if (settings.isRegistered && !isIdentityCall) pushPendingNicknameBlocking(wait = false)
+				if (settings.isRegistered && !isIdentityCall) {
+					pushPendingNicknameBlocking(wait = false)
+					pushPendingAvatarBlocking(wait = false)
+				}
 				chain.proceed(chain.request())
 			}
 			.authenticator(
@@ -662,7 +706,10 @@ class CommunityApi @Inject constructor(
 		// shown under the chosen name rather than `anon`. Outside the lock: the push takes the nickname
 		// lock and, on a 401, comes back here for this one, so holding this one while waiting for that
 		// one deadlocked every authenticated call until the app was restarted.
-		if (introduced) pushPendingNicknameBlocking()
+		if (introduced) {
+			pushPendingNicknameBlocking()
+			pushPendingAvatarBlocking()
+		}
 		return ok
 	}
 
@@ -711,6 +758,72 @@ class CommunityApi @Inject constructor(
 
 	/** Retries a pending name now, e.g. when the community settings screen opens. */
 	suspend fun pushPendingNickname() = withContext(Dispatchers.IO) { pushPendingNicknameBlocking() }
+
+	private val avatarLock = ReentrantLock()
+
+	@Volatile
+	private var attemptedAvatar: String? = null
+
+	/** True while a chosen avatar has not yet been accepted by the server (e.g. offline or pre-server-update). */
+	val isAvatarPending: Boolean
+		get() = settings.avatar?.let { it != settings.syncedAvatar } == true
+
+	/** Retries a pending avatar now, e.g. when the community settings screen opens or server updates land. */
+	suspend fun pushPendingAvatar() = withContext(Dispatchers.IO) { pushPendingAvatarBlocking() }
+
+	private enum class AvatarPush { Accepted, Unauthorized, Refused, Failed }
+
+	private fun pushPendingAvatarBlocking(wait: Boolean = true) {
+		val avatar = settings.avatar ?: return
+		if (avatar == settings.syncedAvatar || avatar == attemptedAvatar) return
+		if (wait) avatarLock.lock() else if (!avatarLock.tryLock()) return
+		try {
+			if (avatar == settings.syncedAvatar || avatar == attemptedAvatar) return
+			attemptedAvatar = avatar
+			val outcome = sendAvatarBlocking(avatar).let { first ->
+				if (first == AvatarPush.Unauthorized) settings.isRegistered = false
+				if (first == AvatarPush.Unauthorized && registerBlocking()) {
+					sendAvatarBlocking(avatar)
+				} else {
+					first
+				}
+			}
+			if (outcome != AvatarPush.Accepted && outcome != AvatarPush.Refused) {
+				attemptedAvatar = null
+			}
+		} finally {
+			avatarLock.unlock()
+		}
+	}
+
+	private fun sendAvatarBlocking(avatar: String): AvatarPush {
+		val body = json.encodeToString(AvatarRequest(avatar))
+		return runCatching {
+			okHttpClient.newCall(request("/v1/identity/avatar").post(body.asJson()).build()).execute().use {
+				when {
+					it.isSuccessful -> {
+						settings.syncedAvatar = avatar
+						AvatarPush.Accepted
+					}
+
+					it.code == 401 -> AvatarPush.Unauthorized
+					it.code == 400 || it.code == 403 -> {
+						android.util.Log.w(IDENTITY_TAG, "avatar rejected -> HTTP " + it.code)
+						if (it.code == 403) settings.isSupporter = false
+						settings.avatar = settings.syncedAvatar
+						AvatarPush.Refused
+					}
+
+					else -> {
+						// 404 (server not updated yet), 429, or 5xx: keep locally and retry later.
+						android.util.Log.w(IDENTITY_TAG, "avatar push -> HTTP " + it.code)
+						AvatarPush.Failed
+					}
+				}
+			}
+		}.onFailure { android.util.Log.w(IDENTITY_TAG, "avatar push failed", it) }
+			.getOrDefault(AvatarPush.Failed)
+	}
 
 	private enum class NicknamePush { Accepted, Unauthorized, Refused, Failed }
 

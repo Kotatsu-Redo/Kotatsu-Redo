@@ -22,7 +22,9 @@ import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.ui.BaseActivity
+import org.koitharu.kotatsu.settings.sources.catalog.SourcesCatalogSection
 import org.koitharu.kotatsu.core.util.ext.consumeAllSystemBarsInsets
 import org.koitharu.kotatsu.core.util.ext.observe
 import org.koitharu.kotatsu.databinding.ActivityOpdsCataloguesBinding
@@ -55,9 +57,12 @@ class OpdsCataloguesActivity : BaseActivity<ActivityOpdsCataloguesBinding>() {
 		)
 		viewBinding.recyclerView.adapter = adapter
 		viewBinding.fabAdd.setOnClickListener { showEditDialog(null) }
+		viewBinding.buttonBrowseOnlineSources.setOnClickListener {
+			router.openSourcesCatalog(SourcesCatalogSection.BOOKS_NOVELS)
+		}
 		viewModel.store.catalogues.observe(this) {
 			adapter.submitList(it)
-			viewBinding.textViewEmpty.isVisible = it.isEmpty()
+			viewBinding.layoutEmpty.isVisible = it.isEmpty()
 		}
 	}
 

@@ -7,9 +7,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.koitharu.kotatsu.sourcescore.data.ApiErrorDto
+import org.koitharu.kotatsu.sourcescore.data.AvatarRequest
 import org.koitharu.kotatsu.sourcescore.data.CommentDto
 import org.koitharu.kotatsu.sourcescore.data.CommentPageDto
 import org.koitharu.kotatsu.sourcescore.data.FingerprintDto
+import org.koitharu.kotatsu.sourcescore.data.IdentityResponse
 import org.koitharu.kotatsu.sourcescore.data.NotificationsResponse
 import org.koitharu.kotatsu.sourcescore.data.PassRequest
 import org.koitharu.kotatsu.sourcescore.data.PassResponse
@@ -286,5 +288,43 @@ class CommunityWireFormatTest {
 		)
 		assertTrue(encoded.contains(""""alt_titles":["Alt 1","Alt 2"]"""))
 		assertTrue(encoded.contains(""""authors":["Author A","Author B"]"""))
+	}
+
+	@Test
+	fun `avatar fields decode from identity, comments, and notifications with legacy null defaults`() {
+		val identity = communityJson.decodeFromString<IdentityResponse>(
+			"""{"user_id":"u1","nickname":"raph","display_name":"raph#u1","tier":1,"is_supporter":true,"avatar":"koto1:00000"}""",
+		)
+		assertEquals("koto1:00000", identity.avatar)
+
+		val legacyIdentity = communityJson.decodeFromString<IdentityResponse>(
+			"""{"user_id":"u1","nickname":"raph","display_name":"raph#u1","tier":1}""",
+		)
+		assertNull(legacyIdentity.avatar)
+
+		val comment = communityJson.decodeFromString<CommentDto>(
+			"""{"id":"1","work_id":"2","author":"raph#u1","body":"hello world","avatar":"gfolk1:1120310"}""",
+		)
+		assertEquals("gfolk1:1120310", comment.avatar)
+
+		assertEquals("""{"avatar":"gcat1:1001000"}""", communityJson.encodeToString(AvatarRequest("gcat1:1001000")))
+
+		val supporterIdentity = communityJson.decodeFromString<IdentityResponse>(
+			"""{"user_id":"u2","nickname":"king","display_name":"king#u2","tier":2,"is_supporter":true,"avatar":"koto1:50031","avatar_v2":"koto1:70034+c1+f2"}""",
+		)
+		assertEquals("koto1:50031", supporterIdentity.avatar)
+		assertEquals("koto1:70034+c1+f2", supporterIdentity.avatarV2)
+		assertEquals("koto1:70034+c1+f2", supporterIdentity.effectiveAvatar)
+
+		val supporterComment = communityJson.decodeFromString<CommentDto>(
+			"""{"id":"2","work_id":"2","author":"king#u2","body":"hello world","is_supporter":false,"avatar":"koto1:10012","avatar_v2":"koto1:60012+c1+f1"}""",
+		)
+		assertEquals("koto1:60012+c1+f1", supporterComment.effectiveAvatar)
+
+		val forbidden = communityJson.decodeFromString<ApiErrorDto>(
+			"""{"error":"forbidden","required":"supporter"}""",
+		)
+		assertEquals(ApiErrorDto.FORBIDDEN, forbidden.error)
+		assertEquals("supporter", forbidden.required)
 	}
 }

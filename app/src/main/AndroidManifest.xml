@@ -373,6 +373,10 @@
 			android:name="org.koitharu.kotatsu.stats.ui.StatsActivity"
 			android:label="@string/reading_stats" />
 		<activity
+			android:name="org.koitharu.kotatsu.scrobbling.common.ui.unified.UnifiedScrobblingActivity"
+			android:exported="false"
+			android:label="@string/tracked_series" />
+		<activity
 			android:name="org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillActivity"
 			android:exported="false"
 			android:label="@string/tracker_backfill" />
@@ -384,6 +388,10 @@
 			android:name="org.koitharu.kotatsu.settings.userdata.storage.ManageDownloadsActivity"
 			android:exported="false"
 			android:label="@string/manage_downloaded_content" />
+		<activity
+			android:name="org.koitharu.kotatsu.sourcescore.ui.history.MyCommentsActivity"
+			android:exported="false"
+			android:label="@string/community_my_comments" />
 		<activity
 			android:name="org.koitharu.kotatsu.wrap.ui.WrapActivity"
 			android:exported="false"

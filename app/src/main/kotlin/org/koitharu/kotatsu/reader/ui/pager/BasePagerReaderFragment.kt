@@ -28,6 +28,7 @@ import org.koitharu.kotatsu.core.util.ext.resetTransformations
 import org.koitharu.kotatsu.databinding.FragmentReaderPagerBinding
 import org.koitharu.kotatsu.reader.domain.PageLoader
 import org.koitharu.kotatsu.reader.domain.indexOfPosition
+import org.koitharu.kotatsu.reader.ui.ReaderActivity
 import org.koitharu.kotatsu.reader.ui.ReaderState
 import org.koitharu.kotatsu.reader.ui.pager.standard.NoAnimPageTransformer
 import org.koitharu.kotatsu.reader.ui.pager.standard.PageAnimTransformer
@@ -70,6 +71,16 @@ abstract class BasePagerReaderFragment : BaseReaderFragment<FragmentReaderPagerB
 			PagerEventSupplier(this).attach()
 			pagerLifecycleDispatcher = PagerLifecycleDispatcher(this).also {
 				registerOnPageChangeCallback(it)
+			}
+			val refreshRateController = (activity as? ReaderActivity)?.refreshRateController
+			if (refreshRateController != null) {
+				registerOnPageChangeCallback(
+					object : ViewPager2.OnPageChangeCallback() {
+						override fun onPageScrollStateChanged(state: Int) {
+							refreshRateController.onScrollStateChanged(state != ViewPager2.SCROLL_STATE_IDLE)
+						}
+					},
+				)
 			}
 			adapter = readerAdapter
 		}

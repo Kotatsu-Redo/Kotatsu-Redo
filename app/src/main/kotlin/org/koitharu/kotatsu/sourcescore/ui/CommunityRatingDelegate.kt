@@ -3,7 +3,9 @@ package org.koitharu.kotatsu.sourcescore.ui
 import android.util.Log
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
@@ -42,14 +44,14 @@ class CommunityRatingDelegate @Inject constructor(
 	 * The work id is cached permanently, so this costs a network round trip once per manga per device
 	 * and an indexed local read every time after (PLAN.md §5).
 	 */
-	suspend fun load(manga: Manga): RatingResponse? {
-		if (!settings.isEnabled) return null
-		val workId = resolver.workIdFor(manga) ?: return null
+	suspend fun load(manga: Manga): RatingResponse? = withContext(Dispatchers.IO) {
+		if (!settings.isEnabled) return@withContext null
+		val workId = resolver.workIdFor(manga) ?: return@withContext null
 		val (effectiveWorkId, response) = runCatchingCancellable { retryAfterMove(workId, api::fetchRating) }
 			.onFailure { Log.w(TAG, "Rating fetch failed for work $workId", it) }
-			.getOrNull() ?: return null
+			.getOrNull() ?: return@withContext null
 		syncLocalRating(effectiveWorkId, response.mine?.let { (it * 2.0).roundToInt().coerceIn(1, 10) })
-		return response
+		response
 	}
 
 	/**
@@ -58,7 +60,9 @@ class CommunityRatingDelegate @Inject constructor(
 	 * Exposed here rather than injecting the resolver separately, so the details screen keeps exactly
 	 * one community collaborator and the fork has one line to re-apply after an upstream rebase.
 	 */
-	suspend fun workId(manga: Manga): String? = resolver.workIdFor(manga)
+	suspend fun workId(manga: Manga): String? = withContext(Dispatchers.IO) {
+		resolver.workIdFor(manga)
+	}
 
 	/**
 	 * The key a chapter's comment thread is scoped to - the chapter *number*, not the local id.
@@ -70,17 +74,17 @@ class CommunityRatingDelegate @Inject constructor(
 	fun chapterKey(chapterNumber: Float): Long? = resolver.chapterKey(chapterNumber)
 
 	/** @param stars 0.5..5.0, sent as half-star steps. Zero clears the rating. */
-	suspend fun rate(manga: Manga, stars: Float): RatingResponse? {
-		if (!settings.isEnabled) return null
-		val workId = resolver.workIdFor(manga) ?: return null
+	suspend fun rate(manga: Manga, stars: Float): RatingResponse? = withContext(Dispatchers.IO) {
+		if (!settings.isEnabled) return@withContext null
+		val workId = resolver.workIdFor(manga) ?: return@withContext null
 		val value = (stars * 2).roundToInt().coerceIn(0, 10)
 		val (effectiveWorkId, response) = runCatchingCancellable {
 			retryAfterMove(workId) { id ->
 				if (value == 0) api.clearRating(id) else api.setRating(id, value)
 			}
-		}.onFailure { Log.w(TAG, "Rating update failed for work $workId", it) }.getOrNull() ?: return null
+		}.onFailure { Log.w(TAG, "Rating update failed for work $workId", it) }.getOrNull() ?: return@withContext null
 		syncLocalRating(effectiveWorkId, value.takeIf { it > 0 })
-		return response
+		response
 	}
 
 	private suspend fun syncLocalRating(workId: String, value: Int?) {

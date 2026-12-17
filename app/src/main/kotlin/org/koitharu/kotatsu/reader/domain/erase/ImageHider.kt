@@ -5,12 +5,14 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Process
 import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.decoder.SkiaPooledImageRegionDecoder
 import dagger.hilt.android.scopes.ActivityRetainedScoped
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
@@ -34,7 +36,10 @@ import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.reader.data.erase.HiddenImageEntity
 import org.koitharu.kotatsu.reader.data.erase.HiddenImagesRepository
 import org.koitharu.kotatsu.reader.data.erase.PageScan
+import org.koitharu.kotatsu.reader.domain.DecodedPageCache
+import org.koitharu.kotatsu.reader.ui.FastImageRegionDecoder
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 /** What the reader should do with a page once it has been checked. */
@@ -77,6 +82,9 @@ class ImageHider @Inject constructor(
 	private val aheadPermit = Semaphore(1)
 	@OptIn(ExperimentalCoroutinesApi::class)
 	private val aheadDispatcher = Dispatchers.Default.limitedParallelism(1)
+	@OptIn(ExperimentalCoroutinesApi::class)
+	private val urgentDispatcher = Dispatchers.Default.limitedParallelism(2)
+	private val inFlightAhead = ConcurrentHashMap<Long, CompletableDeferred<PageResolution?>>()
 	private val memory = SynchronizedSieveCache<Long, PageScan>(MEMORY_CACHE_SIZE)
 
 	/** Which pages are on the screen right now, and how many of those are being looked over: nothing else goes until they are done. */
@@ -140,8 +148,26 @@ class ImageHider @Inject constructor(
 				aheadPermit.withPermit {
 					urgentScans.first { it == 0 }
 					// What it was waiting for may well have been this very page, by a reader who got there first
-					val resolution = savedScan(page, rules)?.resolution
-						?: if (lockOf(page).isLocked) null else lookOver(page, uri, rules, isAhead = true)
+					val existing = savedScan(page, rules)?.resolution
+					if (existing != null) {
+						visibilityOf(page, existing)
+						return@withPermit
+					}
+					if (lockOf(page).isLocked) {
+						return@withPermit
+					}
+					val deferred = CompletableDeferred<PageResolution?>()
+					if (inFlightAhead.putIfAbsent(page.id, deferred) != null) {
+						return@withPermit
+					}
+					val resolution = try {
+						lookOver(page, uri, rules, isAhead = true).also { deferred.complete(it) }
+					} catch (e: Throwable) {
+						deferred.complete(null)
+						throw e
+					} finally {
+						inFlightAhead.remove(page.id, deferred)
+					}
 					resolution?.let { visibilityOf(page, it) }
 				}
 			}
@@ -151,6 +177,7 @@ class ImageHider @Inject constructor(
 	/** @param withChroma for comparing styles; a plain scan has no use for colour */
 	suspend fun decodeLuma(uri: Uri, withChroma: Boolean = false, withDetail: Boolean = false): PageLuma = decodeLock.withLock {
 		runInterruptible(Dispatchers.IO) {
+			decodeFromCache(uri, withChroma, withDetail)?.let { return@runInterruptible it }
 			if (withDetail) {
 				// A page that takes more memory than there is at this size is still looked over the other ways
 				try {
@@ -161,6 +188,42 @@ class ImageHider @Inject constructor(
 				}
 			} else {
 				decodeFile(uri, withChroma) ?: decodeAnyUri(uri, withChroma)
+			}
+		}
+	}
+
+	/** Reuses a full-res bitmap already in [DecodedPageCache] to avoid decoding the same page from disk twice. */
+	private fun decodeFromCache(uri: Uri, withChroma: Boolean, withDetail: Boolean): PageLuma? {
+		val lease = DecodedPageCache.acquireAny(uri) ?: return null
+		return lease.use {
+			val src = it.bitmap
+			if (src.isRecycled || src.width <= 0 || src.height <= 0) return@use null
+			val sample = if (withDetail) {
+				DetailedPageBuilder.sampleSizeFor(src.width, src.height)
+			} else {
+				PageLuma.sampleSizeFor(src.width, src.height)
+			}
+			val working: Bitmap
+			val shouldRecycle: Boolean
+			if (sample <= 1) {
+				working = src
+				shouldRecycle = false
+			} else {
+				val outW = (src.width / sample).coerceAtLeast(1)
+				val outH = (src.height / sample).coerceAtLeast(1)
+				val cfg = if (withDetail) Bitmap.Config.ARGB_8888 else Bitmap.Config.RGB_565
+				working = Bitmap.createBitmap(outW, outH, cfg)
+				Canvas(working).drawBitmap(src, null, Rect(0, 0, outW, outH), null)
+				shouldRecycle = true
+			}
+			try {
+				if (withDetail) {
+					toDetailedLuma(working, src.width, src.height, sample)
+				} else {
+					toLuma(working, src.width, src.height, withChroma)
+				}
+			} finally {
+				if (shouldRecycle) working.recycle()
 			}
 		}
 	}
@@ -187,9 +250,9 @@ class ImageHider @Inject constructor(
 	}
 
 	private fun decodeAnyUriWithDetail(uri: Uri): PageLuma {
-		val decoder = SkiaPooledImageRegionDecoder(Bitmap.Config.ARGB_8888)
+		val decoder = FastImageRegionDecoder(Bitmap.Config.ARGB_8888)
 		try {
-			val size = decoder.init(context, ImageSource.uri(uri))
+			val size = decoder.init(context, uri)
 			val sample = DetailedPageBuilder.sampleSizeFor(size.x, size.y)
 			val bitmap = decoder.decodeRegion(Rect(0, 0, size.x, size.y), sample)
 			try {
@@ -267,9 +330,9 @@ class ImageHider @Inject constructor(
 	}
 
 	private fun decodeAnyUri(uri: Uri, withChroma: Boolean): PageLuma {
-		val decoder = SkiaPooledImageRegionDecoder(Bitmap.Config.RGB_565)
+		val decoder = FastImageRegionDecoder(Bitmap.Config.RGB_565)
 		try {
-			val size = decoder.init(context, ImageSource.uri(uri))
+			val size = decoder.init(context, uri)
 			val sample = PageLuma.sampleSizeFor(size.x, size.y)
 			val bitmap = decoder.decodeRegion(Rect(0, 0, size.x, size.y), sample)
 			try {
@@ -455,6 +518,9 @@ class ImageHider @Inject constructor(
 			return lockOf(page).withLock {
 				// Whoever was looking it over while this waited has already done the work
 				savedScan(page, rules)?.let { return@withLock it.resolution }
+				// Join an already-running checkAhead scan of this exact page instead of duplicating CPU work
+				inFlightAhead[page.id]?.await()?.let { return@withLock it }
+				savedScan(page, rules)?.let { return@withLock it.resolution }
 				lookOver(page, uri, rules, isAhead = !isUrgent)
 			}
 		} finally {
@@ -462,7 +528,7 @@ class ImageHider @Inject constructor(
 		}
 	}
 
-	/** A scan from ahead of time is never waited on: one for the same page simply runs next to it, and both are right. */
+	/** A scan from ahead of time is never waited on unless the same page reaches the screen mid-scan. */
 	private suspend fun lookOver(page: MangaPage, uri: Uri, rules: List<HiddenImageRule>, isAhead: Boolean): PageResolution? {
 		val toCheck = rulesToCheck(page, rules)
 		val resolution = runCatchingCancellable {
@@ -471,7 +537,7 @@ class ImageHider @Inject constructor(
 			if (isAhead) {
 				withContext(aheadDispatcher) { atBackgroundPriority { HiddenImageMatcher.resolve(luma, toCheck) } }
 			} else {
-				withContext(Dispatchers.Default) { HiddenImageMatcher.resolve(luma, toCheck) }
+				withContext(urgentDispatcher) { HiddenImageMatcher.resolve(luma, toCheck) }
 			}
 		}.onFailure {
 			it.printStackTraceDebug()

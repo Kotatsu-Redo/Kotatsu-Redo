@@ -1,16 +1,20 @@
 package org.koitharu.kotatsu.history.data
 
+import android.content.Context
 import androidx.room.withTransaction
 import dagger.Reusable
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.koitharu.kotatsu.core.db.MangaDatabase
+import org.koitharu.kotatsu.core.db.entity.MangaState
 import org.koitharu.kotatsu.core.db.entity.toEntity
 import org.koitharu.kotatsu.core.db.entity.toManga
 import org.koitharu.kotatsu.core.db.entity.toMangaList
 import org.koitharu.kotatsu.core.db.entity.toMangaTags
 import org.koitharu.kotatsu.core.db.entity.toMangaTagsList
+import org.koitharu.kotatsu.core.model.LibraryQueryMatcher
 import org.koitharu.kotatsu.core.model.findSameChapter
 import org.koitharu.kotatsu.core.model.getPreferredBranch
 import org.koitharu.kotatsu.core.model.MangaHistory
@@ -30,6 +34,7 @@ import org.koitharu.kotatsu.list.domain.ReadingProgress
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.model.MangaSource
+import org.koitharu.kotatsu.parsers.model.MangaState
 import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.parsers.util.almostEquals
 import org.koitharu.kotatsu.parsers.util.findById
@@ -41,6 +46,7 @@ import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.tracker.domain.CheckNewChaptersUseCase
 import kotlin.math.abs
 import kotlin.math.ceil
+import java.util.EnumSet
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -53,6 +59,7 @@ class HistoryRepository @Inject constructor(
 	private val localObserver: HistoryLocalObserver,
 	private val newChaptersUseCaseProvider: Provider<CheckNewChaptersUseCase>,
 	private val autoTrackUseCaseProvider: Provider<AutoTrackUseCase>,
+	@ApplicationContext private val context: Context,
 ) {
 
 	suspend fun getList(offset: Int, limit: Int): List<Manga> {
@@ -112,10 +119,10 @@ class HistoryRepository @Inject constructor(
 			// cannot apply a SQL predicate; narrow its results in memory instead.
 			val downloaded = localObserver.observeAll(order, filterOptions, limit)
 			return if (searchQuery.isEmpty()) downloaded else downloaded.map { list ->
-				list.filter { it.manga.title.contains(searchQuery, ignoreCase = true) }
+				list.filter { LibraryQueryMatcher.matchesManga(it.manga, searchQuery, context) }
 			}
 		}
-		return db.getHistoryDao().observeAll(order, filterOptions, limit, searchQuery).mapItems {
+		return db.getHistoryDao().observeAll(order, filterOptions, limit, searchQuery, context).mapItems {
 			MangaWithHistory(
 				it.toManga(),
 				it.history.toMangaHistory(),
@@ -248,6 +255,11 @@ class HistoryRepository @Inject constructor(
 
 	suspend fun getPopularSources(limit: Int): List<MangaSource> {
 		return db.getHistoryDao().findPopularSources(limit).toMangaSources()
+	}
+
+	suspend fun findStates(): Set<MangaState> {
+		return db.getHistoryDao().findAllStates()
+			.mapNotNullTo(EnumSet.noneOf(MangaState::class.java)) { MangaState(it) }
 	}
 
 	fun shouldSkip(manga: Manga): Boolean = settings.isIncognitoModeEnabled(manga.isNsfw())

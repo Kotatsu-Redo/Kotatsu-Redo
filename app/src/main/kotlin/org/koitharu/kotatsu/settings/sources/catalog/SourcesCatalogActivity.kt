@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.chip.Chip
+import com.google.android.material.tabs.TabLayout
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
 import org.koitharu.kotatsu.R
@@ -49,12 +50,15 @@ class SourcesCatalogActivity : BaseActivity<ActivitySourcesCatalogBinding>(),
 		super.onCreate(savedInstanceState)
 		setContentView(ActivitySourcesCatalogBinding.inflate(layoutInflater))
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
-		val sourcesAdapter = SourcesCatalogAdapter(this)
+		val sourcesAdapter = SourcesCatalogAdapter(this) {
+			viewModel.setLocale(null)
+		}
 		with(viewBinding.recyclerView) {
 			setHasFixedSize(true)
 			addItemDecoration(TypedListSpacingDecoration(context, false))
 			adapter = sourcesAdapter
 		}
+		initSectionTabs()
 		viewBinding.chipsFilter.onChipClickListener = this
 		FadingAppbarMediator(viewBinding.appbar, viewBinding.toolbar).bind()
 		viewModel.content.observe(this, sourcesAdapter)
@@ -121,12 +125,37 @@ class SourcesCatalogActivity : BaseActivity<ActivitySourcesCatalogBinding>(),
 		return true
 	}
 
+	private fun initSectionTabs() {
+		val tabs = viewBinding.tabsSection
+		for (section in SourcesCatalogSection.entries) {
+			tabs.addTab(tabs.newTab().setText(section.titleResId).setTag(section))
+		}
+		val initial = viewModel.appliedFilter.value.section
+		tabs.getTabAt(initial.ordinal)?.select()
+		tabs.addOnTabSelectedListener(
+			object : TabLayout.OnTabSelectedListener {
+				override fun onTabSelected(tab: TabLayout.Tab) {
+					val section = tab.tag as? SourcesCatalogSection ?: return
+					viewModel.setSection(section)
+				}
+
+				override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+				override fun onTabReselected(tab: TabLayout.Tab) = Unit
+			},
+		)
+	}
+
 	private fun updateFilers(
 		appliedFilter: SourcesCatalogFilter,
 		hasNewSources: Boolean,
 		contentTypes: List<ContentType>,
 	) {
-		val chips = ArrayList<ChipModel>(contentTypes.size + 2)
+		val tabIndex = appliedFilter.section.ordinal
+		if (viewBinding.tabsSection.selectedTabPosition != tabIndex) {
+			viewBinding.tabsSection.getTabAt(tabIndex)?.select()
+		}
+		val visibleTypes = contentTypes.filter { appliedFilter.section.matches(it) }
+		val chips = ArrayList<ChipModel>(visibleTypes.size + 2)
 		chips += ChipModel(
 			title = appliedFilter.locale?.toLocale().getDisplayName(this),
 			icon = R.drawable.ic_language,
@@ -140,7 +169,7 @@ class SourcesCatalogActivity : BaseActivity<ActivitySourcesCatalogBinding>(),
 				data = true,
 			)
 		}
-		contentTypes.mapTo(chips) { type ->
+		visibleTypes.mapTo(chips) { type ->
 			ChipModel(
 				title = getString(type.titleResId),
 				isChecked = type in appliedFilter.types,

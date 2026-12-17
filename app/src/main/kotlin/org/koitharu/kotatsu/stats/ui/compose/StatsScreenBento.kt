@@ -264,7 +264,7 @@ private fun BentoHeader(
 	}
 }
 
-/** Week · Month · Year · All as one pill with a sliding, springy selection. */
+/** Day · Week · Month · Year · All as one pill with a sliding, springy selection. */
 @Composable
 private fun RangeSegments(selected: StatsRange, onSelect: (StatsRange) -> Unit, modifier: Modifier = Modifier) {
 	val cs = MaterialTheme.colorScheme
@@ -308,10 +308,17 @@ private fun RangeSegments(selected: StatsRange, onSelect: (StatsRange) -> Unit, 
 					val label = stringResource(range.titleResId)
 					Text(
 						text = label,
-						style = if (label.length > 9) {
-							MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, letterSpacing = (-0.3).sp)
-						} else {
-							MaterialTheme.typography.labelLarge
+						style = when {
+							label.length > 9 -> MaterialTheme.typography.labelSmall.copy(
+								fontSize = 10.5.sp,
+								letterSpacing = (-0.3).sp,
+							)
+
+							label.length > 6 -> MaterialTheme.typography.labelMedium.copy(
+								letterSpacing = (-0.2).sp,
+							)
+
+							else -> MaterialTheme.typography.labelLarge
 						},
 						color = textColor,
 						maxLines = 1,
@@ -509,8 +516,14 @@ private fun TimeTile(state: StatsUiState, tones: HueTones, badge: HueTones, modi
 			)
 		}
 		Spacer(Modifier.height(8.dp))
+		val sublabel = if (state.range == StatsRange.DAY) {
+			val prev = state.previousMinutes ?: 0
+			if (prev > 0) "Yesterday ${formatDuration(prev)}" else "Today's total"
+		} else {
+			"≈ ${formatDuration(state.dailyAverageMinutes)} a day"
+		}
 		Text(
-			text = "≈ ${formatDuration(state.dailyAverageMinutes)} a day",
+			text = sublabel,
 			style = MaterialTheme.typography.bodySmall,
 			color = tones.onContainer.copy(alpha = 0.86f),
 		)
@@ -577,17 +590,21 @@ private fun PagesTile(state: StatsUiState, tones: HueTones, modifier: Modifier) 
 		)
 		Spacer(Modifier.weight(1f))
 		Text(
-			text = formatCount(state.pagesRead),
+			text = formatShortCount(state.pagesRead),
 			style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
 			color = tones.onContainer,
 			maxLines = 1,
+			softWrap = false,
+			overflow = TextOverflow.Ellipsis,
 		)
 		Spacer(Modifier.height(8.dp))
 		Text(
-			text = "${formatCount(state.chaptersRead)} chapters",
+			text = "${formatShortCount(state.chaptersRead)} chapters",
 			style = MaterialTheme.typography.labelLarge,
 			color = tones.onContainer,
 			maxLines = 1,
+			softWrap = false,
+			overflow = TextOverflow.Ellipsis,
 			modifier = Modifier
 				.background(tones.onContainer.copy(alpha = 0.16f), CircleShape)
 				.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -606,14 +623,14 @@ private fun FactsRow(state: StatsUiState, dark: Boolean) {
 		horizontalArrangement = Arrangement.spacedBy(10.dp),
 	) {
 		FactTile(
-			value = formatCount(state.seriesCount),
+			value = formatShortCount(state.seriesCount),
 			label = "series",
 			tones = WrapHue.MARIGOLD.tones(dark),
 			shape = RoundedCornerShape(topStart = 28.dp, topEnd = 12.dp, bottomEnd = 12.dp, bottomStart = 28.dp),
 			modifier = Modifier.weight(1f),
 		)
 		FactTile(
-			value = formatCount(state.sessions),
+			value = formatShortCount(state.sessions),
 			label = "sessions",
 			tones = WrapHue.VIOLET.tones(dark),
 			shape = RoundedCornerShape(12.dp),
@@ -649,6 +666,8 @@ private fun FactTile(
 			style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
 			color = tones.onSoft,
 			maxLines = 1,
+			softWrap = false,
+			overflow = TextOverflow.Ellipsis,
 		)
 		Text(
 			text = label,
@@ -878,6 +897,7 @@ private fun SeriesCard(item: TopSeriesItem, hue: WrapHue, dark: Boolean, onClick
 				hue = hue,
 				caption = item.source,
 				source = item.mangaSource,
+				fallbackCoverUrl = item.fallbackCoverUrl,
 				shape = RoundedCornerShape(16.dp),
 				modifier = Modifier
 					.width(74.dp)
@@ -911,7 +931,7 @@ private fun SeriesCard(item: TopSeriesItem, hue: WrapHue, dark: Boolean, onClick
 				}
 				Spacer(Modifier.height(2.dp))
 				Text(
-					text = "${item.source} · ${formatCount(item.chaptersRead)} ch · ${formatCount(item.pagesRead)} pages",
+					text = "${item.source} · ${formatShortCount(item.chaptersRead)} ch · ${formatShortCount(item.pagesRead)} pages",
 					style = MaterialTheme.typography.bodySmall,
 					color = cs.onSurfaceVariant,
 					maxLines = 1,

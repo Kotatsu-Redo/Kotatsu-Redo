@@ -13,13 +13,18 @@
 	<ImageView
 		android:id="@+id/imageView_cover_bg"
 		android:layout_width="match_parent"
-		android:layout_height="420dp"
-		android:alpha="0.25"
+		android:layout_height="match_parent"
+		android:alpha="0.38"
 		android:layout_gravity="top"
-		android:layout_marginTop="12dp"
-		android:scaleType="centerCrop"
+		android:scaleType="matrix"
 		android:visibility="gone"
 		tools:ignore="ContentDescription" />
+
+	<View
+		android:id="@+id/view_cover_bg_overlay"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:visibility="gone" />
 
 	<com.google.android.material.appbar.AppBarLayout
 		android:id="@+id/appbar"

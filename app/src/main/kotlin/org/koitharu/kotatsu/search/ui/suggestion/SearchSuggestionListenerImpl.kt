@@ -8,12 +8,14 @@ import androidx.core.net.toUri
 import com.google.android.material.search.SearchView
 import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.model.FavouriteCategory
+import org.koitharu.kotatsu.core.model.LibraryQueryMatcher
 import org.koitharu.kotatsu.core.model.getTitle
 import org.koitharu.kotatsu.core.parser.MangaLinkResolver
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.model.MangaTag
 import org.koitharu.kotatsu.search.domain.ScreenFilterLog
+import org.koitharu.kotatsu.search.domain.SearchContentFilter
 import org.koitharu.kotatsu.search.domain.SearchKind
 
 class SearchSuggestionListenerImpl(
@@ -24,6 +26,10 @@ class SearchSuggestionListenerImpl(
 
 	override fun onScopeChanged(isScoped: Boolean) {
 		viewModel.setScoped(isScoped)
+	}
+
+	override fun onContentFilterChanged(filter: SearchContentFilter) {
+		viewModel.setContentFilter(filter)
 	}
 
 	override fun onMangaClick(manga: Manga) {
@@ -46,7 +52,7 @@ class SearchSuggestionListenerImpl(
 			if (kind == SearchKind.SIMPLE && MangaLinkResolver.isValidLink(query)) {
 				router.openDetails(query.toUri())
 			} else {
-				router.openSearch(query, kind)
+				router.openSearch(query, kind, viewModel.activeContentFilter)
 				if (kind != SearchKind.TAG) {
 					viewModel.saveQuery(query)
 				}
@@ -59,10 +65,10 @@ class SearchSuggestionListenerImpl(
 
 	override fun onTagClick(tag: MangaTag) {
 		if (viewModel.isScopedSearch.value) {
-			searchView.setText(tag.title)
+			applyFilter(tag.title)
 			return
 		}
-		router.openSearch(tag.title, SearchKind.TAG)
+		router.openSearch(tag.title, SearchKind.TAG, viewModel.activeContentFilter)
 	}
 
 	override fun onSourceToggle(source: MangaSource, isEnabled: Boolean) {
@@ -77,7 +83,9 @@ class SearchSuggestionListenerImpl(
 				"SOURCE tapped: title=\"$title\" enumName=\"${source.name}\" (the filter matches manga.source, " +
 					"which stores the enum name)",
 			)
-			applyFilter(title)
+			val composed = LibraryQueryMatcher.extractActiveToken(searchView.text.toString(), searchView.context)
+				?.compose(title) ?: title
+			applyFilter(composed)
 			return
 		}
 		router.openList(source, null, null)
@@ -88,7 +96,9 @@ class SearchSuggestionListenerImpl(
 	}
 
 	override fun onFavouriteCategoryClick(category: FavouriteCategory) {
-		applyFilter(category.title)
+		val composed = LibraryQueryMatcher.extractActiveToken(searchView.text.toString(), searchView.context)
+			?.compose(category.title) ?: category.title
+		applyFilter(composed)
 	}
 
 	/** Narrows the screen behind the overlay and steps out of the way. */

@@ -80,7 +80,7 @@ class TrackerBackfillPlanner @Inject constructor(
 	suspend fun loadUnlinkedLibraryItems(
 		service: ScrobblerService,
 		includeDismissed: Boolean = false,
-		limit: Int = MAX_BACKFILL_ITEMS,
+		limit: Int = Int.MAX_VALUE,
 	): List<LibraryBackfillTarget> {
 		return loadUnlinkedLibraryItemsByService(
 			services = listOf(service),
@@ -97,7 +97,7 @@ class TrackerBackfillPlanner @Inject constructor(
 	suspend fun loadUnlinkedLibraryItemsByService(
 		services: List<ScrobblerService>,
 		includeDismissed: Boolean = false,
-		limitPerService: Int = MAX_BACKFILL_ITEMS,
+		limitPerService: Int = Int.MAX_VALUE,
 	): Map<ScrobblerService, List<LibraryBackfillTarget>> {
 		if (services.isEmpty()) return emptyMap()
 		val scrobblingDao = db.getScrobblingDao()
@@ -112,27 +112,33 @@ class TrackerBackfillPlanner @Inject constructor(
 		val chapterCache = HashMap<Long, Int>()
 		var globalOrder = 0
 
-		val historyRows = db.getHistoryDao().findAll(offset = 0, limit = limitPerService * 2)
-		for (row in historyRows) {
-			val mangaId = row.manga.id
-			if (!seenManga.add(mangaId)) continue
-			val manga = row.manga.toManga(row.tags.toMangaTags(), null)
-			val eligibleServices = services.filter { svc ->
-				val bucket = outByService.getValue(svc)
-				bucket.size < limitPerService &&
-					mangaId !in linkedByService.getValue(svc) &&
-					mangaId !in dismissedByService.getValue(svc) &&
-					svc.supportsManga(manga)
+		var historyOffset = 0
+		while (outByService.values.any { it.size < limitPerService }) {
+			val historyRows = db.getHistoryDao().findAll(offset = historyOffset, limit = HISTORY_PAGE_SIZE)
+			if (historyRows.isEmpty()) break
+			for (row in historyRows) {
+				val mangaId = row.manga.id
+				if (!seenManga.add(mangaId)) continue
+				val manga = row.manga.toManga(row.tags.toMangaTags(), null)
+				val eligibleServices = services.filter { svc ->
+					val bucket = outByService.getValue(svc)
+					bucket.size < limitPerService &&
+						mangaId !in linkedByService.getValue(svc) &&
+						mangaId !in dismissedByService.getValue(svc) &&
+						svc.supportsManga(manga)
+				}
+				if (eligibleServices.isEmpty()) continue
+				val order = globalOrder++
+				val chapterNum = chapterCache.getOrPut(mangaId) {
+					estimateLocalChapter(mangaId, row.history.chapterId, row.history.chaptersCount, row.history.percent)
+				}
+				val target = LibraryBackfillTarget(manga, chapterNum, orderIndex = order)
+				for (svc in eligibleServices) {
+					outByService.getValue(svc).add(target)
+				}
 			}
-			if (eligibleServices.isEmpty()) continue
-			val order = globalOrder++
-			val chapterNum = chapterCache.getOrPut(mangaId) {
-				estimateLocalChapter(mangaId, row.history.chapterId, row.history.chaptersCount, row.history.percent)
-			}
-			val target = LibraryBackfillTarget(manga, chapterNum, orderIndex = order)
-			for (svc in eligibleServices) {
-				outByService.getValue(svc).add(target)
-			}
+			if (historyRows.size < HISTORY_PAGE_SIZE) break
+			historyOffset += historyRows.size
 		}
 
 		val favRows = db.getFavouritesDao().findAll()
@@ -353,8 +359,8 @@ class TrackerBackfillPlanner @Inject constructor(
 				if (err.statusCode == 429 || err.statusCode == 503) defaultBackoffMs else null
 			}
 			else -> {
-				val msg = err.message.orEmpty()
-				if ("429" in msg || "too many requests" in msg.lowercase() || "rate limit" in msg.lowercase()) {
+				val msg = err.message.orEmpty().lowercase()
+				if ("429" in msg || "too many requests" in msg || "too_many_requests" in msg || "rate limit" in msg || "503" in msg) {
 					defaultBackoffMs
 				} else {
 					null
@@ -387,7 +393,7 @@ class TrackerBackfillPlanner @Inject constructor(
 	}
 
 	companion object {
-		const val MAX_BACKFILL_ITEMS = 120
+		private const val HISTORY_PAGE_SIZE = 500
 		private const val SEARCH_TIMEOUT_MS = 6_000L
 		private const val PREFETCH_LIBRARY_TIMEOUT_MS = 5_000L
 		private const val MAX_FALLBACK_QUERIES = 3

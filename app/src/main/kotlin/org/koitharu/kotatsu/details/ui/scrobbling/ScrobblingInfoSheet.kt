@@ -39,6 +39,8 @@ class ScrobblingInfoSheet :
 
 	private val viewModel by activityViewModels<DetailsViewModel>()
 	private var scrobblerIndex: Int = -1
+	private var isBindingSpinner: Boolean = false
+	private var hasBoundInitialState: Boolean = false
 
 	private var menu: PopupMenu? = null
 
@@ -74,6 +76,7 @@ class ScrobblingInfoSheet :
 	override fun onDestroyView() {
 		super.onDestroyView()
 		menu = null
+		hasBoundInitialState = false
 	}
 
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
@@ -86,10 +89,18 @@ class ScrobblingInfoSheet :
 
 
 	override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+		if (isBindingSpinner || !hasBoundInitialState) {
+			return
+		}
+		val current = viewModel.scrobblingInfo.value.getOrNull(scrobblerIndex) ?: return
+		val selectedStatus = ScrobblingStatus.entries.getOrNull(position)
+		if (selectedStatus == current.status) {
+			return
+		}
 		viewModel.updateScrobbling(
 			index = scrobblerIndex,
 			rating = requireViewBinding().ratingBar.rating / requireViewBinding().ratingBar.numStars,
-			status = ScrobblingStatus.entries.getOrNull(position),
+			status = selectedStatus,
 		)
 	}
 
@@ -124,9 +135,20 @@ class ScrobblingInfoSheet :
 		}
 		val binding = viewBinding ?: return
 		binding.textViewTitle.text = scrobbling.title
-		binding.ratingBar.rating = scrobbling.rating * binding.ratingBar.numStars
+		val targetRating = scrobbling.rating * binding.ratingBar.numStars
+		if (binding.ratingBar.rating != targetRating) {
+			binding.ratingBar.rating = targetRating
+		}
 		binding.textViewDescription.text = scrobbling.description?.sanitize()
-		binding.spinnerStatus.setSelection(scrobbling.status?.ordinal ?: -1)
+		val targetPos = scrobbling.status?.ordinal ?: -1
+		if (targetPos >= 0 && binding.spinnerStatus.selectedItemPosition != targetPos) {
+			isBindingSpinner = true
+			binding.spinnerStatus.setSelection(targetPos, false)
+			binding.spinnerStatus.post {
+				isBindingSpinner = false
+			}
+		}
+		hasBoundInitialState = true
 		binding.imageViewLogo.contentDescription = getString(scrobbling.scrobbler.titleResId)
 		binding.imageViewLogo.setImageResource(scrobbling.scrobbler.iconResId)
 		binding.imageViewCover.setImageAsync(scrobbling.coverUrl)

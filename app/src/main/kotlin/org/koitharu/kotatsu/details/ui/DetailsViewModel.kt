@@ -247,9 +247,14 @@ class DetailsViewModel @Inject constructor(
 		relatedRefresh.value++
 	}
 
+	private val scrobbleUpdateJobs = java.util.EnumMap<org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService, Job>(
+		org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService::class.java,
+	)
+
 	fun updateScrobbling(index: Int, rating: Float, status: ScrobblingStatus?) {
 		val scrobbler = getScrobbler(index) ?: return
-		launchJob(Dispatchers.Default) {
+		scrobbleUpdateJobs[scrobbler.scrobblerService]?.cancel()
+		scrobbleUpdateJobs[scrobbler.scrobblerService] = launchJob(Dispatchers.Default) {
 			scrobbler.updateScrobblingInfo(
 				mangaId = mangaId,
 				rating = rating,

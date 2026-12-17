@@ -1,6 +1,7 @@
 package org.koitharu.kotatsu.settings.sources.catalog
 
 import androidx.annotation.WorkerThread
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.room.invalidationTrackerFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,6 +15,8 @@ import kotlinx.coroutines.plus
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.db.TABLE_SOURCES
+import org.koitharu.kotatsu.core.model.ContentTypeQueryMatcher
+import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.BaseViewModel
 import org.koitharu.kotatsu.core.ui.util.ReversibleAction
@@ -36,6 +39,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SourcesCatalogViewModel @Inject constructor(
+	savedStateHandle: SavedStateHandle,
 	private val repository: MangaSourcesRepository,
 	db: MangaDatabase,
 	private val settings: AppSettings,
@@ -48,9 +52,11 @@ class SourcesCatalogViewModel @Inject constructor(
 		it.add(null)
 	}
 
+	private val initialSection = SourcesCatalogSection.fromName(savedStateHandle.get<String>(AppRouter.KEY_SECTION))
 	private val searchQuery = MutableStateFlow<String?>(null)
 	val appliedFilter = MutableStateFlow(
 		SourcesCatalogFilter(
+			section = initialSection,
 			types = emptySet(),
 			locale = Locale.getDefault().language.takeIf { it in locales },
 			isNewOnly = false,
@@ -93,6 +99,13 @@ class SourcesCatalogViewModel @Inject constructor(
 
 	fun setLocale(value: String?) {
 		appliedFilter.value = appliedFilter.value.copy(locale = value)
+	}
+
+	fun setSection(section: SourcesCatalogSection) {
+		val current = appliedFilter.value
+		if (current.section == section) return
+		val retainedTypes = current.types.filterTo(EnumSet.noneOf(ContentType::class.java)) { section.matches(it) }
+		appliedFilter.value = current.copy(section = section, types = retainedTypes)
 	}
 
 	fun addSource(source: MangaSource) {
@@ -139,28 +152,41 @@ class SourcesCatalogViewModel @Inject constructor(
 		presetSourceNames: Set<String>,
 	): List<SourceCatalogItem> {
 		val isPreset = activePresetId != 0L
+		val effectiveTypes = filter.section.effectiveTypes(filter.types)
 		val sources = repository.queryParserSources(
 			isDisabledOnly = !isPreset,
 			isNewOnly = filter.isNewOnly,
 			excludeBroken = isPreset,
-			types = filter.types,
+			types = effectiveTypes,
 			query = query,
 			locale = filter.locale,
 			sortOrder = SourcesSortOrder.ALPHABETIC,
 		)
 		return if (sources.isEmpty()) {
+			val hasInOtherLanguages = filter.locale != null && repository.queryParserSources(
+				isDisabledOnly = !isPreset,
+				isNewOnly = filter.isNewOnly,
+				excludeBroken = isPreset,
+				types = effectiveTypes,
+				query = query,
+				locale = null,
+				sortOrder = null,
+			).isNotEmpty()
+			val actionResId = if (hasInOtherLanguages) R.string.sources_catalog_show_all_languages else 0
 			listOf(
 				if (query == null) {
 					SourceCatalogItem.Hint(
 						icon = R.drawable.ic_empty_feed,
 						title = R.string.no_manga_sources,
 						text = R.string.no_manga_sources_catalog_text,
+						actionResId = actionResId,
 					)
 				} else {
 					SourceCatalogItem.Hint(
 						icon = R.drawable.ic_empty_feed,
 						title = R.string.nothing_found,
 						text = R.string.no_manga_sources_found,
+						actionResId = actionResId,
 					)
 				},
 			)
@@ -194,7 +220,9 @@ class SourcesCatalogViewModel @Inject constructor(
 
 	@WorkerThread
 	private fun getContentTypes(isNsfwDisabled: Boolean): List<ContentType> {
-		val result = repository.allMangaSources.mapSortedByCount { it.contentType }
+		val result = ContentTypeQueryMatcher.sortForDisplay(
+			repository.allMangaSources.mapSortedByCount { it.contentType },
+		)
 		return if (isNsfwDisabled) {
 			result.filterNot { it == ContentType.HENTAI }
 		} else {

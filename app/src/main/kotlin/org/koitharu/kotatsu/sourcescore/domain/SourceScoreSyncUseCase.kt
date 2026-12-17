@@ -8,6 +8,7 @@ import org.koitharu.kotatsu.sourcescore.data.CommunityDatabase
 import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
 import org.koitharu.kotatsu.sourcescore.data.ProbeDto
 import org.koitharu.kotatsu.sourcescore.data.SourceScoreEntity
+import org.koitharu.kotatsu.sourcescore.data.isSupporterRequired
 import org.koitharu.kotatsu.sourcescore.data.nicknameRejection
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -58,12 +59,19 @@ class SourceScoreSyncUseCase @Inject constructor(
 						settings.nickname = identity.nickname
 						settings.syncedNickname = identity.nickname
 					}
+					val remoteAvatar = identity.effectiveAvatar
+					if (settings.avatar.isNullOrEmpty() && !remoteAvatar.isNullOrEmpty()) {
+						settings.avatar = remoteAvatar
+						settings.syncedAvatar = remoteAvatar
+						settings.hasSeenAvatarPrompt = true
+					}
 				}
 		}
 
 		// Onboarding and the api push the nickname as soon as the account exists; this is the backstop
 		// for a push that failed while offline.
 		pushNicknameIfPending()
+		pushAvatarIfPending()
 
 		if (settings.isTelemetryEnabled) {
 			uploadPending()
@@ -86,6 +94,21 @@ class SourceScoreSyncUseCase @Inject constructor(
 				if (nicknameRejection(it) != null) settings.nickname = settings.syncedNickname
 			}
 			.onSuccess { settings.syncedNickname = nickname }
+	}
+
+	/** Retried until the server accepts it (e.g. after server deployment), and skipped once it has. */
+	private suspend fun pushAvatarIfPending() {
+		val avatar = settings.avatar ?: return
+		if (avatar == settings.syncedAvatar) return
+		runCatchingCancellable { api.setAvatar(avatar) }
+			.onFailure { err ->
+				Log.w(TAG, "Avatar push failed", err)
+				if (err.isSupporterRequired()) {
+					settings.isSupporter = false
+					settings.avatar = settings.syncedAvatar
+				}
+			}
+			.onSuccess { settings.syncedAvatar = avatar }
 	}
 
 	/**

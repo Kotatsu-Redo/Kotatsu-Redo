@@ -42,6 +42,7 @@ class PaceEstimator(
 	private var spansChapters = false
 	private var hasEvents = false
 	private val recentMoves = ArrayDeque<Pair<Long, Double>>()
+	private var recentMovesSum = 0.0
 	private var currentChapter: Long? = null
 
 	// Paged
@@ -77,11 +78,13 @@ class PaceEstimator(
 		}
 		if (!running && lastEventMs >= 0L) {
 			// The time since the last scroll went on reading what that scroll brought into view
-			activeMs += minOf((nowMs - lastEventMs).coerceAtLeast(0L), idleCap(recentGaps))
+			val gap = (nowMs - lastEventMs).coerceAtLeast(0L)
+			activeMs += if (gap <= MIN_IDLE_CAP_MS) gap else minOf(gap, idleCap(recentGaps))
 		}
 		clockRunning = running
 		lastEventMs = -1L
 		recentMoves.clear()
+		recentMovesSum = 0.0
 		// Whatever the reader did while it was stopped says nothing about a page's stay
 		stayTainted = true
 	}
@@ -104,18 +107,23 @@ class PaceEstimator(
 		}
 		if (lastEventMs >= 0L) {
 			val gap = (nowMs - lastEventMs).coerceAtLeast(0L)
-			activeMs += minOf(gap, idleCap(recentGaps))
+			activeMs += if (gap <= MIN_IDLE_CAP_MS) gap else minOf(gap, idleCap(recentGaps))
 			recentGaps.addLast(gap)
 			while (recentGaps.size > GAP_HISTORY) recentGaps.removeFirst()
 		}
 		lastEventMs = nowMs
 		hasEvents = true
+		val absDelta = abs(deltaWidths)
 		if (deltaWidths > 0) forward += deltaWidths else backward -= deltaWidths
-		recentMoves.addLast(nowMs to abs(deltaWidths))
+		recentMoves.addLast(nowMs to absDelta)
+		recentMovesSum += absDelta
 		while (recentMoves.isNotEmpty() && nowMs - recentMoves.first().first > SKIP_WINDOW_MS) {
-			recentMoves.removeFirst()
+			recentMovesSum -= recentMoves.removeFirst().second
 		}
-		if (recentMoves.sumOf { it.second } > SKIP_VIEWPORTS * viewportWidths) {
+		if (recentMoves.isEmpty()) {
+			recentMovesSum = 0.0
+		}
+		if (recentMovesSum > SKIP_VIEWPORTS * viewportWidths) {
 			skipped = true
 		}
 		if (activeMs >= WINDOW_ACTIVE_MS) {
@@ -151,6 +159,7 @@ class PaceEstimator(
 		spansChapters = false
 		hasEvents = false
 		recentMoves.clear()
+		recentMovesSum = 0.0
 	}
 
 	/** A page of a paged reader came on screen. */

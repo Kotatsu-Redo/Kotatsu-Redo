@@ -18,7 +18,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.koitharu.kotatsu.core.util.ext.mangaExtra
 import org.koitharu.kotatsu.core.util.ext.mangaSourceExtra
+import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.wrap.domain.RealWrapStatsSource
 import kotlin.coroutines.cancellation.CancellationException
@@ -34,13 +36,30 @@ class WrapCovers(
 	private val imageLoader: ImageLoader,
 ) {
 
-	suspend fun load(url: String, source: MangaSource? = null): Bitmap? {
+	suspend fun load(
+		url: String,
+		source: MangaSource? = null,
+		fallbackUrl: String? = null,
+		manga: Manga? = null,
+	): Bitmap? {
+		loadSingle(url, source, manga)?.let { return it }
+		val fallback = fallbackUrl?.takeIf { it.isNotBlank() && it != url } ?: return null
+		return loadSingle(fallback, source, manga)
+	}
+
+	private suspend fun loadSingle(
+		url: String,
+		source: MangaSource?,
+		manga: Manga?,
+	): Bitmap? {
 		val builder = ImageRequest.Builder(context)
 			.data(url)
 			// One size for every slot, so the story and the share card hit the same memory cache entry.
 			.size(COVER_WIDTH, COVER_HEIGHT)
 			.allowHardware(false)
-		if (source != null) {
+		if (manga != null) {
+			builder.mangaExtra(manga)
+		} else if (source != null) {
 			builder.mangaSourceExtra(source)
 		}
 		val request = builder.build()
@@ -78,13 +97,28 @@ internal val LocalWrapCovers = staticCompositionLocalOf<WrapCovers?> { null }
 
 /** The cover at [url] once it has loaded, null until then or if it cannot load. */
 @Composable
-internal fun rememberCover(url: String?, source: MangaSource? = null): State<ImageBitmap?> {
+internal fun rememberCover(
+	url: String?,
+	source: MangaSource? = null,
+	fallbackUrl: String? = null,
+	manga: Manga? = null,
+): State<ImageBitmap?> {
 	val covers = LocalWrapCovers.current
-	return produceState<ImageBitmap?>(null, url, source, covers) {
+	return produceState<ImageBitmap?>(null, url, fallbackUrl, source, manga?.id, covers) {
 		// produceState keeps its value across key changes: drop the previous title's cover first.
 		value = null
-		if (url != null && covers != null) {
-			value = covers.load(url, source)?.asImageBitmap()
+		if (covers != null) {
+			val primary = url?.takeIf { it.isNotBlank() }
+			val fallback = fallbackUrl?.takeIf { it.isNotBlank() && it != primary }
+			val target = primary ?: fallback
+			if (target != null) {
+				value = covers.load(
+					url = target,
+					source = source ?: manga?.source,
+					fallbackUrl = if (primary != null) fallback else null,
+					manga = manga,
+				)?.asImageBitmap()
+			}
 		}
 	}
 }

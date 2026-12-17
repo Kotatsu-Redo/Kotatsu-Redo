@@ -33,7 +33,7 @@ object DecodedPageCache {
 
 	private const val MAX_ENTRIES = 2
 	private const val MAX_TOTAL_BYTES = 48L * 1024L * 1024L
-	private const val MAX_PREDECODE_PIXELS = 12_000_000L
+	private const val MAX_PREDECODE_PIXELS = 20_000_000L
 	private const val RAM_HEADROOM_BYTES = 96L * 1024L * 1024L
 	private const val SNIFF_BYTES = 256
 
@@ -88,6 +88,30 @@ object DecodedPageCache {
 	}
 
 	/**
+	 * Acquires any cached bitmap for [uri] regardless of [Bitmap.Config], so auxiliary consumers
+	 * (such as [org.koitharu.kotatsu.reader.domain.erase.ImageHider]) can reuse an already-decoded
+	 * page from RAM instead of decoding the file from disk a second time.
+	 */
+	fun acquireAny(uri: Uri): Lease? {
+		val uriStr = uri.toString()
+		synchronized(lock) {
+			val it = cache.entries.iterator()
+			while (it.hasNext()) {
+				val (k, entry) = it.next()
+				if (k.uri != uriStr) continue
+				if (entry.recycled || entry.bitmap.isRecycled) {
+					it.remove()
+					totalBytes = (totalBytes - entry.byteSize).coerceAtLeast(0L)
+					continue
+				}
+				entry.refCount++
+				return Lease(entry)
+			}
+			return null
+		}
+	}
+
+	/**
 	 * If a background pre-decode is already in progress for [uri], waits for it so we never decode
 	 * the same page twice when the user swipes onto it mid-decode.
 	 */
@@ -100,6 +124,60 @@ object DecodedPageCache {
 			kotlinx.coroutines.runBlocking { pending.await() }
 		}
 		return acquire(uri, config)
+	}
+
+	/**
+	 * Transfers sole ownership of a pre-decoded, unleased [Bitmap] directly to the caller (e.g.
+	 * non-tiled [org.koitharu.kotatsu.reader.ui.FastImageDecoder]), removing it from the cache
+	 * with zero pixel copies and immediately freeing its cache budget.
+	 */
+	fun take(uri: Uri, config: Bitmap.Config): Bitmap? {
+		val key = Key(uri.toString(), config)
+		synchronized(lock) {
+			val entry = cache[key] ?: return null
+			if (entry.recycled || entry.bitmap.isRecycled) {
+				cache.remove(key)
+				totalBytes = (totalBytes - entry.byteSize).coerceAtLeast(0L)
+				return null
+			}
+			if (entry.refCount != 0) {
+				return null
+			}
+			cache.remove(key)
+			totalBytes = (totalBytes - entry.byteSize).coerceAtLeast(0L)
+			entry.evicted = true
+			return entry.bitmap
+		}
+	}
+
+	/**
+	 * Awaits an in-flight pre-decode for [uri] if one is running, then transfers sole ownership of
+	 * the resulting [Bitmap] via [take] so non-tiled loads never decode the same page twice.
+	 */
+	fun takeWaitingIfInFlight(uri: Uri, config: Bitmap.Config): Bitmap? {
+		take(uri, config)?.let { return it }
+		val key = Key(uri.toString(), config)
+		val pending = inFlight[key] ?: return null
+		runCatching {
+			kotlinx.coroutines.runBlocking { pending.await() }
+		}
+		return take(uri, config)
+	}
+
+	/**
+	 * Marks [uri] as actively being decoded by a foreground decoder so [predecode] skips it
+	 * instead of racing and decoding the same page a second time.
+	 */
+	internal fun tryBeginForegroundDecode(uri: Uri, config: Bitmap.Config): CompletableDeferred<Unit>? {
+		val key = Key(uri.toString(), config)
+		val signal = CompletableDeferred<Unit>()
+		return if (inFlight.putIfAbsent(key, signal) == null) signal else null
+	}
+
+	internal fun endForegroundDecode(uri: Uri, config: Bitmap.Config, signal: CompletableDeferred<Unit>) {
+		val key = Key(uri.toString(), config)
+		inFlight.remove(key, signal)
+		signal.complete(Unit)
 	}
 
 	/**
@@ -246,7 +324,9 @@ object DecodedPageCache {
 				val estimated = pixels * if (info.alphaPresent) 4L else bytesPerPixel
 				if (pixels <= 0L || pixels > MAX_PREDECODE_PIXELS || estimated > MAX_TOTAL_BYTES) return null
 				if (context.ramAvailable < estimated + RAM_HEADROOM_BYTES) return null
-				BitmapDecoderCompat.decodeAvif(buffer, config)
+				// libavif (dav1d NEON) is ~2.2x faster than Android MediaCodec platform AVIF
+				// and avoids video-DSP IPC spin-up per image; cap to 2 threads for background predecode.
+				BitmapDecoderCompat.decodeAvif(buffer, config, maxThreads = 2)
 			}
 
 			BitmapDecoderCompat.isJxlHeader(header, read) -> {
@@ -254,10 +334,10 @@ object DecodedPageCache {
 				val bytes = openStream(uri)?.use { it.readBytes() } ?: return null
 				val size = com.awxkee.jxlcoder.JxlCoder.getSize(bytes) ?: return null
 				val pixels = size.width.toLong() * size.height.toLong()
-				val estimated = pixels * 4L
+				val estimated = pixels * bytesPerPixel
 				if (pixels <= 0L || pixels > MAX_PREDECODE_PIXELS || estimated > MAX_TOTAL_BYTES) return null
 				if (context.ramAvailable < estimated + RAM_HEADROOM_BYTES) return null
-				BitmapDecoderCompat.decodeJxlBytes(bytes)
+				BitmapDecoderCompat.decodeJxlBytes(bytes, preferredConfig = config)
 			}
 
 			BitmapDecoderCompat.isWebpHeader(header, read) || BitmapDecoderCompat.isPngHeader(header, read) -> {

@@ -66,6 +66,11 @@ class AccountsSettingsFragment : BasePreferenceFragment(R.string.accounts_and_sy
 
 	override fun onPreferenceTreeClick(preference: Preference): Boolean {
 		return when (preference.key) {
+			AppSettings.KEY_SCROBBLER_ALL -> {
+				router.openUnifiedScrobblerList()
+				true
+			}
+
 			AppSettings.KEY_SHIKIMORI -> {
 				handleScrobblerClick(ScrobblerService.SHIKIMORI)
 				true

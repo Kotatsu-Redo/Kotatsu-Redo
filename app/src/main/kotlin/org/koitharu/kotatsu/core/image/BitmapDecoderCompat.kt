@@ -75,13 +75,18 @@ object BitmapDecoderCompat {
 	}
 
 	@Blocking
-	fun decode(stream: InputStream, type: MimeType?, isMutable: Boolean = false): Bitmap {
+	fun decode(
+		stream: InputStream,
+		type: MimeType?,
+		isMutable: Boolean = false,
+		preferredConfig: Bitmap.Config? = null,
+	): Bitmap {
 		val format = type?.subtype
 		if (format == FORMAT_AVIF) {
-			return decodeAvif(stream.toByteBuffer())
+			return decodeAvif(stream.toByteBuffer(), preferredConfig)
 		}
 		if (format == FORMAT_JXL) {
-			return decodeJxl(stream.readBytes(), isMutable)
+			return decodeJxl(stream.readBytes(), isMutable, preferredConfig)
 		}
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
 			val input = if (stream.markSupported()) stream else stream.buffered()
@@ -90,16 +95,21 @@ object BitmapDecoderCompat {
 			val headerSize = input.readNBytesCompat(header)
 			input.reset()
 			if (isJxl(header.toByteString(0, headerSize))) {
-				return decodeJxl(input.readBytes(), isMutable)
+				return decodeJxl(input.readBytes(), isMutable, preferredConfig)
 			}
 			val opts = BitmapFactory.Options()
 			opts.inMutable = isMutable
+			if (preferredConfig != null) opts.inPreferredConfig = preferredConfig
 			return checkBitmapNotNull(BitmapFactory.decodeStream(input, null, opts), format)
 		}
 		val byteBuffer = stream.toByteBuffer()
 		return when {
-			AvifDecoder.isAvifImage(byteBuffer) -> decodeAvif(byteBuffer)
-			isJxl(byteBuffer) -> decodeJxl(ByteArray(byteBuffer.remaining()).also { byteBuffer.duplicate().get(it) }, isMutable)
+			AvifDecoder.isAvifImage(byteBuffer) -> decodeAvif(byteBuffer, preferredConfig)
+			isJxl(byteBuffer) -> decodeJxl(
+				ByteArray(byteBuffer.remaining()).also { byteBuffer.duplicate().get(it) },
+				isMutable,
+				preferredConfig,
+			)
 			else -> ImageDecoder.decodeBitmap(ImageDecoder.createSource(byteBuffer), DecoderConfigListener(isMutable))
 		}
 	}
@@ -214,7 +224,11 @@ object BitmapDecoderCompat {
 	private fun decodeAvif(bytes: ByteBuffer): Bitmap = decodeAvif(bytes, null)
 
 	@Blocking
-	fun decodeAvif(bytes: ByteBuffer, preferredConfig: Bitmap.Config?): Bitmap {
+	fun decodeAvif(
+		bytes: ByteBuffer,
+		preferredConfig: Bitmap.Config?,
+		maxThreads: Int = 3,
+	): Bitmap {
 		val info = Info()
 		if (!AvifDecoder.getInfo(bytes, bytes.remaining(), info)) {
 			throw ImageDecodeException(
@@ -231,7 +245,7 @@ object BitmapDecoderCompat {
 			else -> Bitmap.Config.RGB_565
 		}
 		val bitmap = createBitmap(info.width, info.height, config)
-		val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
+		val threads = Runtime.getRuntime().availableProcessors().coerceIn(1, maxThreads.coerceAtLeast(1))
 		if (!AvifDecoder.decode(bytes, bytes.remaining(), bitmap, threads)) {
 			bitmap.recycle()
 			throw ImageDecodeException(null, FORMAT_AVIF)
@@ -248,7 +262,11 @@ object BitmapDecoderCompat {
 	}
 
 	@Blocking
-	fun decodeJxlBytes(bytes: ByteArray, isMutable: Boolean = false): Bitmap = decodeJxl(bytes, isMutable)
+	fun decodeJxlBytes(
+		bytes: ByteArray,
+		isMutable: Boolean = false,
+		preferredConfig: Bitmap.Config? = null,
+	): Bitmap = decodeJxl(bytes, isMutable, preferredConfig)
 
 	fun isWebpHeader(header: ByteArray, length: Int): Boolean {
 		return length >= 12 &&
@@ -291,13 +309,22 @@ object BitmapDecoderCompat {
 		return isJxl(header.toByteString(0, minOf(length, JXL_HEADER_SIZE)))
 	}
 
-	private fun decodeJxl(bytes: ByteArray, isMutable: Boolean = false): Bitmap {
+	private fun decodeJxl(
+		bytes: ByteArray,
+		isMutable: Boolean = false,
+		preferredConfig: Bitmap.Config? = null,
+	): Bitmap {
 		if (!JxlSupport.isAvailable) {
 			throw ImageDecodeException(null, FORMAT_JXL, "JPEG XL is not supported on this device")
 		}
-		// 8-bit RGBA whatever the source depth: a HARDWARE or F16 bitmap cannot be re-encoded to PNG
-		// by the reader's conversion fallback the same way
-		val bitmap = JxlCoder.decode(bytes, PreferredColorConfig.RGBA_8888, ScaleMode.FIT)
+		// 8-bit RGBA or RGB_565 whatever the source depth: a HARDWARE or F16 bitmap cannot be
+		// re-encoded to PNG by the reader's conversion fallback the same way.
+		val targetConfig = if (!isMutable && preferredConfig == Bitmap.Config.RGB_565) {
+			PreferredColorConfig.RGB_565
+		} else {
+			PreferredColorConfig.RGBA_8888
+		}
+		val bitmap = JxlCoder.decode(bytes, targetConfig, ScaleMode.FIT)
 		if (!isMutable || bitmap.isMutable) {
 			return bitmap
 		}

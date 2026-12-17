@@ -7,6 +7,8 @@ import android.graphics.BitmapRegionDecoder
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Point
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Build
@@ -53,7 +55,7 @@ class FastImageRegionDecoder(
 	private val bitmapConfig: Bitmap.Config = Bitmap.Config.RGB_565,
 ) : ImageRegionDecoder {
 
-	private enum class Format { AVIF, WEBP, PNG, JXL, OTHER }
+	internal enum class Format { AVIF, WEBP, PNG, JXL, OTHER }
 
 	private val rwLock = ReentrantReadWriteLock(true)
 	private val decodeLock = Any()
@@ -108,9 +110,10 @@ class FastImageRegionDecoder(
 			return size
 		}
 
-		val format = sniffFormat(uri)
+		val sniff = sniffHeader(uri)
+		val format = sniff.format
 		if (format == Format.AVIF || format == Format.WEBP || format == Format.PNG || (format == Format.JXL && JxlSupport.isAvailable)) {
-			val probed = probeDimensions(uri, format)
+			val probed = probeDimensions(uri, sniff)
 			if (probed != null && probed.size.x > 0 && probed.size.y > 0) {
 				if (shouldUseSinglePass(context, format, probed.size.x, probed.size.y)) {
 					rwLock.write {
@@ -218,7 +221,16 @@ class FastImageRegionDecoder(
 				}
 				return
 			}
-			val decoded = decodeWholeBitmap(uri, format, bitmapConfig, avifBuf)
+			val decoded = run {
+				val claim = DecodedPageCache.tryBeginForegroundDecode(uri, bitmapConfig)
+				try {
+					decodeWholeBitmap(uri, format, bitmapConfig, avifBuf)
+				} finally {
+					if (claim != null) {
+						DecodedPageCache.endForegroundDecode(uri, bitmapConfig, claim)
+					}
+				}
+			}
 			rwLock.write {
 				pendingAvifBuffer = null
 				if (recycled) {
@@ -238,20 +250,20 @@ class FastImageRegionDecoder(
 		val srcW = (right - left).coerceAtLeast(1)
 		val srcH = (bottom - top).coerceAtLeast(1)
 		val step = sampleSize.coerceAtLeast(1)
-		// Fast native row-copy path for full-res sub-tiles (avoids Canvas allocation overhead).
-		// Never use Bitmap.createBitmap(source, 0, 0, w, h) on the exact full bounds because Android
-		// returns `source` itself without copying, which SSIV would then recycle.
-		if (step == 1 && (left > 0 || top > 0 || srcW < source.width || srcH < source.height)) {
-			return Bitmap.createBitmap(source, left, top, srcW, srcH)
-		}
 		val outW = (srcW / step).coerceAtLeast(1)
 		val outH = (srcH / step).coerceAtLeast(1)
 		val outConfig = source.config ?: bitmapConfig
-		val tile = Bitmap.createBitmap(outW, outH, outConfig)
+		// Match source color space & alpha so Skia uses its direct row-blit/memcpy path
+		// instead of running a software color-space conversion or alpha-blend pipeline.
+		val tile = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && source.colorSpace != null) {
+			Bitmap.createBitmap(outW, outH, outConfig, source.hasAlpha(), source.colorSpace!!)
+		} else {
+			Bitmap.createBitmap(outW, outH, outConfig)
+		}
 		val canvas = Canvas(tile)
 		val src = Rect(left, top, (left + srcW).coerceAtMost(source.width), (top + srcH).coerceAtMost(source.height))
 		val dst = Rect(0, 0, outW, outH)
-		val paint = if (step > 1) FILTER_PAINT else null
+		val paint = if (step > 1) FILTER_PAINT else COPY_PAINT
 		canvas.drawBitmap(source, src, dst, paint)
 		return tile
 	}
@@ -268,6 +280,9 @@ class FastImageRegionDecoder(
 			else -> MAX_SINGLE_DECODE_PIXELS
 		}
 		if (pixels > maxPixels) return false
+		if (!isPlatformAvifUnsupported && format != Format.JXL && estimatedBytes > MAX_SINGLE_DECODE_BYTES) {
+			return false
+		}
 		if (context.isLowRamDevice() && !isPlatformAvifUnsupported && format != Format.JXL) {
 			return false
 		}
@@ -311,7 +326,9 @@ class FastImageRegionDecoder(
 		}
 	}
 
-	private fun sniffFormat(uri: Uri): Format {
+	private data class SniffResult(val format: Format, val header: ByteArray, val length: Int)
+
+	private fun sniffHeader(uri: Uri): SniffResult {
 		val header = ByteArray(SNIFF_HEADER_BYTES)
 		val read = openStream(uri)?.use { input ->
 			var total = 0
@@ -321,21 +338,22 @@ class FastImageRegionDecoder(
 				total += n
 			}
 			total
-		} ?: return Format.OTHER
-		return when {
+		} ?: return SniffResult(Format.OTHER, header, 0)
+		val format = when {
 			BitmapDecoderCompat.isAvifHeader(header, read) -> Format.AVIF
 			BitmapDecoderCompat.isWebpHeader(header, read) -> Format.WEBP
 			BitmapDecoderCompat.isPngHeader(header, read) -> Format.PNG
 			BitmapDecoderCompat.isJxlHeader(header, read) -> Format.JXL
 			else -> Format.OTHER
 		}
+		return SniffResult(format, header, read)
 	}
 
 	private data class ProbeResult(val size: Point, val avifBuffer: ByteBuffer? = null)
 
-	private fun probeDimensions(uri: Uri, format: Format): ProbeResult? {
+	private fun probeDimensions(uri: Uri, sniff: SniffResult): ProbeResult? {
 		return try {
-			when (format) {
+			when (sniff.format) {
 				Format.AVIF -> {
 					val bytes = readByteBuffer(uri) ?: return null
 					val info = AvifDecoder.Info()
@@ -354,19 +372,31 @@ class FastImageRegionDecoder(
 					ProbeResult(Point(size.width, size.height))
 				}
 
-				Format.WEBP, Format.PNG, Format.OTHER -> {
-					val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-					if (uri.isFileUri()) {
-						BitmapFactory.decodeFile(uri.toFile().absolutePath, opts)
-					} else {
-						openStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
-					}
-					if (opts.outWidth > 0 && opts.outHeight > 0) ProbeResult(Point(opts.outWidth, opts.outHeight)) else null
+				Format.PNG -> {
+					parsePngDimensions(sniff.header, sniff.length)?.let { return ProbeResult(it) }
+					probeBitmapFactoryBounds(uri)
 				}
+
+				Format.WEBP -> {
+					parseWebpDimensions(sniff.header, sniff.length)?.let { return ProbeResult(it) }
+					probeBitmapFactoryBounds(uri)
+				}
+
+				Format.OTHER -> probeBitmapFactoryBounds(uri)
 			}
 		} catch (_: Throwable) {
 			null
 		}
+	}
+
+	private fun probeBitmapFactoryBounds(uri: Uri): ProbeResult? {
+		val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+		if (uri.isFileUri()) {
+			BitmapFactory.decodeFile(uri.toFile().absolutePath, opts)
+		} else {
+			openStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+		}
+		return if (opts.outWidth > 0 && opts.outHeight > 0) ProbeResult(Point(opts.outWidth, opts.outHeight)) else null
 	}
 
 	class Factory(
@@ -383,8 +413,11 @@ class FastImageRegionDecoder(
 		/** Matches Android platform AV1 video-frame decoder ceiling. */
 		private const val MAX_PLATFORM_AVIF_SIZE = 4096
 
-		/** Covers high-res manga pages (e.g. 3000×4000 = 12 MP) while leaving tall webtoon strips tiled. */
-		private const val MAX_SINGLE_DECODE_PIXELS = 12_000_000L
+		/** Covers standard manga pages and typical 1100×14000 (~15 MP) WebP/PNG webtoon strips in RGB_565. */
+		private const val MAX_SINGLE_DECODE_PIXELS = 20_000_000L
+
+		/** Hard decoded byte cap for single-pass WebP/PNG so ARGB_8888 stays <=11 MP while RGB_565 covers up to 20 MP. */
+		private const val MAX_SINGLE_DECODE_BYTES = 44L * 1024L * 1024L
 
 		/** Ceiling when platform decoder cannot decode the format at all (large AVIF / JXL). */
 		private const val MAX_AVIF_OVERRIDE_PIXELS = 24_000_000L
@@ -392,7 +425,17 @@ class FastImageRegionDecoder(
 		/** Keep at least 64 MB free RAM headroom before opting into single-pass full decode. */
 		private const val RAM_HEADROOM_BYTES = 64L * 1024L * 1024L
 
-		private val FILTER_PAINT = Paint(Paint.FILTER_BITMAP_FLAG)
+		private val FILTER_PAINT = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+			xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC)
+			isDither = false
+		}
+
+		private val COPY_PAINT = Paint().apply {
+			xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC)
+			isFilterBitmap = false
+			isDither = false
+			isAntiAlias = false
+		}
 
 		internal fun openStream(uri: Uri): InputStream? = when {
 			uri.isZipUri() -> {
@@ -421,6 +464,88 @@ class FastImageRegionDecoder(
 
 		internal fun readBytes(uri: Uri): ByteArray? = openStream(uri)?.use { it.readBytes() }
 
+		internal fun sniffFormatFast(uri: Uri): Format {
+			val header = ByteArray(SNIFF_HEADER_BYTES)
+			val read = openStream(uri)?.use { input ->
+				var total = 0
+				while (total < header.size) {
+					val n = input.read(header, total, header.size - total)
+					if (n < 0) break
+					total += n
+				}
+				total
+			} ?: return Format.OTHER
+			return when {
+				BitmapDecoderCompat.isAvifHeader(header, read) -> Format.AVIF
+				BitmapDecoderCompat.isWebpHeader(header, read) -> Format.WEBP
+				BitmapDecoderCompat.isPngHeader(header, read) -> Format.PNG
+				BitmapDecoderCompat.isJxlHeader(header, read) -> Format.JXL
+				else -> Format.OTHER
+			}
+		}
+
+		private fun parsePngDimensions(header: ByteArray, length: Int): Point? {
+			if (length < 24) return null
+			if (header[12] != 'I'.code.toByte() || header[13] != 'H'.code.toByte() ||
+				header[14] != 'D'.code.toByte() || header[15] != 'R'.code.toByte()
+			) {
+				return null
+			}
+			val w = ((header[16].toInt() and 0xFF) shl 24) or
+				((header[17].toInt() and 0xFF) shl 16) or
+				((header[18].toInt() and 0xFF) shl 8) or
+				(header[19].toInt() and 0xFF)
+			val h = ((header[20].toInt() and 0xFF) shl 24) or
+				((header[21].toInt() and 0xFF) shl 16) or
+				((header[22].toInt() and 0xFF) shl 8) or
+				(header[23].toInt() and 0xFF)
+			return if (w > 0 && h > 0) Point(w, h) else null
+		}
+
+		private fun parseWebpDimensions(header: ByteArray, length: Int): Point? {
+			if (length < 30) return null
+			val c0 = header[12].toInt().toChar()
+			val c1 = header[13].toInt().toChar()
+			val c2 = header[14].toInt().toChar()
+			val c3 = header[15].toInt().toChar()
+			if (c0 != 'V' || c1 != 'P' || c2 != '8') return null
+			return when (c3) {
+				'X' -> {
+					val w = 1 + ((header[24].toInt() and 0xFF) or
+						((header[25].toInt() and 0xFF) shl 8) or
+						((header[26].toInt() and 0xFF) shl 16))
+					val h = 1 + ((header[27].toInt() and 0xFF) or
+						((header[28].toInt() and 0xFF) shl 8) or
+						((header[29].toInt() and 0xFF) shl 16))
+					if (w > 0 && h > 0) Point(w, h) else null
+				}
+
+				' ' -> {
+					// Lossy VP8 keyframe: 3-byte frame tag at 20..22, sync code 9D 01 2A at 23..25
+					if (header[23] != 0x9D.toByte() || header[24] != 0x01.toByte() || header[25] != 0x2A.toByte()) {
+						return null
+					}
+					val w = ((header[26].toInt() and 0xFF) or ((header[27].toInt() and 0x3F) shl 8))
+					val h = ((header[28].toInt() and 0xFF) or ((header[29].toInt() and 0x3F) shl 8))
+					if (w > 0 && h > 0) Point(w, h) else null
+				}
+
+				'L' -> {
+					// Lossless VP8L: signature 0x2F at byte 20, packed 14-bit w-1 & h-1 at bytes 21..24
+					if (header[20] != 0x2F.toByte()) return null
+					val b0 = header[21].toInt() and 0xFF
+					val b1 = header[22].toInt() and 0xFF
+					val b2 = header[23].toInt() and 0xFF
+					val b3 = header[24].toInt() and 0xFF
+					val w = 1 + (b0 or ((b1 and 0x3F) shl 8))
+					val h = 1 + (((b1 and 0xC0) shr 6) or (b2 shl 2) or ((b3 and 0x0F) shl 10))
+					if (w > 0 && h > 0) Point(w, h) else null
+				}
+
+				else -> null
+			}
+		}
+
 		private fun decodeWholeBitmap(
 			uri: Uri,
 			format: Format,
@@ -431,12 +556,12 @@ class FastImageRegionDecoder(
 				Format.AVIF -> {
 					val bytes = cachedAvifBuffer ?: readByteBuffer(uri)
 						?: throw FileNotFoundException("Cannot read AVIF: $uri")
-					BitmapDecoderCompat.decodeAvif(bytes, config)
+					BitmapDecoderCompat.decodeAvif(bytes, config, maxThreads = 3)
 				}
 
 				Format.JXL -> {
 					val bytes = readBytes(uri) ?: throw FileNotFoundException("Cannot read JXL: $uri")
-					BitmapDecoderCompat.decodeJxlBytes(bytes)
+					BitmapDecoderCompat.decodeJxlBytes(bytes, preferredConfig = config)
 				}
 
 				Format.WEBP, Format.PNG, Format.OTHER -> {
@@ -467,20 +592,50 @@ class FastImageDecoder(
 		if (!uri.isZipUri() && !uri.isFileUri()) {
 			return SkiaImageDecoder(bitmapConfig).decode(context, uri, sampleSize)
 		}
-		val opts = BitmapFactory.Options().apply {
-			inPreferredConfig = bitmapConfig
-			inSampleSize = sampleSize.coerceAtLeast(1)
+		if (sampleSize <= 1) {
+			DecodedPageCache.takeWaitingIfInFlight(uri, bitmapConfig)?.let { return it }
 		}
-		val direct = if (uri.isFileUri()) {
-			BitmapFactory.decodeFile(uri.toFile().absolutePath, opts)
+		val claim = if (sampleSize <= 1) {
+			DecodedPageCache.tryBeginForegroundDecode(uri, bitmapConfig)
 		} else {
-			FastImageRegionDecoder.openStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+			null
 		}
-		if (direct != null) {
-			return direct
+		try {
+			// Sniff AVIF & JXL upfront so BitmapFactory does not stall on MediaCodec AVIF (~1s) or fail on JXL.
+			when (FastImageRegionDecoder.sniffFormatFast(uri)) {
+				FastImageRegionDecoder.Format.AVIF -> {
+					val bytes = FastImageRegionDecoder.readByteBuffer(uri)
+						?: throw FileNotFoundException("Cannot read AVIF: $uri")
+					return BitmapDecoderCompat.decodeAvif(bytes, bitmapConfig, maxThreads = 3)
+				}
+
+				FastImageRegionDecoder.Format.JXL -> {
+					val bytes = FastImageRegionDecoder.readBytes(uri)
+						?: throw FileNotFoundException("Cannot read JXL: $uri")
+					return BitmapDecoderCompat.decodeJxlBytes(bytes, preferredConfig = bitmapConfig)
+				}
+
+				else -> Unit
+			}
+			val opts = BitmapFactory.Options().apply {
+				inPreferredConfig = bitmapConfig
+				inSampleSize = sampleSize.coerceAtLeast(1)
+			}
+			val direct = if (uri.isFileUri()) {
+				BitmapFactory.decodeFile(uri.toFile().absolutePath, opts)
+			} else {
+				FastImageRegionDecoder.openStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+			}
+			if (direct != null) {
+				return direct
+			}
+			val stream = FastImageRegionDecoder.openStream(uri) ?: throw FileNotFoundException("Not found: $uri")
+			return stream.use { BitmapDecoderCompat.decode(it, null, preferredConfig = bitmapConfig) }
+		} finally {
+			if (claim != null) {
+				DecodedPageCache.endForegroundDecode(uri, bitmapConfig, claim)
+			}
 		}
-		val stream = FastImageRegionDecoder.openStream(uri) ?: throw FileNotFoundException("Not found: $uri")
-		return stream.use { BitmapDecoderCompat.decode(it, null) }
 	}
 
 	class Factory(

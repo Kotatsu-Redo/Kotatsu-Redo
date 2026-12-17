@@ -100,14 +100,16 @@ abstract class StatsDao {
 				stats.started_at AS startedAt,
 				stats.duration AS duration,
 				stats.pages AS pages,
-				IFNULL(manga.title, '') AS title,
-				IFNULL(manga.cover_url, '') AS coverUrl,
+				IFNULL(NULLIF(preferences.title_override, ''), IFNULL(manga.title, '')) AS title,
+				IFNULL(NULLIF(preferences.cover_override, ''), IFNULL(NULLIF(manga.cover_url, ''), IFNULL(manga.large_cover_url, ''))) AS coverUrl,
+				IFNULL(NULLIF(manga.large_cover_url, ''), IFNULL(manga.cover_url, '')) AS fallbackCoverUrl,
 				IFNULL(manga.source, '') AS source,
 				IFNULL(history.chapters, 0) AS chapters,
 				IFNULL(history.percent, 0.0) AS historyPercent
 			FROM stats
 			INNER JOIN manga ON manga.manga_id = stats.manga_id
 			LEFT JOIN history ON history.manga_id = stats.manga_id
+			LEFT JOIN preferences ON preferences.manga_id = stats.manga_id
 			WHERE $where
 			ORDER BY stats.started_at DESC
 			""".trimIndent(),
@@ -165,6 +167,7 @@ data class StatsSessionRow(
 	val pages: Int,
 	val title: String,
 	val coverUrl: String,
+	val fallbackCoverUrl: String = "",
 	val source: String,
 	val chapters: Int,
 	val historyPercent: Float,

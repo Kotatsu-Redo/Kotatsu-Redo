@@ -15,6 +15,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.model.isTextContentType
 import org.koitharu.kotatsu.core.model.titleResId
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.ui.sheet.BaseAdaptiveSheet
@@ -56,7 +57,8 @@ class WelcomeSheet : BaseAdaptiveSheet<SheetWelcomeBinding>(), ChipsView.OnChipC
 		super.onViewBindingCreated(binding, savedInstanceState)
 		binding.textViewWelcomeTitle.isGone = resources.getBoolean(R.bool.is_tablet)
 		binding.chipsLocales.onChipClickListener = this
-		binding.chipsType.onChipClickListener = this
+		binding.chipsTypeComics.onChipClickListener = this
+		binding.chipsTypeBooks.onChipClickListener = this
 		binding.chipBackup.setOnClickListener(this)
 		binding.chipSync.setOnClickListener(this)
 		binding.chipDirectories.setOnClickListener(this)
@@ -130,9 +132,23 @@ class WelcomeSheet : BaseAdaptiveSheet<SheetWelcomeBinding>(), ChipsView.OnChipC
 	}
 
 	private fun onTypesChanged(value: FilterProperty<ContentType>) {
-		val chips = viewBinding?.chipsType ?: return
-		chips.setChips(
-			value.availableItems.map {
+		val binding = viewBinding ?: return
+		val (bookTypes, comicTypes) = value.availableItems.partition { it.isTextContentType() }
+		binding.textViewComicsTypeTitle.isGone = comicTypes.isEmpty()
+		binding.chipsTypeComics.isGone = comicTypes.isEmpty()
+		binding.chipsTypeComics.setChips(
+			comicTypes.map {
+				ChipsView.ChipModel(
+					title = getString(it.titleResId),
+					isChecked = it in value.selectedItems,
+					data = it,
+				)
+			},
+		)
+		binding.textViewBooksTypeTitle.isGone = bookTypes.isEmpty()
+		binding.chipsTypeBooks.isGone = bookTypes.isEmpty()
+		binding.chipsTypeBooks.setChips(
+			bookTypes.map {
 				ChipsView.ChipModel(
 					title = getString(it.titleResId),
 					isChecked = it in value.selectedItems,

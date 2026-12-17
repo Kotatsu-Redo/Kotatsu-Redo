@@ -153,6 +153,9 @@ class ScrobblingSelectorViewModel @Inject constructor(
 		}
 		doneJob = launchLoadingJob(Dispatchers.Default) {
 			val prevInfo = currentScrobbler.getScrobblingInfoOrNull(manga.id)
+			if (prevInfo != null && prevInfo.targetId != targetId) {
+				currentScrobbler.unregisterScrobbling(manga.id)
+			}
 			currentScrobbler.linkManga(manga.id, targetId)
 			val history = historyRepository.getOne(manga)
 			currentScrobbler.updateScrobblingInfo(

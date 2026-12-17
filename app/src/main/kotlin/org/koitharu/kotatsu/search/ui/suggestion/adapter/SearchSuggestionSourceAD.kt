@@ -6,6 +6,7 @@ import org.koitharu.kotatsu.core.model.getTitle
 import org.koitharu.kotatsu.databinding.ItemSearchSuggestionSourceBinding
 import org.koitharu.kotatsu.search.ui.suggestion.SearchSuggestionListener
 import org.koitharu.kotatsu.search.ui.suggestion.model.SearchSuggestionItem
+import org.koitharu.kotatsu.sourcescore.ui.HotSourceMarker
 
 fun searchSuggestionSourceAD(
 	listener: SearchSuggestionListener,
@@ -20,8 +21,10 @@ fun searchSuggestionSourceAD(
 		listener.onSourceClick(item.source)
 	}
 
+	val hotMarker = HotSourceMarker(context)
+
 	bind {
-		binding.textViewTitle.text = item.source.getTitle(context)
+		binding.textViewTitle.text = hotMarker.decorate(item.source.getTitle(context), item.isHot, atStart = true)
 		binding.textViewSubtitle.text = item.source.getSummary(context)
 		binding.switchLocal.isChecked = item.isEnabled
 		binding.imageViewCover.setImageAsync(item.source)

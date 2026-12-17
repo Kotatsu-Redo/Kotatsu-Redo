@@ -26,6 +26,7 @@ import org.koitharu.kotatsu.core.util.ext.removeItemDecoration
 import org.koitharu.kotatsu.databinding.FragmentReaderWebtoonBinding
 import org.koitharu.kotatsu.reader.domain.PageLoader
 import org.koitharu.kotatsu.reader.domain.indexOfPosition
+import org.koitharu.kotatsu.reader.ui.ReaderActivity
 import org.koitharu.kotatsu.reader.ui.ReaderState
 import org.koitharu.kotatsu.reader.ui.ReadingPaceHost
 import org.koitharu.kotatsu.reader.ui.pager.BasePageHolder
@@ -70,9 +71,21 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 			recyclerLifecycleDispatcher = RecyclerViewLifecycleDispatcher().also {
 				addOnScrollListener(it)
 			}
+			val refreshRateController = (activity as? ReaderActivity)?.refreshRateController
+			if (refreshRateController != null) {
+				addOnScrollListener(
+					object : RecyclerView.OnScrollListener() {
+						override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+							refreshRateController.onScrollStateChanged(newState != RecyclerView.SCROLL_STATE_IDLE)
+						}
+					},
+				)
+			}
 			setOnPullGestureListener(this@WebtoonReaderFragment)
+			val paceTracker = (activity as? ReadingPaceHost)?.paceTracker
 			paceListener = WebtoonRecyclerView.OnPaceScrollListener { dy, width, height ->
-				val tracker = (activity as? ReadingPaceHost)?.paceTracker ?: return@OnPaceScrollListener
+				val tracker = paceTracker ?: return@OnPaceScrollListener
+				if (!tracker.isAcceptingWebtoonScroll) return@OnPaceScrollListener
 				tracker.setPagePending(hasUndecodedPageOnScreen())
 				tracker.onWebtoonScroll(dy, width, height)
 			}

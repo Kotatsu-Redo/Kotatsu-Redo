@@ -93,9 +93,13 @@ import org.koitharu.kotatsu.reader.ui.config.ReaderConfigSheet
 import org.koitharu.kotatsu.scrobbling.common.domain.model.ScrobblerService
 import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerBackfillActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.config.ScrobblerConfigActivity
+import org.koitharu.kotatsu.scrobbling.common.ui.unified.UnifiedScrobblingActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.importer.TrackerImportActivity
 import org.koitharu.kotatsu.scrobbling.common.ui.selector.ScrobblingSelectorSheet
+import org.koitharu.kotatsu.search.domain.SearchContentFilter
 import org.koitharu.kotatsu.search.domain.SearchKind
+import org.koitharu.kotatsu.settings.sources.catalog.SourcesCatalogSection
+import org.koitharu.kotatsu.sourcescore.ui.history.MyCommentsActivity
 import org.koitharu.kotatsu.search.ui.MangaListActivity
 import org.koitharu.kotatsu.search.ui.multi.SearchActivity
 import org.koitharu.kotatsu.settings.SettingsActivity
@@ -138,11 +142,16 @@ class AppRouter private constructor(
 
     fun openList(tag: MangaTag) = openList(tag.source, MangaListFilter(tags = setOf(tag)), null)
 
-    fun openSearch(query: String, kind: SearchKind = SearchKind.SIMPLE) {
+    fun openSearch(
+        query: String,
+        kind: SearchKind = SearchKind.SIMPLE,
+        contentFilter: SearchContentFilter = SearchContentFilter.ALL,
+    ) {
         startActivity(
             Intent(contextOrNull() ?: return, SearchActivity::class.java)
                 .putExtra(KEY_QUERY, query)
-                .putExtra(KEY_KIND, kind),
+                .putExtra(KEY_KIND, kind)
+                .putExtra(KEY_CONTENT_FILTER, contentFilter.name),
         )
     }
 
@@ -226,9 +235,16 @@ class AppRouter private constructor(
         startActivity(suggestionsIntent(contextOrNull() ?: return))
     }
 
-    fun openSourcesCatalog() = startActivity(SourcesCatalogActivity::class.java)
+    fun openSourcesCatalog(section: SourcesCatalogSection = SourcesCatalogSection.ALL) {
+        startActivity(
+            Intent(contextOrNull() ?: return, SourcesCatalogActivity::class.java)
+                .putExtra(KEY_SECTION, section.name),
+        )
+    }
 
     fun openDownloads() = startActivity(DownloadsActivity::class.java)
+
+    fun openMyComments() = startActivity(MyCommentsActivity::class.java)
 
     fun openDirectoriesSettings() = startActivity(MangaDirectoriesActivity::class.java)
 
@@ -330,6 +346,12 @@ class AppRouter private constructor(
         startActivity(
             Intent(contextOrNull() ?: return, ScrobblerConfigActivity::class.java)
                 .putExtra(KEY_ID, scrobbler.id),
+        )
+    }
+
+    fun openUnifiedScrobblerList() {
+        startActivity(
+            Intent(contextOrNull() ?: return, UnifiedScrobblingActivity::class.java),
         )
     }
 
@@ -870,6 +892,7 @@ class AppRouter private constructor(
             .appendQueryParameter("id", mangaId.toString())
             .build()
 
+        const val KEY_CONTENT_FILTER = "content_filter"
         const val KEY_DATA = "data"
         const val KEY_ENTRIES = "entries"
         const val KEY_ERROR = "error"
@@ -887,6 +910,7 @@ class AppRouter private constructor(
         const val KEY_PREVIEW = "preview"
         const val KEY_QUERY = "query"
         const val KEY_READER_MODE = "reader_mode"
+        const val KEY_SECTION = "section"
         const val KEY_SORT_ORDER = "sort_order"
         const val KEY_SOURCE = "source"
         const val KEY_TAB = "tab"

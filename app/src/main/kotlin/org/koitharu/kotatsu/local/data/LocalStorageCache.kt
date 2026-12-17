@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.StatFs
 import android.webkit.MimeTypeMap
+import androidx.collection.LruCache
 import com.tomclaw.cache.DiskLruCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
@@ -54,10 +55,22 @@ class LocalStorageCache(
 		}.getOrThrow()
 	}
 
+	/**
+	 * Hot-path in-memory index so repeated lookups of active pages do not trigger
+	 * `com.tomclaw.cache.DiskLruCache.get()`, which rewrites the entire disk journal on every read.
+	 */
+	private val hotFiles = LruCache<String, File>(HOT_CACHE_SIZE)
+
 	suspend operator fun get(url: String): File? = withContext(Dispatchers.IO) {
+		hotFiles[url]?.let { cached ->
+			if (cached.takeIfReadable() != null) {
+				return@withContext cached
+			}
+			hotFiles.remove(url)
+		}
 		val cache = lruCache.get()
 		runInterruptible {
-			cache.get(url)?.takeIfReadable()
+			cache.get(url)?.takeIfReadable()?.also { hotFiles.put(url, it) }
 		}
 	}
 
@@ -72,7 +85,7 @@ class LocalStorageCache(
 			}
 			val cache = lruCache.get()
 			runInterruptible {
-				cache.put(url, file)
+				cache.put(url, file).also { hotFiles.put(url, it) }
 			}
 		} finally {
 			file.delete()
@@ -85,7 +98,7 @@ class LocalStorageCache(
 			bitmap.compressToPNG(file)
 			val cache = lruCache.get()
 			runInterruptible {
-				cache.put(url, file)
+				cache.put(url, file).also { hotFiles.put(url, it) }
 			}
 		} finally {
 			file.delete()
@@ -93,6 +106,7 @@ class LocalStorageCache(
 	}
 
 	suspend fun clear() {
+		hotFiles.evictAll()
 		val cache = lruCache.get()
 		runInterruptible(Dispatchers.IO) {
 			cache.clearCache()
@@ -115,5 +129,9 @@ class LocalStorageCache(
 		val rootDir = checkNotNull(cacheDir.parentFile) { "Cannot get parent for ${cacheDir.absolutePath}" }
 		val name = UUID.randomUUID().toString() + "." + ext
 		return File(rootDir, name)
+	}
+
+	private companion object {
+		const val HOT_CACHE_SIZE = 256
 	}
 }

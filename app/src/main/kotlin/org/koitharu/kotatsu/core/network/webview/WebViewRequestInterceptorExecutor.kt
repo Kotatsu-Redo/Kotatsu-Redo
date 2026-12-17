@@ -199,7 +199,7 @@ class WebViewRequestInterceptorExecutor @Inject constructor(
     }
 
     @MainThread
-    private fun obtainWebView(): WebView = webViewCached?.get() ?: WebView(context).also { webView ->
+    private fun obtainWebView(): WebView = (webViewCached?.get() ?: WebView(context).also { webView ->
         webView.apply {
             configureForParser(null)
             prepareDetachedParserViewport()
@@ -207,18 +207,18 @@ class WebViewRequestInterceptorExecutor @Inject constructor(
         }
         Log.d(TAG_VRF, "Created fresh WebView instance")
         webViewCached = WeakReference(webView)
-    }
+    }).also { it.onResume() }
 
     @MainThread
     private fun releaseWebView(webView: WebView) {
-        // stopLoading(), loading a blank document and destroy() can synchronously
-        // tear down Chromium state for several seconds. The capture is already
-        // complete, so detach its callbacks and ask the page to stop asynchronously.
-        // The next serialized capture replaces the document with loadUrl().
+        // Detach callbacks, clear the active document asynchronously, and pause the WebView so
+        // page timers, animation frames, media, and workers stop burning CPU while reading without
+        // blocking the main thread on a synchronous destroy().
         Log.d(TAG_VRF, "Releasing WebView for reuse")
-        runCatching { webView.evaluateJavascript("window.stop(); void 0", null) }
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
+        runCatching { webView.evaluateJavascript("window.stop(); document.open(); document.close(); void 0", null) }
+        webView.onPause()
         Log.d(TAG_VRF, "WebView released")
     }
 

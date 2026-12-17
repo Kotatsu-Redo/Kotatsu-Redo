@@ -359,9 +359,18 @@ class PageLoader @Inject constructor(
 		} else {
 			1
 		}
-		val targets = pages.take(count)
+		// Skip pages already bound in ViewHolders: SSIV is already eagerly decoding them, so
+		// pre-decoding them here would race and waste CPU decoding the same full-res page twice.
+		val targets = synchronized(tasks) {
+			pages.filter { (boundPages[it.id] ?: 0) == 0 }
+		}.take(count)
+		if (targets.isEmpty()) {
+			return
+		}
 		predecodeJob = loaderScope.launch(Dispatchers.IO) {
 			for (readerPage in targets) {
+				val isStillUnbound = synchronized(tasks) { (boundPages[readerPage.id] ?: 0) == 0 }
+				if (!isStillUnbound) continue
 				val mangaPage = readerPage.toMangaPage()
 				val uri = resolveLocalOrCachedUri(mangaPage) ?: continue
 				DecodedPageCache.predecode(context, uri, config)
@@ -373,7 +382,7 @@ class PageLoader @Inject constructor(
 		synchronized(tasks) {
 			tasks[page.id]?.takeIf { it.isValid() }?.getCompletionResultOrNull()?.getOrNull()
 		}?.let { return it }
-		val url = runCatchingCancellable { getPageUrl(page) }.getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+		val url = page.url.takeIf { it.isNotBlank() } ?: return null
 		if (isTextPageUrl(url) || PdfAddress.isPdfAddress(url)) return null
 		cache.get(url)?.let { return it.toUri() }
 		val uri = url.toUri()

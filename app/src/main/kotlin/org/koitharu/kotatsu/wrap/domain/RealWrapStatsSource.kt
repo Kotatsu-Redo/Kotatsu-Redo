@@ -153,25 +153,7 @@ class RealWrapStatsSource @Inject constructor(
 			.map { WrapSourceStat(name = it.key, chapters = it.value) }
 			.ifEmpty { listOf(WrapSourceStat("Local", totalChapters.coerceAtLeast(1))) }
 
-		val topGenresRaw = genreMinutes.entries
-			.sortedByDescending { it.value }
-			.take(5)
-		val genreTotal = topGenresRaw.sumOf { it.value }.coerceAtLeast(1).toFloat()
-		val topGenres = if (topGenresRaw.isEmpty()) {
-			listOf(WrapGenre("General", 1f))
-		} else {
-			var remaining = 1f
-			topGenresRaw.mapIndexed { idx, entry ->
-				val share = if (idx == topGenresRaw.lastIndex) {
-					remaining.coerceAtLeast(0.01f)
-				} else {
-					val s = (entry.value / genreTotal).coerceIn(0.01f, remaining)
-					remaining -= s
-					s
-				}
-				WrapGenre(name = entry.key, share = share)
-			}
-		}
+		val topGenres = computeGenreShares(genreMinutes)
 
 		val webtoonTitles = allTitles.filter { it.isWebtoon }.take(5)
 		val mangaTitles = allTitles.filterNot { it.isWebtoon }.take(5)
@@ -273,5 +255,33 @@ class RealWrapStatsSource @Inject constructor(
 			tagline = "Consistent chapters, favourite worlds, zero wasted pages.",
 			traits = listOf("Steady pace", topGenre, "Loyal reader"),
 		)
+	}
+
+	internal companion object {
+
+		private const val MIN_GENRE_SHARE = 0.01f
+
+		internal fun computeGenreShares(genreMinutes: Map<String, Int>): List<WrapGenre> {
+			val topGenresRaw = genreMinutes.entries
+				.sortedByDescending { it.value }
+				.take(5)
+			if (topGenresRaw.isEmpty()) {
+				return listOf(WrapGenre("General", 1f))
+			}
+			val genreTotal = topGenresRaw.sumOf { it.value }.coerceAtLeast(1).toFloat()
+			var remaining = 1f
+			return topGenresRaw.mapIndexed { idx, entry ->
+				val share = if (idx == topGenresRaw.lastIndex) {
+					remaining.coerceAtLeast(MIN_GENRE_SHARE)
+				} else {
+					val tailReserve = (topGenresRaw.lastIndex - idx) * MIN_GENRE_SHARE
+					val maxShare = (remaining - tailReserve).coerceAtLeast(MIN_GENRE_SHARE)
+					val s = (entry.value / genreTotal).coerceIn(MIN_GENRE_SHARE, maxShare)
+					remaining = (remaining - s).coerceAtLeast(0f)
+					s
+				}
+				WrapGenre(name = entry.key, share = share)
+			}
+		}
 	}
 }

@@ -50,6 +50,7 @@ sealed interface SearchSuggestionItem : ListModel {
 	data class Source(
 		val source: MangaSource,
 		val isEnabled: Boolean,
+		val isHot: Boolean = false,
 	) : SearchSuggestionItem {
 
 		val isNsfw: Boolean
@@ -119,6 +120,23 @@ sealed interface SearchSuggestionItem : ListModel {
 
 		override fun areItemsTheSame(other: ListModel): Boolean {
 			return other is Scope
+		}
+
+		override fun getChangePayload(previousState: ListModel): Any {
+			return ListModelDiffCallback.PAYLOAD_NESTED_LIST_CHANGED
+		}
+	}
+
+	/**
+	 * Chips that narrow global search to all content, manga & comics, novels, or books so results
+	 * are not mixed together.
+	 */
+	data class ContentFilter(
+		val chips: List<ChipsView.ChipModel>,
+	) : SearchSuggestionItem {
+
+		override fun areItemsTheSame(other: ListModel): Boolean {
+			return other is ContentFilter
 		}
 
 		override fun getChangePayload(previousState: ListModel): Any {

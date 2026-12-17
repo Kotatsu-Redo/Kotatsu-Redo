@@ -35,6 +35,7 @@ import org.koitharu.kotatsu.sourcescore.data.IdentityResponse
 import org.koitharu.kotatsu.sourcescore.data.nicknameRejection
 import org.koitharu.kotatsu.sourcescore.data.CommunityApi
 import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
+import org.koitharu.kotatsu.sourcescore.ui.avatar.CommunityAvatarSheet
 import javax.inject.Inject
 
 /**
@@ -370,6 +371,12 @@ class CommunityOnboardingDialog : DialogFragment() {
 		settings.isRegistered = true
 		settings.nickname = result.identity.nickname
 		settings.syncedNickname = result.identity.nickname
+		val restoredAvatar = result.identity.effectiveAvatar
+		settings.avatar = restoredAvatar
+		settings.syncedAvatar = restoredAvatar
+		if (!restoredAvatar.isNullOrEmpty()) {
+			settings.hasSeenAvatarPrompt = true
+		}
 		settings.replyCursor = null
 		settings.lastProbeUploadDay = Long.MIN_VALUE
 		return Recovery.Restored(result.identity)
@@ -405,6 +412,12 @@ class CommunityOnboardingDialog : DialogFragment() {
 			restored = identity
 			settings.nickname = identity.nickname
 			settings.syncedNickname = identity.nickname
+			val restoredAvatar = identity.effectiveAvatar
+			if (!restoredAvatar.isNullOrEmpty()) {
+				settings.avatar = restoredAvatar
+				settings.syncedAvatar = restoredAvatar
+				settings.hasSeenAvatarPrompt = true
+			}
 			if (isNameOnly && step == STEP_NICKNAME) {
 				(dialog as? AlertDialog)?.let(::finish)
 			}
@@ -484,7 +497,16 @@ class CommunityOnboardingDialog : DialogFragment() {
 		settings.hasSeenOnboarding = true
 		// Scheduling reads the toggles, so it both starts and cancels the job correctly.
 		syncScheduler.schedule()
+		val shouldPickAvatar = settings.isEnabled &&
+			settings.avatar == null &&
+			!settings.hasSeenAvatarPrompt &&
+			!isNameOnly
+		val fm = parentFragmentManager
 		dialog.dismiss()
+		if (shouldPickAvatar) {
+			settings.hasSeenAvatarPrompt = true
+			CommunityAvatarSheet.show(fm, CommunityAvatarSheet.MODE_ONBOARDING)
+		}
 	}
 
 	/**

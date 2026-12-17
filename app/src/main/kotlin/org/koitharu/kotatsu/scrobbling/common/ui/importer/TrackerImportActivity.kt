@@ -108,6 +108,7 @@ import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerPickerSheet
 import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerProgressCard
 import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerScreenSurface
 import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerSectionHeader
+import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerServiceIcon
 import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerServiceLabel
 import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerSuccessBanner
 import org.koitharu.kotatsu.scrobbling.common.ui.backfill.TrackerTopBar
@@ -342,10 +343,8 @@ private fun UnifiedImportTrackersStrip(
 					verticalAlignment = Alignment.CenterVertically,
 					horizontalArrangement = Arrangement.spacedBy(6.dp),
 				) {
-					Icon(
-						painter = painterResource(svc.iconResId),
-						contentDescription = null,
-						tint = Color.Unspecified,
+					TrackerServiceIcon(
+						service = svc,
 						modifier = Modifier.size(15.dp),
 					)
 					Text(

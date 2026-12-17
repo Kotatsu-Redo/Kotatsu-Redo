@@ -106,9 +106,11 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 			consumed[0] = 0
 			consumed[1] = consumedY
 		}
-		notifyScrollChanged(dy)
-		if (dy != 0 && !isPaceReportingSuppressed) {
-			paceListener?.onPaceScroll(dy, width, height)
+		if (dy != 0) {
+			notifyScrollChanged(dy)
+			if (!isPaceReportingSuppressed) {
+				paceListener?.onPaceScroll(dy, width, height)
+			}
 		}
 		return consumedY != 0 || dy == 0
 	}
@@ -273,14 +275,29 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 		private var lastPos = NO_POSITION
 
 		fun dispatchScroll(rv: WebtoonRecyclerView, dy: Int) {
-			val lm = rv.layoutManager as? LinearLayoutManager
-			if (lm == null) {
+			val count = rv.childCount
+			if (count == 0) {
 				firstPos = NO_POSITION
 				lastPos = NO_POSITION
 				return
 			}
-			val newFirstPos = lm.findFirstVisibleItemPosition()
-			val newLastPos = lm.findLastVisibleItemPosition()
+			val rvHeight = rv.height
+			var newFirstPos = NO_POSITION
+			for (i in 0 until count) {
+				val child = rv.getChildAt(i)
+				if (child.bottom > 0) {
+					newFirstPos = rv.getChildAdapterPosition(child)
+					break
+				}
+			}
+			var newLastPos = NO_POSITION
+			for (i in count - 1 downTo 0) {
+				val child = rv.getChildAt(i)
+				if (child.top < rvHeight) {
+					newLastPos = rv.getChildAdapterPosition(child)
+					break
+				}
+			}
 			if (newFirstPos != firstPos || newLastPos != lastPos) {
 				firstPos = newFirstPos
 				lastPos = newLastPos

@@ -100,6 +100,12 @@
 		<item>@string/pages</item>
 		<item>@string/bookmarks</item>
 	</string-array>
+	<string-array name="cover_background_styles" translatable="false">
+		<item>@string/cover_bg_style_balanced_bleed</item>
+		<item>@string/cover_bg_style_framed_glow</item>
+		<item>@string/cover_bg_style_classic_header</item>
+		<item>@string/disabled</item>
+	</string-array>
 	<string-array name="download_formats" translatable="false">
 		<item>@string/automatic</item>
 		<item>@string/single_cbz_file</item>

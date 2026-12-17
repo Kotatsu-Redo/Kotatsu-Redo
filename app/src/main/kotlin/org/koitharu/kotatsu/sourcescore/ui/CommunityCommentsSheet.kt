@@ -12,6 +12,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
@@ -23,6 +24,7 @@ import org.koitharu.kotatsu.core.util.ext.consume
 import org.koitharu.kotatsu.databinding.SheetCommunityCommentsBinding
 import org.koitharu.kotatsu.sourcescore.data.ApiErrorDto
 import org.koitharu.kotatsu.sourcescore.data.CommentDto
+import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
 import javax.inject.Inject
 
 /**
@@ -38,6 +40,9 @@ class CommunityCommentsSheet : BaseAdaptiveSheet<SheetCommunityCommentsBinding>(
 	@Inject
 	lateinit var nameGate: CommunityNameGate
 
+	@Inject
+	lateinit var communitySettings: CommunitySettings
+
 	private val viewModel by viewModels<CommunityCommentsViewModel>()
 	private var adapter: CommunityCommentAdapter? = null
 
@@ -51,11 +56,21 @@ class CommunityCommentsSheet : BaseAdaptiveSheet<SheetCommunityCommentsBinding>(
 		// test threw away every other chapter and quietly showed the whole work's comments instead.
 		// Zero is the absent value here because it is what getLong's default returns.
 		val chapterId = requireArguments().getLong(ARG_CHAPTER_ID, 0L).takeIf { it != 0L }
+		val chapterLabel = requireArguments().getString(ARG_CHAPTER_LABEL)
 
-		adapter = CommunityCommentAdapter(this).also { binding.recyclerView.adapter = it }
-		// Opened from a reply notification: bring that reply into view once it has loaded. Consumed on
-		// first use so a later reload or sort change does not keep yanking the list back to it.
+		adapter = CommunityCommentAdapter(this) { communitySettings.avatar }
+			.also { binding.recyclerView.adapter = it }
+		// Opened from a reply notification or My comments: bring that comment into view once loaded.
+		// Consumed on first use so a later reload or sort change does not keep yanking the list back.
 		var pendingFocusId = if (savedInstanceState == null) requireArguments().getString(ARG_FOCUS_COMMENT_ID) else null
+		var pendingInitialAction = if (savedInstanceState == null) {
+			requireArguments().getString(ARG_INITIAL_ACTION)
+				?.let { name -> InitialCommentAction.entries.firstOrNull { it.name == name } }
+				?: InitialCommentAction.VIEW
+		} else {
+			InitialCommentAction.VIEW
+		}
+		val initialFocusForRetry = requireArguments().getString(ARG_FOCUS_COMMENT_ID)
 
 		// Open, at full height, on the first frame. disableFitToContents() alone only sets the
 		// height the sheet is allowed to reach; the behaviour still started collapsed, so the box was
@@ -85,15 +100,50 @@ class CommunityCommentsSheet : BaseAdaptiveSheet<SheetCommunityCommentsBinding>(
 		binding.editTextComment.doAfterTextChanged { updateSendEnabled() }
 
 		viewModel.comments.observe(viewLifecycleOwner) { comments ->
-			adapter?.submitList(comments)
-			pendingFocusId?.let { focusId ->
-				val index = comments.indexOfFirst { it.id == focusId }
-				if (index >= 0) {
-					pendingFocusId = null
-					binding.recyclerView.post { binding.recyclerView.scrollToPosition(index) }
+			val focusToConsume = pendingFocusId
+			val actionToConsume = pendingInitialAction
+			adapter?.submitList(comments) {
+				if (focusToConsume != null) {
+					val index = comments.indexOfFirst { it.id == focusToConsume }
+					if (index >= 0) {
+						pendingFocusId = null
+						pendingInitialAction = InitialCommentAction.VIEW
+						val target = comments[index]
+						viewModel.markReplyRead(target.id)
+						binding.recyclerView.post {
+							val lm = binding.recyclerView.layoutManager as? LinearLayoutManager
+							val offset = (binding.recyclerView.height / 3).coerceAtLeast(0)
+							if (lm != null) {
+								lm.scrollToPositionWithOffset(index, offset)
+							} else {
+								binding.recyclerView.scrollToPosition(index)
+							}
+							adapter?.highlightComment(target.id)
+						}
+						if (!target.deleted) {
+							when (actionToConsume) {
+								InitialCommentAction.REPLY -> onReply(target)
+								InitialCommentAction.EDIT -> if (target.isMine) onEdit(target)
+								InitialCommentAction.VIEW -> Unit
+							}
+						}
+					}
 				}
 			}
 			binding.textViewEmpty.isVisible = comments.isEmpty() && viewModel.isLoading.value != true
+		}
+		viewModel.targetNotFound.observe(viewLifecycleOwner) { missing ->
+			if (missing) {
+				pendingFocusId = null
+				pendingInitialAction = InitialCommentAction.VIEW
+				viewModel.consumeTargetNotFound()
+				Snackbar.make(binding.root, R.string.community_comment_not_found, Snackbar.LENGTH_LONG)
+					.setAction(R.string.try_again) {
+						pendingFocusId = initialFocusForRetry
+						viewModel.reload(focusCommentId = initialFocusForRetry)
+					}
+					.show()
+			}
 		}
 		viewModel.total.observe(viewLifecycleOwner) { updateSubtitle() }
 		viewModel.otherLanguages.observe(viewLifecycleOwner) { updateSubtitle() }
@@ -111,7 +161,7 @@ class CommunityCommentsSheet : BaseAdaptiveSheet<SheetCommunityCommentsBinding>(
 			}
 		}
 
-		viewModel.start(workId, chapterId)
+		viewModel.start(workId, chapterId, focusCommentId = pendingFocusId, chapterLabel = chapterLabel)
 	}
 
 	/**
@@ -136,6 +186,7 @@ class CommunityCommentsSheet : BaseAdaptiveSheet<SheetCommunityCommentsBinding>(
 	override fun onVote(comment: CommentDto, value: Int) = viewModel.vote(comment, value)
 
 	override fun onReply(comment: CommentDto) {
+		viewModel.markReplyRead(comment.id)
 		viewModel.replyTo(comment)
 		viewBinding?.editTextComment?.requestFocus()
 	}
@@ -181,6 +232,9 @@ class CommunityCommentsSheet : BaseAdaptiveSheet<SheetCommunityCommentsBinding>(
 		val replying = target.comment != null
 		binding.textViewReplying.isVisible = replying
 		binding.buttonCancelCompose.isVisible = replying
+		// EditCommentRequest only updates body/lang; hide the spoiler toggle so we never offer a
+		// change the server cannot save.
+		binding.checkBoxSpoiler.isVisible = !target.isEditing
 		if (replying) {
 			binding.textViewReplying.text = getString(
 				if (target.isEditing) R.string.community_comment_editing else R.string.community_comment_replying_to,
@@ -281,21 +335,37 @@ class CommunityCommentsSheet : BaseAdaptiveSheet<SheetCommunityCommentsBinding>(
 		private const val ARG_WORK_ID = "work_id"
 		private const val ARG_CHAPTER_ID = "chapter_id"
 		private const val ARG_FOCUS_COMMENT_ID = "focus_comment_id"
+		private const val ARG_INITIAL_ACTION = "initial_action"
+		private const val ARG_CHAPTER_LABEL = "chapter_label"
 
-		/** Mirrors the server's own minimum, which removes "first", "up" and "lol" without judgement. */
 		/** Mirrors the server's CommentRules.MIN_BODY_LENGTH. The server is the one that enforces it. */
 		/** Only until the first page arrives; the server is the authority. */
 		private const val MIN_LENGTH = 10
 
-		/** @param focusCommentId scrolled into view once loaded, e.g. the reply a notification was about. */
-		fun show(fm: FragmentManager, workId: String, chapterId: Long? = null, focusCommentId: String? = null) {
+		/**
+		 * @param focusCommentId scrolled into view once loaded, e.g. from a reply notification or My comments.
+		 * @param initialAction optional compose action (`REPLY` or `EDIT`) triggered once [focusCommentId] resolves.
+		 * @param chapterLabel human-readable chapter label recorded into local comment history when available.
+		 */
+		fun show(
+			fm: FragmentManager,
+			workId: String,
+			chapterId: Long? = null,
+			focusCommentId: String? = null,
+			initialAction: InitialCommentAction = InitialCommentAction.VIEW,
+			chapterLabel: String? = null,
+		) {
 			// A second notification tap while the sheet is already open replaces it rather than stacking.
 			(fm.findFragmentByTag(TAG) as? CommunityCommentsSheet)?.dismissAllowingStateLoss()
 			CommunityCommentsSheet().apply {
-				arguments = Bundle(3).apply {
+				arguments = Bundle(5).apply {
 					putString(ARG_WORK_ID, workId)
 					chapterId?.let { putLong(ARG_CHAPTER_ID, it) }
 					focusCommentId?.let { putString(ARG_FOCUS_COMMENT_ID, it) }
+					if (initialAction != InitialCommentAction.VIEW) {
+						putString(ARG_INITIAL_ACTION, initialAction.name)
+					}
+					chapterLabel?.takeIf { it.isNotBlank() }?.let { putString(ARG_CHAPTER_LABEL, it) }
 				}
 			}.show(fm, TAG)
 		}

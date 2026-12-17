@@ -9,13 +9,18 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import org.koitharu.kotatsu.core.db.MangaDatabase
+import org.koitharu.kotatsu.core.db.entity.ContentRating
+import org.koitharu.kotatsu.core.db.entity.MangaPrefsEntity
 import org.koitharu.kotatsu.core.db.entity.toManga
 import org.koitharu.kotatsu.core.model.FavouriteCategory
 import org.koitharu.kotatsu.core.model.MangaSource
 import org.koitharu.kotatsu.core.model.getTitle
+import org.koitharu.kotatsu.core.model.withOverride
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.observeAsFlow
+import org.koitharu.kotatsu.core.ui.model.MangaOverride
 import org.koitharu.kotatsu.parsers.model.Manga
+import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import org.koitharu.kotatsu.stats.domain.StatsPeriod
 import org.koitharu.kotatsu.stats.domain.StatsRecord
 import org.koitharu.kotatsu.stats.ui.compose.CategoryChip
@@ -23,6 +28,8 @@ import org.koitharu.kotatsu.stats.ui.compose.DayActivity
 import org.koitharu.kotatsu.stats.ui.compose.StatsRange
 import org.koitharu.kotatsu.stats.ui.compose.StatsUiState
 import org.koitharu.kotatsu.stats.ui.compose.TopSeriesItem
+import org.koitharu.kotatsu.stats.ui.sheet.MangaDayStat
+import org.koitharu.kotatsu.stats.ui.sheet.MangaStatsUiState
 import org.koitharu.kotatsu.wrap.domain.WrapAvailability
 import java.time.Instant
 import java.time.LocalDate
@@ -100,15 +107,22 @@ class StatsRepository @Inject constructor(
 		val now = System.currentTimeMillis()
 		val zone = ZoneId.systemDefault()
 		val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-		val fromMillis = range.fromMillis(now)
+		val fromMillis = range.fromMillis(now, zone)
 
 		val rows = dao.getSessionRows(fromMillis, null, selectedCategories)
-		val previousMinutes = if (range == StatsRange.ALL) {
-			null
-		} else {
-			val spanMs = TimeUnit.DAYS.toMillis(range.days.toLong())
-			val prevRows = dao.getSessionRows((fromMillis - spanMs).coerceAtLeast(0L), fromMillis, selectedCategories)
-			(prevRows.sumOf { it.duration } / 60_000L).toInt()
+		val previousMinutes = when (range) {
+			StatsRange.ALL -> null
+			StatsRange.DAY -> {
+				val yesterdayStart = today.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+				val prevRows = dao.getSessionRows(yesterdayStart, fromMillis, selectedCategories)
+				(prevRows.sumOf { it.duration } / 60_000L).toInt()
+			}
+
+			else -> {
+				val spanMs = TimeUnit.DAYS.toMillis(range.days.toLong())
+				val prevRows = dao.getSessionRows((fromMillis - spanMs).coerceAtLeast(0L), fromMillis, selectedCategories)
+				(prevRows.sumOf { it.duration } / 60_000L).toInt()
+			}
 		}
 
 		val totalDurationMs = rows.sumOf { it.duration }
@@ -197,6 +211,7 @@ class StatsRepository @Inject constructor(
 				progress = progress,
 				isFinished = progress >= 0.99f,
 				mangaSource = mangaSrc,
+				fallbackCoverUrl = first.fallbackCoverUrl.takeIf { it.isNotBlank() && it != first.coverUrl },
 			)
 		}.sortedByDescending { it.minutes }
 
@@ -238,7 +253,90 @@ class StatsRepository @Inject constructor(
 	}
 
 	suspend fun findManga(mangaId: Long): Manga? {
-		return db.getMangaDao().find(mangaId)?.toManga()
+		val manga = db.getMangaDao().find(mangaId)?.toManga() ?: return null
+		val override = db.getPreferencesDao().find(mangaId)?.toOverrideOrNull()
+		return manga.withOverride(override)
+	}
+
+	suspend fun getMangaStats(manga: Manga): MangaStatsUiState {
+		val prefs = db.getPreferencesDao().find(manga.id)
+		val override = prefs?.toOverrideOrNull()
+		val stored = db.getMangaDao().find(manga.id)?.manga
+		val resolvedManga = manga.withOverride(override)
+
+		val coverCandidates = listOfNotNull(
+			prefs?.coverUrlOverride?.takeIf { it.isNotBlank() },
+			manga.coverUrl?.takeIf { it.isNotBlank() },
+			manga.largeCoverUrl?.takeIf { it.isNotBlank() },
+			stored?.coverUrl?.takeIf { it.isNotBlank() },
+			stored?.largeCoverUrl?.takeIf { it.isNotBlank() },
+		).distinct()
+
+		val sessions = db.getStatsDao().findAll(manga.id)
+		val history = db.getHistoryDao().find(manga.id)
+		val zone = ZoneId.systemDefault()
+
+		val byDate = TreeMap<LocalDate, Pair<Int, Long>>()
+		var totalDurationMs = 0L
+		var totalPages = 0
+		for (session in sessions) {
+			totalDurationMs += session.duration.coerceAtLeast(0L)
+			totalPages += session.pages.coerceAtLeast(0)
+			val date = Instant.ofEpochMilli(session.startedAt).atZone(zone).toLocalDate()
+			val prev = byDate[date]
+			byDate[date] = ((prev?.first ?: 0) + session.pages.coerceAtLeast(0)) to
+				((prev?.second ?: 0L) + session.duration.coerceAtLeast(0L))
+		}
+
+		val dailyActivity = byDate.entries.map { (date, pair) ->
+			MangaDayStat(
+				date = date,
+				pages = pair.first,
+				durationMs = pair.second,
+			)
+		}
+
+		val progress = (history?.percent ?: 0f).coerceIn(0f, 1f)
+		val totalChapters = (history?.chaptersCount ?: 0).coerceAtLeast(0)
+		val chaptersRead = if (totalChapters > 0 && progress > 0f) {
+			(totalChapters * progress).roundToInt().coerceIn(1, totalChapters)
+		} else {
+			0
+		}
+		val sourceTitle = runCatching { resolvedManga.source.getTitle(context) }
+			.getOrDefault(resolvedManga.source.name)
+
+		return MangaStatsUiState(
+			manga = resolvedManga,
+			title = resolvedManga.title.ifBlank { stored?.title.orEmpty().ifBlank { "#${manga.id}" } },
+			sourceTitle = sourceTitle,
+			coverUrl = coverCandidates.firstOrNull(),
+			fallbackCoverUrl = coverCandidates.getOrNull(1),
+			totalDurationMs = totalDurationMs,
+			totalPages = totalPages,
+			sessionsCount = sessions.size,
+			activeDays = dailyActivity.size,
+			progress = progress,
+			totalChapters = totalChapters,
+			chaptersRead = chaptersRead,
+			isFinished = progress >= 0.99f,
+			firstReadDate = dailyActivity.firstOrNull()?.date,
+			lastReadDate = dailyActivity.lastOrNull()?.date,
+			dailyActivity = dailyActivity,
+			isLoading = false,
+		)
+	}
+
+	private fun MangaPrefsEntity.toOverrideOrNull(): MangaOverride? {
+		return if (titleOverride.isNullOrEmpty() && coverUrlOverride.isNullOrEmpty() && contentRatingOverride.isNullOrEmpty()) {
+			null
+		} else {
+			MangaOverride(
+				coverUrl = coverUrlOverride?.nullIfEmpty(),
+				title = titleOverride?.nullIfEmpty(),
+				contentRating = ContentRating(contentRatingOverride),
+			)
+		}
 	}
 
 	/**

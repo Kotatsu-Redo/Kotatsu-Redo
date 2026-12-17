@@ -23,6 +23,9 @@ class SourceSettings(context: Context, source: MangaSource) : MangaSourceConfig 
         Context.MODE_PRIVATE,
     )
 
+	@Volatile
+	private var cachedDomain: Pair<String, String?>? = null
+
 	var defaultSortOrder: SortOrder?
 		get() = prefs.getEnumValue(KEY_SORT_ORDER, SortOrder::class.java)
 		set(value) = prefs.edit { putEnumValue(KEY_SORT_ORDER, value) }
@@ -59,12 +62,23 @@ class SourceSettings(context: Context, source: MangaSource) : MangaSourceConfig 
 
 			// In the form that goes over the wire: parsers put it into headers as it is, and a header can not
 			// hold other letters
-			is ConfigKey.Domain -> prefs.getString(key.key, key.defaultValue)
-				?.trim()
-				?.takeIf { DomainValidator.isValidDomain(it) }
-				?.let { runCatching { IDN.toASCII(it) }.getOrNull() }
-				?.nullIfEmpty()
-				?: key.defaultValue
+			is ConfigKey.Domain -> {
+				val raw = prefs.getString(key.key, key.defaultValue)?.trim()
+				if (raw.isNullOrEmpty()) {
+					key.defaultValue
+				} else {
+					val cached = cachedDomain
+					val resolved = if (cached != null && cached.first == raw) {
+						cached.second
+					} else {
+						raw.takeIf { DomainValidator.isValidDomain(it) }
+							?.let { runCatching { IDN.toASCII(it) }.getOrNull() }
+							?.nullIfEmpty()
+							.also { cachedDomain = raw to it }
+					}
+					resolved ?: key.defaultValue
+				}
+			}
 
 			is ConfigKey.ShowSuspiciousContent -> prefs.getBoolean(key.key, key.defaultValue)
 			is ConfigKey.SplitByTranslations -> prefs.getBoolean(key.key, key.defaultValue)

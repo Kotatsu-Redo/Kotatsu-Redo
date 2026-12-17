@@ -8,13 +8,12 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.view.ActionMode
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.exceptions.resolve.SnackbarErrorObserver
-import org.koitharu.kotatsu.core.model.iconResId
-import org.koitharu.kotatsu.core.model.titleResId
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.BaseActivity
@@ -37,8 +36,8 @@ import org.koitharu.kotatsu.list.ui.model.ListHeader
 import org.koitharu.kotatsu.list.ui.model.MangaListModel
 import org.koitharu.kotatsu.list.ui.size.DynamicItemSizeResolver
 import org.koitharu.kotatsu.parsers.model.Manga
-import org.koitharu.kotatsu.parsers.model.MangaState
 import org.koitharu.kotatsu.parsers.model.MangaTag
+import org.koitharu.kotatsu.search.domain.SearchContentFilter
 import org.koitharu.kotatsu.search.domain.SearchKind
 import org.koitharu.kotatsu.search.ui.multi.adapter.SearchAdapter
 import javax.inject.Inject
@@ -73,16 +72,10 @@ class SearchActivity :
 		}
 
 		val itemClickListener = OnListItemClickListener<SearchResultsListModel> { item, view ->
-			val states = viewModel.selectedStates.value
 			if (item.listFilter == null) {
 				router.openSearch(item.source, viewModel.query)
 			} else {
-				val filter = if (states.isNotEmpty() && item.listFilter.states.isEmpty()) {
-					item.listFilter.copy(states = states)
-				} else {
-					item.listFilter
-				}
-				router.openList(item.source, filter, item.sortOrder)
+				router.openList(item.source, item.listFilter, item.sortOrder)
 			}
 		}
 		val sizeResolver = DynamicItemSizeResolver(resources, this, settings, adjustWidth = true)
@@ -108,43 +101,18 @@ class SearchActivity :
 
 		addMenuProvider(SearchMenuProvider(this, viewModel))
 
-		viewBinding.chipsStates.onChipClickListener = this
-		viewModel.selectedStates.observe(this) { states ->
-			bindStateChips(states)
-			invalidateMenu()
-		}
+		viewBinding.chipsContentFilter.onChipClickListener = this
+		viewModel.contentFilter.observe(this, ::updateContentFilterChips)
 		viewModel.list.observe(this, adapter)
 		viewModel.onError.observeEvent(this, SnackbarErrorObserver(viewBinding.recyclerView, null))
 	}
 
-	private fun bindStateChips(selected: Set<MangaState>) {
-		val chips = SearchViewModel.FILTERABLE_STATES.map { state ->
-			ChipsView.ChipModel(
-				titleResId = state.titleResId,
-				icon = state.iconResId,
-				isChecked = state in selected,
-				data = state,
-			)
-		}
-		viewBinding.chipsStates.setChips(chips)
-	}
-
-	override fun onChipClick(chip: Chip, data: Any?) {
-		val state = data as? MangaState ?: return
-		viewModel.toggleState(state)
-	}
-
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
 		val barsInsets = insets.systemBarsInsets
-		val baseChipPad = (12 * resources.displayMetrics.density).toInt()
-		viewBinding.toolbar.updatePadding(
+		viewBinding.appbar.updatePadding(
 			top = barsInsets.top,
 			left = barsInsets.left,
 			right = barsInsets.right,
-		)
-		viewBinding.chipsScrollView.updatePadding(
-			left = baseChipPad + barsInsets.left,
-			right = baseChipPad + barsInsets.right,
 		)
 		viewBinding.recyclerView.setPadding(
 			left = barsInsets.left,
@@ -153,6 +121,25 @@ class SearchActivity :
 			bottom = barsInsets.bottom,
 		)
 		return insets.consumeAllSystemBarsInsets()
+	}
+
+	override fun onChipClick(chip: Chip, data: Any?) {
+		val filter = data as? SearchContentFilter ?: return
+		viewModel.setContentFilter(filter)
+	}
+
+	private fun updateContentFilterChips(active: SearchContentFilter) {
+		val filters = viewModel.availableContentFilters
+		viewBinding.scrollViewChips.isVisible = filters.size > 1
+		viewBinding.chipsContentFilter.setChips(
+			filters.map { filter ->
+				ChipsView.ChipModel(
+					titleResId = filter.titleResId,
+					isChecked = filter == active,
+					data = filter,
+				)
+			},
+		)
 	}
 
 	override fun onItemClick(item: MangaListModel, view: View) {

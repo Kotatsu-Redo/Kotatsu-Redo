@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.details.domain
 
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koitharu.kotatsu.core.model.isNsfw
+import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.parser.MangaDataRepository
 import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.core.prefs.AppSettings
@@ -42,13 +43,19 @@ class RelatedMangaUseCase @Inject constructor(
 	private val settings: AppSettings,
 	private val profiles: ReaderProfiles,
 	private val dismissals: DiscoverDismissals,
+	private val networkState: NetworkState,
 ) {
 
 	suspend operator fun invoke(seed: Manga): List<Manga>? {
 		val excludeNsfw = settings.isNsfwContentDisabled
 		// What the reader passed on is not offered here either, and counts against its genres
 		val dismissed = runCatchingCancellable { dismissals.get() }.getOrDefault(DismissedIndex.EMPTY)
-		val remote = remote(seed, excludeNsfw, dismissed).filterNot { dismissed.matches(it) }
+		val isOnline = networkState.isOnline()
+		val remote = if (isOnline) {
+			remote(seed, excludeNsfw, dismissed).filterNot { dismissed.matches(it) }
+		} else {
+			emptyList()
+		}
 		if (remote.size >= MIN_RESULTS) {
 			return remote
 		}
@@ -59,7 +66,9 @@ class RelatedMangaUseCase @Inject constructor(
 				picked.putIfAbsent(it.id, it)
 			}
 		}
-		add(sourceRelated(seed).orEmpty())
+		if (isOnline) {
+			add(sourceRelated(seed).orEmpty())
+		}
 		// A thin server answer still beats no answer, which is what a parser without a related
 		// section returns.
 		add(remote)
@@ -81,7 +90,7 @@ class RelatedMangaUseCase @Inject constructor(
 			.onFailure { it.printStackTraceDebug() }
 			.getOrDefault(emptyList())
 		add(likeByTags(tagged, stored, rarity))
-		if (picked.isEmpty()) {
+		if (picked.isEmpty() && isOnline) {
 			add(sourceByTags(tagged, rarity))
 		}
 		return picked.values.take(LIMIT).ifEmpty { null }

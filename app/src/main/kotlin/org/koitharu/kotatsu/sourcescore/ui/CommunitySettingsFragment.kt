@@ -31,6 +31,9 @@ import org.koitharu.kotatsu.sourcescore.data.CommunityApi
 import org.koitharu.kotatsu.sourcescore.data.CommunityDatabase
 import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
 import org.koitharu.kotatsu.sourcescore.data.nicknameRejection
+import org.koitharu.kotatsu.sourcescore.ui.avatar.AvatarCodec
+import org.koitharu.kotatsu.sourcescore.ui.avatar.AvatarDrawableCache
+import org.koitharu.kotatsu.sourcescore.ui.avatar.CommunityAvatarSheet
 import javax.inject.Inject
 
 /**
@@ -66,9 +69,15 @@ class CommunitySettingsFragment : BasePreferenceFragment(R.string.community) {
 		super.onViewCreated(view, savedInstanceState)
 
 		findPreference<SwitchPreferenceCompat>("enabled")?.setOnPreferenceChangeListener { _, value ->
+			val turningOn = value == true && !communitySettings.isEnabled
 			// The daily job always runs for score downloads and reads the toggles itself, so only the
 			// visible options need updating.
-			view.post { updateVisibility() }
+			view.post {
+				updateVisibility()
+				if (turningOn && communitySettings.avatar == null) {
+					CommunityAvatarSheet.show(parentFragmentManager, CommunityAvatarSheet.MODE_ONBOARDING)
+				}
+			}
 			true
 		}
 
@@ -102,6 +111,29 @@ class CommunitySettingsFragment : BasePreferenceFragment(R.string.community) {
 				// the server then rejects would be shown here while comments still say anon#xxxx.
 				false
 			}
+		}
+
+		findPreference<Preference>("avatar")?.let { preference ->
+			bindAvatarPreference(preference)
+			viewLifecycleScope.launch {
+				if (api.isAvatarPending) {
+					runCatchingCancellable { api.pushPendingAvatar() }
+				} else if (communitySettings.isEnabled && communitySettings.isRegistered) {
+					runCatchingCancellable { withContext(Dispatchers.Default) { api.hello() } }
+				}
+				bindAvatarPreference(preference)
+			}
+			preference.setOnPreferenceClickListener {
+				CommunityAvatarSheet.show(parentFragmentManager, CommunityAvatarSheet.MODE_EDIT)
+				true
+			}
+		}
+
+		parentFragmentManager.setFragmentResultListener(
+			CommunityAvatarSheet.REQUEST_KEY,
+			viewLifecycleOwner,
+		) { _, _ ->
+			findPreference<Preference>("avatar")?.let(::bindAvatarPreference)
 		}
 
 		findPreference<Preference>("recovery")?.setOnPreferenceClickListener {
@@ -178,6 +210,20 @@ class CommunitySettingsFragment : BasePreferenceFragment(R.string.community) {
 	 * it stays pending and is sent with the next community call. A rejection is explained and the
 	 * previous name kept, so this screen never shows a name comments do not.
 	 */
+	private fun bindAvatarPreference(preference: Preference) {
+		val spec = AvatarCodec.decode(communitySettings.avatar)
+		preference.icon = AvatarDrawableCache.getDrawable(
+			requireContext(),
+			spec ?: AvatarCodec.Default,
+			sizeDp = 36,
+		)
+		preference.summary = when {
+			spec == null -> getString(R.string.community_avatar_summary)
+			api.isAvatarPending -> getString(R.string.community_avatar_pending_summary, spec.family.displayName)
+			else -> spec.family.displayName
+		}
+	}
+
 	/** The name, marked when this device is the only place it exists yet. */
 	private fun nicknameSummary(): String {
 		val nickname = communitySettings.nickname ?: return getString(R.string.community_nickname_summary)
@@ -307,8 +353,15 @@ class CommunitySettingsFragment : BasePreferenceFragment(R.string.community) {
 					communitySettings.isRegistered = true
 					communitySettings.nickname = result.identity.nickname
 					communitySettings.syncedNickname = result.identity.nickname
+					val restoredAvatar = result.identity.effectiveAvatar
+					communitySettings.avatar = restoredAvatar
+					communitySettings.syncedAvatar = restoredAvatar
+					if (!restoredAvatar.isNullOrEmpty()) {
+						communitySettings.hasSeenAvatarPrompt = true
+					}
 					communitySettings.replyCursor = null
 					communitySettings.lastProbeUploadDay = Long.MIN_VALUE
+					findPreference<Preference>("avatar")?.let(::bindAvatarPreference)
 					// The adopted identity has its own ratings and comments; anything cached here
 					// belonged to the previous one.
 					withContext(Dispatchers.Default) {
@@ -387,6 +440,8 @@ class CommunitySettingsFragment : BasePreferenceFragment(R.string.community) {
 				database.getSourceScoreDao().clear()
 				database.getSourceStatsDao().clear()
 				database.getUserRatingDao().clear()
+				database.getCommentHistoryDao().clearAllHistory()
+				database.getCommentHistoryDao().clearAllWorkMeta()
 				// The server has just erased everything, passes included: nothing is left to send or to take back
 				dismissals.store.forgetServerState()
 			}

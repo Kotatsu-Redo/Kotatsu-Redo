@@ -7,6 +7,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.core.network.MangaHttpClient
+import org.koitharu.kotatsu.core.os.NetworkState
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.util.await
@@ -16,6 +17,7 @@ import javax.inject.Inject
 class MirrorSwitcher @Inject constructor(
 	private val settings: AppSettings,
 	@MangaHttpClient private val okHttpClient: OkHttpClient,
+	private val networkState: NetworkState,
 ) {
 
 	private val blacklist = HashSet<ParserMangaSource>()
@@ -26,7 +28,7 @@ class MirrorSwitcher @Inject constructor(
 
 	suspend fun <T : Any> trySwitchMirror(repository: ParserMangaRepository, loader: suspend () -> T?): T? {
 		val source = repository.source
-		if (!isEnabled || source in blacklist) {
+		if (!isEnabled || !networkState.isOnline() || source in blacklist) {
 			return null
 		}
 		val availableMirrors = repository.domains
@@ -65,7 +67,7 @@ class MirrorSwitcher @Inject constructor(
 	}
 
 	suspend fun findRedirect(repository: ParserMangaRepository): String? {
-		if (!isEnabled) {
+		if (!isEnabled || !networkState.isOnline()) {
 			return null
 		}
 		val currentHost = repository.domain

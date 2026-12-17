@@ -24,6 +24,12 @@
 
 		<Preference
 			android:dependency="enabled"
+			android:key="avatar"
+			android:summary="@string/community_avatar_summary"
+			android:title="@string/community_avatar" />
+
+		<Preference
+			android:dependency="enabled"
 			android:key="server"
 			android:summary="@string/community_server"
 			android:title="@string/community_server" />

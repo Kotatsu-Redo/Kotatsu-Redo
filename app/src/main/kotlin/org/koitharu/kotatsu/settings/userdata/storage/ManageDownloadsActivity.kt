@@ -225,12 +225,12 @@ private class ManageDownloadsActions(
 	val onSortChange: (SortMode) -> Unit,
 	val onFilterChange: (ContentFilter) -> Unit,
 	val onSearchChange: (String) -> Unit,
-	val onToggleSelect: (Long) -> Unit,
+	val onToggleSelect: (String) -> Unit,
 	val onSelectAllVisible: (Boolean) -> Unit,
 	val onClearSelection: () -> Unit,
-	val onDeleteItems: (Set<Long>) -> Unit,
+	val onDeleteItems: (Set<String>) -> Unit,
 	val onCleanReadChapters: () -> Unit,
-	val onOpenParts: (Long) -> Unit,
+	val onOpenParts: (String) -> Unit,
 	val onDismissParts: () -> Unit,
 	val onTogglePart: (Long) -> Unit,
 	val onSelectReadParts: () -> Unit,
@@ -246,7 +246,7 @@ private sealed interface ConfirmDialogState {
 
 	/** One item; [fromSheet] when asked from its sheet, which then closes with the deletion. */
 	data class SingleItem(
-		val itemId: Long,
+		val itemKey: String,
 		val title: String,
 		val kind: ItemKind,
 		val bytes: Long,
@@ -255,7 +255,7 @@ private sealed interface ConfirmDialogState {
 
 	/** Several items; [isEverything] when they are all the downloads of the current type, with no search. */
 	data class Group(
-		val ids: Set<Long>,
+		val keys: Set<String>,
 		val bytes: Long,
 		val kind: GroupKind,
 		val isEverything: Boolean,
@@ -364,7 +364,7 @@ private fun ManageDownloadsScreen(
 					onClear = actions.onClearSelection,
 					onDelete = {
 						confirmDialog = ConfirmDialogState.Group(
-							ids = selectedItems.mapTo(HashSet()) { it.id },
+							keys = selectedItems.mapTo(HashSet()) { it.key },
 							bytes = state.selectedBytes,
 							kind = ManageDownloadsViewModel.groupKindOf(selectedItems),
 							isEverything = false,
@@ -377,14 +377,14 @@ private fun ManageDownloadsScreen(
 
 	val sheet = state.partsSheet
 	if (sheet != null) {
-		val sheetItem = state.items.firstOrNull { it.id == sheet.itemId }
+		val sheetItem = state.items.firstOrNull { it.key == sheet.itemKey }
 		DownloadedPartsSheet(
 			sheet = sheet,
 			source = sheetItem?.localManga?.manga?.source,
 			actions = actions,
 			onAskDeleteWhole = {
 				confirmDialog = ConfirmDialogState.SingleItem(
-					itemId = sheet.itemId,
+					itemKey = sheet.itemKey,
 					title = sheet.title,
 					kind = sheet.kind,
 					bytes = sheet.sizeBytes,
@@ -404,10 +404,10 @@ private fun ManageDownloadsScreen(
 					is ConfirmDialogState.SingleItem -> if (dialog.fromSheet) {
 						actions.onDeleteSheetItem()
 					} else {
-						actions.onDeleteItems(setOf(dialog.itemId))
+						actions.onDeleteItems(setOf(dialog.itemKey))
 					}
 
-					is ConfirmDialogState.Group -> actions.onDeleteItems(dialog.ids)
+					is ConfirmDialogState.Group -> actions.onDeleteItems(dialog.keys)
 				}
 			},
 		)
@@ -444,7 +444,7 @@ private fun DownloadsList(
 					if (visible.isNotEmpty()) {
 						onAskDelete(
 							ConfirmDialogState.Group(
-								ids = visible.mapTo(HashSet()) { it.id },
+								keys = visible.mapTo(HashSet()) { it.key },
 								bytes = visible.sumOf { it.sizeBytes },
 								kind = ManageDownloadsViewModel.groupKindOf(visible),
 								isEverything = state.searchQuery.isBlank(),
@@ -513,17 +513,17 @@ private fun DownloadsList(
 				)
 			}
 		} else {
-			items(visible, key = { it.id }, contentType = { "item" }) { item ->
+			items(visible, key = { it.key }, contentType = { "item" }) { item ->
 				DownloadRow(
 					item = item,
 					selectionActive = selectionActive,
 					enabled = !state.isWorking,
-					onOpen = { actions.onOpenParts(item.id) },
-					onToggleSelect = { actions.onToggleSelect(item.id) },
+					onOpen = { actions.onOpenParts(item.key) },
+					onToggleSelect = { actions.onToggleSelect(item.key) },
 					onDelete = {
 						onAskDelete(
 							ConfirmDialogState.SingleItem(
-								itemId = item.id,
+								itemKey = item.key,
 								title = item.title,
 								kind = item.kind,
 								bytes = item.sizeBytes,
@@ -1567,7 +1567,7 @@ private fun ColumnScope.PartsPicker(
 		contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
 		verticalArrangement = Arrangement.spacedBy(2.dp),
 	) {
-		items(sheet.chapters, key = { it.id }) { chapter ->
+		items(sheet.chapters, key = { "${it.id}-${it.index}" }) { chapter ->
 			PartRow(
 				chapter = chapter,
 				total = sheet.chapters.size,
@@ -1744,7 +1744,7 @@ private fun ConfirmDeleteDialog(
 		}
 
 		is ConfirmDialogState.Group -> {
-			val count = dialog.ids.size
+			val count = dialog.keys.size
 			title = if (dialog.isEverything) {
 				stringResource(
 					when (dialog.kind) {

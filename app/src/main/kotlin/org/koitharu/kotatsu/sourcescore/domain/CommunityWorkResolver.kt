@@ -11,6 +11,7 @@ import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
+import org.koitharu.kotatsu.sourcescore.data.CommentWorkMetaEntity
 import org.koitharu.kotatsu.sourcescore.data.CommunityApi
 import org.koitharu.kotatsu.sourcescore.data.CommunityDatabase
 import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
@@ -55,6 +56,7 @@ class CommunityWorkResolver @Inject constructor(
 		val title = manga.title.toWireTitle() ?: return null
 		database.getWorkRefDao().find(source, sourceKey)?.let { ref ->
 			reportCoverIfNew(manga, parserSource, ref, title)
+			cacheWorkMeta(ref.workId, manga)
 			return ref.workId
 		}
 
@@ -160,15 +162,38 @@ class CommunityWorkResolver @Inject constructor(
 				),
 			)
 		}
+		cacheWorkMeta(resolved.workId, manga)
 		return resolved.workId
 	}
 
-	/** Repoints every cached source entry and local rating after the server reports that a work was merged. */
+	private suspend fun cacheWorkMeta(workId: String, manga: Manga) {
+		runCatchingCancellable {
+			withContext(Dispatchers.IO) {
+				val historyDao = database.getCommentHistoryDao()
+				val existing = historyDao.findWorkMeta(workId)
+				val cover = (manga.coverUrl ?: manga.largeCoverUrl)?.takeIf { it.isNotBlank() } ?: existing?.coverUrl
+				val title = manga.title.takeIf { it.isNotBlank() } ?: existing?.title
+				historyDao.upsertWorkMeta(
+					CommentWorkMetaEntity(
+						workId = workId,
+						mangaId = manga.id,
+						source = manga.source.name,
+						title = title,
+						coverUrl = cover,
+						updatedAt = System.currentTimeMillis(),
+					),
+				)
+			}
+		}.onFailure { Log.d(TAG, "Failed to cache work metadata for $workId", it) }
+	}
+
+	/** Repoints every cached source entry, local rating, and comment history after a work merge. */
 	suspend fun repoint(oldWorkId: String, newWorkId: String) {
 		if (oldWorkId == newWorkId) return
 		withContext(Dispatchers.Default) {
 			database.getWorkRefDao().repoint(oldWorkId, newWorkId)
 			database.getUserRatingDao().repoint(oldWorkId, newWorkId)
+			database.getCommentHistoryDao().repointWork(oldWorkId, newWorkId)
 		}
 	}
 

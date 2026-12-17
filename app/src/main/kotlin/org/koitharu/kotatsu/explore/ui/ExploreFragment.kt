@@ -46,6 +46,7 @@ import org.koitharu.kotatsu.list.ui.adapter.TypedListSpacingDecoration
 import org.koitharu.kotatsu.list.ui.model.ListHeader
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
+import org.koitharu.kotatsu.settings.sources.catalog.SourcesCatalogSection
 
 @AndroidEntryPoint
 class ExploreFragment :
@@ -128,6 +129,7 @@ class ExploreFragment :
 			R.id.button_bookmarks -> router.openBookmarks()
 			R.id.button_more -> router.openSuggestions()
 			R.id.button_downloads -> router.openDownloads()
+			R.id.button_books_novels -> router.openSourcesCatalog(SourcesCatalogSection.BOOKS_NOVELS)
 			R.id.button_catalogues -> router.openOpdsCatalogues()
 			R.id.button_random -> viewModel.openRandom()
 			R.id.button_wrap -> router.showWrapAnnouncement()

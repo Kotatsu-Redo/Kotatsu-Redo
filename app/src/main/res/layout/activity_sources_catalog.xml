@@ -21,6 +21,14 @@
 			android:layout_height="?attr/actionBarSize"
 			app:layout_scrollFlags="scroll|enterAlways|snap" />
 
+		<com.google.android.material.tabs.TabLayout
+			android:id="@+id/tabs_section"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:background="@android:color/transparent"
+			app:tabGravity="fill"
+			app:tabMode="fixed" />
+
 		<HorizontalScrollView
 			android:id="@+id/scrollView_chips"
 			android:layout_width="match_parent"

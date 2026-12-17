@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
-const val COMMUNITY_DATABASE_VERSION = 3
+const val COMMUNITY_DATABASE_VERSION = 4
 
 /**
  * A **separate** Room database, deliberately not part of [org.koitharu.kotatsu.core.db.MangaDatabase].
@@ -20,7 +22,14 @@ const val COMMUNITY_DATABASE_VERSION = 3
  * with nothing else riding along in it.
  */
 @Database(
-	entities = [SourceStatsEntity::class, SourceScoreEntity::class, WorkRefEntity::class, UserRatingEntity::class],
+	entities = [
+		SourceStatsEntity::class,
+		SourceScoreEntity::class,
+		WorkRefEntity::class,
+		UserRatingEntity::class,
+		CommentHistoryEntity::class,
+		CommentWorkMetaEntity::class,
+	],
 	version = COMMUNITY_DATABASE_VERSION,
 )
 abstract class CommunityDatabase : RoomDatabase() {
@@ -32,12 +41,67 @@ abstract class CommunityDatabase : RoomDatabase() {
 	abstract fun getWorkRefDao(): WorkRefDao
 
 	abstract fun getUserRatingDao(): UserRatingDao
+
+	abstract fun getCommentHistoryDao(): CommentHistoryDao
+}
+
+internal val COMMUNITY_MIGRATION_3_4 = object : Migration(3, 4) {
+	override fun migrate(db: SupportSQLiteDatabase) {
+		db.execSQL(
+			"""
+			CREATE TABLE IF NOT EXISTS `comment_history` (
+				`account_scope` TEXT NOT NULL,
+				`comment_id` TEXT NOT NULL,
+				`work_id` TEXT NOT NULL,
+				`chapter_id` INTEGER,
+				`parent_id` TEXT,
+				`kind` TEXT NOT NULL,
+				`author` TEXT NOT NULL,
+				`avatar` TEXT,
+				`body` TEXT,
+				`preview` TEXT,
+				`is_spoiler` INTEGER,
+				`created_at` TEXT NOT NULL,
+				`created_at_ms` INTEGER NOT NULL,
+				`up` INTEGER,
+				`down` INTEGER,
+				`deleted` INTEGER NOT NULL,
+				`read_at` INTEGER,
+				`last_synced_at` INTEGER NOT NULL,
+				`chapter_label` TEXT,
+				PRIMARY KEY(`account_scope`, `comment_id`)
+			)
+			""".trimIndent(),
+		)
+		db.execSQL(
+			"CREATE INDEX IF NOT EXISTS `index_comment_history_account_scope_created_at_ms` ON `comment_history` (`account_scope`, `created_at_ms`)",
+		)
+		db.execSQL(
+			"CREATE INDEX IF NOT EXISTS `index_comment_history_account_scope_kind_read_at` ON `comment_history` (`account_scope`, `kind`, `read_at`)",
+		)
+		db.execSQL(
+			"CREATE INDEX IF NOT EXISTS `index_comment_history_account_scope_work_id` ON `comment_history` (`account_scope`, `work_id`)",
+		)
+		db.execSQL(
+			"""
+			CREATE TABLE IF NOT EXISTS `comment_work_meta` (
+				`work_id` TEXT NOT NULL,
+				`manga_id` INTEGER,
+				`source` TEXT,
+				`title` TEXT,
+				`cover_url` TEXT,
+				`updated_at` INTEGER NOT NULL,
+				PRIMARY KEY(`work_id`)
+			)
+			""".trimIndent(),
+		)
+	}
 }
 
 fun CommunityDatabase(context: Context): CommunityDatabase = Room
 	.databaseBuilder(context, CommunityDatabase::class.java, "kotatsu-community-db")
-	// Every row here is derived data: local counters that rebuild themselves, and a score snapshot
-	// that re-downloads. Losing it costs a few days of ranking quality, never user content - so a
-	// destructive fallback is the right trade against ever failing to open.
-	.fallbackToDestructiveMigration(dropAllTables = true)
+	// Explicit migration from v3 preserves personal comment history; only ancient v1/v2 schemas
+	// (which held only rebuildable scores/counters) fall back to destructive recreation.
+	.addMigrations(COMMUNITY_MIGRATION_3_4)
+	.fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2)
 	.build()

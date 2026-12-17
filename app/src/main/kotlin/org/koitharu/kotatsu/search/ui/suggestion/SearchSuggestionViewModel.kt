@@ -26,11 +26,15 @@ import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.explore.data.MangaSourcesRepository
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.model.MangaTag
+import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.search.domain.MangaSearchRepository
 import org.koitharu.kotatsu.search.domain.ScreenSearchQuery
+import org.koitharu.kotatsu.search.domain.SearchContentFilter
 import org.koitharu.kotatsu.search.ui.suggestion.model.SearchSuggestionItem
+import org.koitharu.kotatsu.sourcescore.domain.SourceRanker
+import java.util.Locale
 import javax.inject.Inject
 
 private const val DEBOUNCE_TIMEOUT = 300L
@@ -40,8 +44,11 @@ private const val MAX_HINTS_ITEMS = 3
 private const val MAX_AUTHORS_ITEMS = 2
 private const val MAX_TAGS_ITEMS = 8
 private const val MAX_SOURCES_ITEMS = 6
+private const val MAX_TYPE_SOURCES_ITEMS = 8
 private const val MAX_SOURCES_TIPS_ITEMS = 2
 private const val MAX_SCOPE_TIPS_ITEMS = 12
+private const val MAX_SCOPE_FILTER_HINTS = 6
+private const val MAX_SCOPE_AUTHORS = 4
 
 @HiltViewModel
 class SearchSuggestionViewModel @Inject constructor(
@@ -49,10 +56,15 @@ class SearchSuggestionViewModel @Inject constructor(
 	private val settings: AppSettings,
 	private val sourcesRepository: MangaSourcesRepository,
 	private val screenSearchQuery: ScreenSearchQuery,
+	private val sourceRanker: SourceRanker,
 ) : BaseViewModel() {
 
 	private val query = MutableStateFlow("")
 	private val invalidationTrigger = MutableStateFlow(0)
+	private val contentFilter = MutableStateFlow(SearchContentFilter.ALL)
+
+	val activeContentFilter: SearchContentFilter
+		get() = contentFilter.value
 
 	/**
 	 * Which screen the search bar currently belongs to, set by MainActivity as the section changes.
@@ -93,6 +105,7 @@ class SearchSuggestionViewModel @Inject constructor(
 		screenScope,
 		isScoped,
 		areListsExpanded,
+		contentFilter,
 	) { values ->
 		@Suppress("UNCHECKED_CAST")
 		SuggestionInput(
@@ -102,6 +115,7 @@ class SearchSuggestionViewModel @Inject constructor(
 			screenScope = values[4] as SearchSuggestionScope,
 			isScoped = values[5] as Boolean,
 			areListsExpanded = values[6] as Boolean,
+			contentFilter = values[7] as SearchContentFilter,
 		)
 	}.mapLatest { input ->
 		buildSearchSuggestion(input)
@@ -141,6 +155,10 @@ class SearchSuggestionViewModel @Inject constructor(
 			// Back to searching everywhere: the screen should stop being filtered.
 			screenSearchQuery.clear(screenScope.value)
 		}
+	}
+
+	fun setContentFilter(value: SearchContentFilter) {
+		contentFilter.value = value
 	}
 
 	fun applyScreenFilter(value: String) {
@@ -193,6 +211,14 @@ class SearchSuggestionViewModel @Inject constructor(
 			val isFavouritesKeyword = searchQuery.isNotEmpty() && repository.matchesFavouritesKeyword(searchQuery)
 			return@coroutineScope buildList {
 				add(SearchSuggestionItem.Scope(scopeChips(input)))
+				if (searchQuery.isNotEmpty()) {
+					repository.getScopedFilterHints(searchQuery, scope, MAX_SCOPE_FILTER_HINTS).mapTo(this) {
+						SearchSuggestionItem.Hint(it)
+					}
+					repository.getScopedAuthors(searchQuery, scope, MAX_SCOPE_AUTHORS).mapTo(this) {
+						SearchSuggestionItem.Author(it)
+					}
+				}
 				if (isFavouritesKeyword && !input.areListsExpanded) {
 					val all = repository.getAllCategories()
 					if (all.isNotEmpty()) {
@@ -211,13 +237,27 @@ class SearchSuggestionViewModel @Inject constructor(
 				if (searchQuery.isNotEmpty()) {
 					// An empty query would otherwise fall through to library-wide "top manga", which is
 					// not this screen's content.
-					addAll(getManga(searchQuery, scope))
+					addAll(getManga(searchQuery, scope, SearchContentFilter.ALL))
 				}
 			}
 		}
+		val isTypeQuery = searchQuery.length >= 3 && repository.matchesContentTypeQuery(searchQuery)
+		val filterChips = contentFilterChips(input.contentFilter)
 		listOfNotNull(
 			if (input.screenScope != SearchSuggestionScope.ALL) {
 				async { listOf(SearchSuggestionItem.Scope(scopeChips(input))) }
+			} else {
+				null
+			},
+			if (filterChips.size > 1) {
+				async { listOf(SearchSuggestionItem.ContentFilter(filterChips)) }
+			} else {
+				null
+			},
+			// When the user types a content type ("novel", "book", "manhwa", ...), surface the most
+			// popular matching sources immediately at the top before history and hints.
+			if (isTypeQuery && SearchSuggestionType.SOURCES in types) {
+				async { getSources(searchQuery, enabledSources, input.contentFilter, isTypeQuery = true) }
 			} else {
 				null
 			},
@@ -230,7 +270,7 @@ class SearchSuggestionViewModel @Inject constructor(
 				null
 			},
 			if (SearchSuggestionType.MANGA in types) {
-				async { getManga(searchQuery, scope) }
+				async { getManga(searchQuery, scope, input.contentFilter) }
 			} else {
 				null
 			},
@@ -244,13 +284,13 @@ class SearchSuggestionViewModel @Inject constructor(
 			} else {
 				null
 			},
-			if (SearchSuggestionType.SOURCES in types) {
-				async { getSources(searchQuery, enabledSources) }
+			if (!isTypeQuery && SearchSuggestionType.SOURCES in types) {
+				async { getSources(searchQuery, enabledSources, input.contentFilter, isTypeQuery = false) }
 			} else {
 				null
 			},
 			if (SearchSuggestionType.RECENT_SOURCES in types) {
-				async { getRecentSources(searchQuery) }
+				async { getRecentSources(searchQuery, input.contentFilter) }
 			} else {
 				null
 			},
@@ -316,6 +356,17 @@ class SearchSuggestionViewModel @Inject constructor(
 		),
 	)
 
+	private fun contentFilterChips(active: SearchContentFilter): List<ChipsView.ChipModel> {
+		val availableTypes = sourcesRepository.allMangaSources.mapToSet { it.contentType }
+		return SearchContentFilter.available(availableTypes).map { filter ->
+			ChipsView.ChipModel(
+				titleResId = filter.titleResId,
+				isChecked = filter == active,
+				data = filter,
+			)
+		}
+	}
+
 	private data class SuggestionInput(
 		val query: String,
 		val enabledSources: Set<String>,
@@ -323,6 +374,7 @@ class SearchSuggestionViewModel @Inject constructor(
 		val screenScope: SearchSuggestionScope,
 		val isScoped: Boolean,
 		val areListsExpanded: Boolean,
+		val contentFilter: SearchContentFilter,
 	) {
 
 		/** The scope actually used for lookups: narrowing only applies once the user opts in. */
@@ -333,8 +385,14 @@ class SearchSuggestionViewModel @Inject constructor(
 	private suspend fun getManga(
 		searchQuery: String,
 		scope: SearchSuggestionScope,
+		contentFilter: SearchContentFilter,
 	): List<SearchSuggestionItem> = runCatchingCancellable {
-		val manga = repository.getMangaSuggestion(searchQuery, MAX_MANGA_ITEMS, null, scope)
+		val raw = repository.getMangaSuggestion(searchQuery, MAX_MANGA_ITEMS, null, scope)
+		val manga = if (contentFilter == SearchContentFilter.ALL) {
+			raw
+		} else {
+			raw.filter { contentFilter.matchesManga(it) }
+		}
 		if (manga.isEmpty()) {
 			emptyList()
 		} else {
@@ -345,18 +403,66 @@ class SearchSuggestionViewModel @Inject constructor(
 		listOf(SearchSuggestionItem.Text(0, e))
 	}
 
-	private fun getSources(searchQuery: String, enabledSources: Set<String>): List<SearchSuggestionItem> =
-		runCatchingCancellable {
-			repository.getSourcesSuggestion(searchQuery, MAX_SOURCES_ITEMS)
-				.map { SearchSuggestionItem.Source(it, it.name in enabledSources) }
-		}.getOrElse { e ->
-			e.printStackTraceDebug()
-			listOf(SearchSuggestionItem.Text(0, e))
+	private suspend fun getSources(
+		searchQuery: String,
+		enabledSources: Set<String>,
+		contentFilter: SearchContentFilter,
+		isTypeQuery: Boolean,
+	): List<SearchSuggestionItem> = runCatchingCancellable {
+		val matches = repository.getSourcesSuggestion(searchQuery, limit = 0).let { list ->
+			if (contentFilter == SearchContentFilter.ALL) list else list.filter { contentFilter.matchesSource(it) }
 		}
+		if (matches.isEmpty()) {
+			return@runCatchingCancellable emptyList()
+		}
+		val limit = if (isTypeQuery) MAX_TYPE_SOURCES_ITEMS else MAX_SOURCES_ITEMS
+		val ranked = rankSuggestedSources(matches)
+		ranked.take(limit).map { (source, isHot) ->
+			SearchSuggestionItem.Source(source, source.name in enabledSources, isHot)
+		}
+	}.getOrElse { e ->
+		e.printStackTraceDebug()
+		listOf(SearchSuggestionItem.Text(0, e))
+	}
 
-	private suspend fun getRecentSources(searchQuery: String): List<SearchSuggestionItem> = if (searchQuery.isEmpty()) {
+	private suspend fun rankSuggestedSources(
+		sources: List<ParserMangaSource>,
+	): List<Pair<ParserMangaSource, Boolean>> {
+		val deviceLang = Locale.getDefault().language
+		val snapshot = runCatchingCancellable { sourceRanker.snapshot() }.getOrNull()
+		if (snapshot == null) {
+			return sources.sortedWith(
+				compareBy<ParserMangaSource> { it.isBroken }
+					.thenByDescending { it.locale == deviceLang }
+					.thenByDescending { it.locale.isEmpty() }
+					.thenBy { it.title },
+			).map { it to false }
+		}
+		val ranks = sources.associate { source ->
+			val affinity = when {
+				source.locale == deviceLang -> 1.0
+				source.locale.isEmpty() -> 0.5
+				else -> 0.0
+			}
+			source.name to snapshot.rank(source, affinity)
+		}
+		return sources.sortedWith(
+			compareBy<ParserMangaSource> { it.isBroken }
+				.thenByDescending { ranks.getValue(it.name).isHot }
+				.thenByDescending { ranks.getValue(it.name).composite }
+				.thenByDescending { it.locale == deviceLang }
+				.thenByDescending { it.locale.isEmpty() }
+				.thenBy { it.title },
+		).map { it to ranks.getValue(it.name).isHot }
+	}
+
+	private suspend fun getRecentSources(
+		searchQuery: String,
+		contentFilter: SearchContentFilter,
+	): List<SearchSuggestionItem> = if (searchQuery.isEmpty()) {
 		runCatchingCancellable {
 			repository.getSourcesSuggestion(MAX_SOURCES_TIPS_ITEMS)
+				.filter { contentFilter == SearchContentFilter.ALL || contentFilter.matchesSource(it) }
 				.map { SearchSuggestionItem.SourceTip(it) }
 		}.getOrElse { e ->
 			e.printStackTraceDebug()

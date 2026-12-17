@@ -6,6 +6,11 @@ import android.content.SharedPreferences
 import android.provider.Settings
 import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import java.security.MessageDigest
 import java.util.Base64
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -62,7 +67,10 @@ class CommunitySettings @Inject constructor(
 			val changed = normalized != serverUrl
 			prefs.edit {
 				putString(KEY_SERVER, normalized)
-				if (changed) remove(KEY_LAST_PROBE_UPLOAD_DAY)
+				if (changed) {
+					remove(KEY_LAST_PROBE_UPLOAD_DAY)
+					remove(KEY_REPLY_CURSOR)
+				}
 			}
 		}
 
@@ -82,6 +90,21 @@ class CommunitySettings @Inject constructor(
 	var syncedNickname: String?
 		get() = prefs.getString(KEY_SYNCED_NICKNAME, null)
 		set(value) = prefs.edit { putString(KEY_SYNCED_NICKNAME, value) }
+
+	/** Chosen geometric avatar code (e.g. `koto1:00000`), or null until picked. */
+	var avatar: String?
+		get() = prefs.getString(KEY_AVATAR, null)
+		set(value) = prefs.edit { putString(KEY_AVATAR, value) }
+
+	/** The avatar code the server has accepted; kept separate so choices made before server rollout sync automatically. */
+	var syncedAvatar: String?
+		get() = prefs.getString(KEY_SYNCED_AVATAR, null)
+		set(value) = prefs.edit { putString(KEY_SYNCED_AVATAR, value) }
+
+	/** Whether the one-time avatar prompt for existing community users has already been shown. */
+	var hasSeenAvatarPrompt: Boolean
+		get() = prefs.getBoolean(KEY_AVATAR_PROMPT_SEEN, false)
+		set(value) = prefs.edit { putBoolean(KEY_AVATAR_PROMPT_SEEN, value) }
 
 	/** Whether the server last said this account has the crown for donating. */
 	var isSupporter: Boolean
@@ -150,6 +173,39 @@ class CommunitySettings @Inject constructor(
 	fun peekSecret(): String? = prefs.getString(KEY_SECRET, null)
 
 	/**
+	 * Non-secret local scope identifying the active `(serverUrl, identity)` pair so local history
+	 * is isolated across server changes and restored identities without storing the bearer secret.
+	 */
+	fun accountScope(): String? {
+		val secret = peekSecret()?.takeIf { it.isNotBlank() } ?: return null
+		return computeAccountScope(serverUrl, secret)
+	}
+
+	fun observeEnabled(): Flow<Boolean> = callbackFlow {
+		val p = prefs
+		val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+			if (key == null || key == KEY_ENABLED) {
+				trySend(isEnabled)
+			}
+		}
+		p.registerOnSharedPreferenceChangeListener(listener)
+		trySend(isEnabled)
+		awaitClose { p.unregisterOnSharedPreferenceChangeListener(listener) }
+	}.distinctUntilChanged()
+
+	fun observeAccountScope(): Flow<String?> = callbackFlow {
+		val p = prefs
+		val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+			if (key == null || key == KEY_SERVER || key == KEY_SECRET || key == KEY_ENABLED) {
+				trySend(if (isEnabled) accountScope() else null)
+			}
+		}
+		p.registerOnSharedPreferenceChangeListener(listener)
+		trySend(if (isEnabled) accountScope() else null)
+		awaitClose { p.unregisterOnSharedPreferenceChangeListener(listener) }
+	}.distinctUntilChanged()
+
+	/**
 	 * Takes on an identity from a recovery key - a restored backup, or one typed in from another
 	 * phone.
 	 *
@@ -170,6 +226,7 @@ class CommunitySettings @Inject constructor(
 			putString(KEY_SECRET, RecoveryKey.normalize(secret))
 			remove(KEY_REGISTERED)
 			remove(KEY_SYNCED_NICKNAME)
+			remove(KEY_SYNCED_AVATAR)
 		}
 		return true
 	}
@@ -186,6 +243,7 @@ class CommunitySettings @Inject constructor(
 			if (previous == null) remove(KEY_SECRET) else putString(KEY_SECRET, previous)
 			remove(KEY_REGISTERED)
 			remove(KEY_SYNCED_NICKNAME)
+			remove(KEY_SYNCED_AVATAR)
 		}
 	}
 
@@ -230,6 +288,12 @@ class CommunitySettings @Inject constructor(
 
 	companion object {
 
+		internal fun computeAccountScope(serverUrl: String, secret: String): String {
+			val digest = MessageDigest.getInstance("SHA-256")
+				.digest("${serverUrl.trimEnd('/')}|$secret".toByteArray(Charsets.UTF_8))
+			return digest.joinToString("") { "%02x".format(it) }.take(32)
+		}
+
 		/** Its own preferences file, so "turn it off" can mean "delete this file". */
 		const val FILE_NAME = "community"
 		const val KEY_ENABLED = "enabled"
@@ -243,6 +307,9 @@ class CommunitySettings @Inject constructor(
 		const val KEY_ONBOARDED = "onboarded"
 		const val KEY_NICKNAME = "nickname"
 		const val KEY_SYNCED_NICKNAME = "nickname_synced"
+		const val KEY_AVATAR = "avatar"
+		const val KEY_SYNCED_AVATAR = "avatar_synced"
+		const val KEY_AVATAR_PROMPT_SEEN = "avatar_prompt_seen"
 		const val KEY_SUPPORTER = "supporter"
 		const val KEY_DONATION_REMINDER = "donation_reminder"
 		const val KEY_COVER_REPORTING_SINCE = "cover_reporting_since"

@@ -58,9 +58,13 @@ class ReadingPaceTracker(
 
 	fun onChapterChanged(chapterId: Long) = estimator.onChapterChanged(chapterId)
 
+	/** True when no non-transient reason (incognito, autoscroll, UI visible, loading, scaling) blocks tracking. */
+	val isAcceptingWebtoonScroll: Boolean
+		get() = (stopped and (Reason.NOT_RESUMED.bit or Reason.PAGE_PENDING.bit).inv()) == 0
+
 	/** [dy] pixels, forward positive, in a list [width] by [height] pixels. */
 	fun onWebtoonScroll(dy: Int, width: Int, height: Int) {
-		if (width <= 0) {
+		if (width <= 0 || (stopped and Reason.NOT_RESUMED.bit.inv()) != 0) {
 			return
 		}
 		refresh()

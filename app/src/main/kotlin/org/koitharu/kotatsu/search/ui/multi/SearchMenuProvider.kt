@@ -7,7 +7,6 @@ import android.view.MenuItem
 import androidx.core.view.MenuProvider
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.nav.router
-import org.koitharu.kotatsu.parsers.model.MangaState
 import org.koitharu.kotatsu.search.domain.SearchKind
 
 class SearchMenuProvider(
@@ -29,12 +28,6 @@ class SearchMenuProvider(
 				SearchKind.TAG -> R.id.action_kind_tag
 			},
 		)?.isChecked = true
-		val states = viewModel.selectedStates.value
-		menu.findItem(R.id.action_state_ongoing)?.isChecked = MangaState.ONGOING in states
-		menu.findItem(R.id.action_state_finished)?.isChecked = MangaState.FINISHED in states
-		menu.findItem(R.id.action_state_paused)?.isChecked = MangaState.PAUSED in states
-		menu.findItem(R.id.action_state_abandoned)?.isChecked = MangaState.ABANDONED in states
-		menu.findItem(R.id.action_state_upcoming)?.isChecked = MangaState.UPCOMING in states
 	}
 
 	override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -50,31 +43,6 @@ class SearchMenuProvider(
 				viewModel.setHideEmpty(menuItem.isChecked)
 				return true
 			}
-
-			R.id.action_state_ongoing -> {
-				viewModel.toggleState(MangaState.ONGOING)
-				return true
-			}
-
-			R.id.action_state_finished -> {
-				viewModel.toggleState(MangaState.FINISHED)
-				return true
-			}
-
-			R.id.action_state_paused -> {
-				viewModel.toggleState(MangaState.PAUSED)
-				return true
-			}
-
-			R.id.action_state_abandoned -> {
-				viewModel.toggleState(MangaState.ABANDONED)
-				return true
-			}
-
-			R.id.action_state_upcoming -> {
-				viewModel.toggleState(MangaState.UPCOMING)
-				return true
-			}
 		}
 
 		val newKind = when (menuItem.itemId) {
@@ -88,6 +56,7 @@ class SearchMenuProvider(
 			activity.router.openSearch(
 				query = viewModel.query,
 				kind = newKind,
+				contentFilter = viewModel.contentFilter.value,
 			)
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 				activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out, 0)

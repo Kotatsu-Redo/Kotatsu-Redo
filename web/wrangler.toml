@@ -1,0 +1,15 @@
+name = "kotatsu-redo-links"
+main = "src/index.js"
+# Kept behind today's date: wrangler rejects a compatibility_date newer than the runtime it ships.
+compatibility_date = "2026-04-02"
+
+# The host has to stay identical to appLinkHost in app/build.gradle: Android verifies the app link
+# against that exact domain, and a mismatch silently downgrades shared links to the redirect path.
+# The zone must be on the same Cloudflare account.
+routes = [
+  { pattern = "kotatsuredo.app", custom_domain = true }
+]
+
+# Also keep the <name>.<subdomain>.workers.dev url, which is handy for testing the worker without
+# depending on DNS.
+workers_dev = true
