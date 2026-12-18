@@ -72,6 +72,13 @@
 			android:title="@string/ignore_ssl_errors" />
 
 		<SwitchPreferenceCompat
+			android:defaultValue="false"
+			android:icon="@drawable/ic_split_horizontal"
+			android:key="tls_fragmentation"
+			android:summary="@string/fragment_tls_handshake_summary"
+			android:title="@string/fragment_tls_handshake" />
+
+		<SwitchPreferenceCompat
 			android:icon="@drawable/ic_offline"
 			android:key="no_offline"
 			android:summary="@string/disable_connectivity_check_summary"
