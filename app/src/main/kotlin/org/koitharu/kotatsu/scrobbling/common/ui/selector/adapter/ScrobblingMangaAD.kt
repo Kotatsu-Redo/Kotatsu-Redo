@@ -21,7 +21,10 @@ fun scrobblingMangaAD(
 		binding.textViewTitle.text = item.name
 		val endIcon = if (item.isBestMatch) R.drawable.ic_star_small else 0
 		binding.textViewTitle.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, endIcon, 0)
-		binding.textViewSubtitle.textAndVisible = item.altName
+		val subtitle = listOfNotNull(item.typeLabel, item.altName?.takeIf { it.isNotBlank() })
+			.joinToString(" • ")
+			.ifBlank { null }
+		binding.textViewSubtitle.textAndVisible = subtitle
 		binding.imageViewCover.setImageAsync(item.cover, null)
 	}
 }

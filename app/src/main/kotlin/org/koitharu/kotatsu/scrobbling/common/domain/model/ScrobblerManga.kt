@@ -13,6 +13,7 @@ data class ScrobblerManga(
 	val isNovel: Boolean = false,
 	val popularity: Int = 0,
 	val externalIds: Map<ScrobblerService, Long> = emptyMap(),
+	val typeLabel: String? = null,
 ) : ListModel {
 
 	override fun areItemsTheSame(other: ListModel): Boolean {
