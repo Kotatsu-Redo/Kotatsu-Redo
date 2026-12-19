@@ -681,6 +681,10 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isReaderEraseGestureEnabled: Boolean
 		get() = prefs.getBoolean(KEY_READER_ERASE_GESTURE, true)
 
+	var lookupTargetLanguage: String
+		get() = prefs.getString(KEY_LOOKUP_TARGET_LANG, "").orEmpty()
+		set(value) = prefs.edit { putString(KEY_LOOKUP_TARGET_LANG, value) }
+
 	/**
 	 * Offers the Statistics tab once for existing layouts that still have room (up to 6 tabs).
 	 * Removing it afterwards sticks because of [KEY_NAV_STATS_OFFERED].
@@ -1126,6 +1130,8 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_WEBTOON_PULL_GESTURE = "webtoon_pull_gesture"
 		const val KEY_READER_ERASE_GESTURE = "reader_erase_gesture"
 		const val KEY_ERASE_TUTORIAL = "erase_tutorial"
+		const val KEY_LOOKUP_TARGET_LANG = "lookup_target_lang"
+		const val KEY_OCR_MODEL_PACK = "ocr_model_pack"
 		const val TIP_ERASE_TUTORIAL = "erase_tutorial"
 		const val TIP_DISCOVER_DISMISS = "discover_dismiss"
 		private const val KEY_NAV_SOURCES_OFFERED = "nav_sources_offered"

@@ -110,6 +110,9 @@ class TextReaderActivity : BaseFullscreenActivity<ActivityTextReaderBinding>(), 
 	@BaseHttpClient
 	lateinit var httpClient: OkHttpClient
 
+	@Inject
+	lateinit var settings: org.koitharu.kotatsu.core.prefs.AppSettings
+
 	private lateinit var imageLoader: NativeImageLoader
 	private lateinit var scrollAdapter: NativeScrollAdapter
 	private lateinit var pageAdapter: NativePageAdapter
@@ -912,11 +915,25 @@ class TextReaderActivity : BaseFullscreenActivity<ActivityTextReaderBinding>(), 
 	}
 
 	override fun onDefineSelection(text: String) {
-		TextLookupHelper.show(this, httpClient, TextLookupHelper.Mode.DEFINE, text)
+		TextLookupHelper.show(
+			activity = this,
+			httpClient = httpClient,
+			mode = TextLookupHelper.Mode.DEFINE,
+			rawText = text,
+			targetLanguage = settings.lookupTargetLanguage,
+			onTargetLanguageChanged = { settings.lookupTargetLanguage = it },
+		)
 	}
 
 	override fun onTranslateSelection(text: String) {
-		TextLookupHelper.show(this, httpClient, TextLookupHelper.Mode.TRANSLATE, text)
+		TextLookupHelper.show(
+			activity = this,
+			httpClient = httpClient,
+			mode = TextLookupHelper.Mode.TRANSLATE,
+			rawText = text,
+			targetLanguage = settings.lookupTargetLanguage,
+			onTargetLanguageChanged = { settings.lookupTargetLanguage = it },
+		)
 	}
 
 	override fun onTap(fractionX: Float, blockIndex: Int, charOffset: Int) {
