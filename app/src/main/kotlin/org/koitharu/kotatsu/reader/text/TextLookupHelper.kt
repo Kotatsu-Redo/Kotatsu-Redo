@@ -353,7 +353,7 @@ object TextLookupHelper {
 		val sourceLabel = tr.detectedLang?.uppercase(Locale.ROOT) ?: "AUTO"
 		val targetLabel = tr.targetLang.uppercase(Locale.ROOT)
 		val badge = TextView(context).apply {
-			text = "$sourceLabel → $targetLabel ▾"
+			text = context.getString(R.string.ocr_lang_pair_badge, sourceLabel, targetLabel)
 			setBackgroundResource(R.drawable.bg_text_pill)
 			setTextColor(onSec)
 			setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)

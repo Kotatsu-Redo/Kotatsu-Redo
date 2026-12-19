@@ -1684,6 +1684,7 @@ Optional — skip it and you appear as anon.</string>
     <string name="ocr_edit_text">Edit recognized text</string>
     <string name="ocr_capture_another">Another bubble</string>
     <string name="ocr_same_language_hint">Same language detected — tap above to pick your target language.</string>
+    <string name="ocr_lang_pair_badge" translatable="false">%1$s → %2$s ▾</string>
     <string name="text_reader_supertonic_unsupported">Read Aloud neural voices require Android 7.0 or newer.</string>
     <string name="text_reader_supertonic_unsupported_32bit">Read Aloud is not available on 32-bit devices.</string>
     <string name="text_reader_autoscroll_pace_learning">Learning your book reading pace (%1$d of %2$d)… Using the speed above until ready.</string>

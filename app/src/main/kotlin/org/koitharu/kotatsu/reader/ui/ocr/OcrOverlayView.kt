@@ -199,6 +199,10 @@ class OcrOverlayView @JvmOverloads constructor(
         listener?.onCaptureCancelled()
     }
 
+    override fun performClick(): Boolean {
+        return super.performClick()
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (mode != Mode.SELECTING) {
             return isActive
@@ -233,6 +237,7 @@ class OcrOverlayView @JvmOverloads constructor(
                 isDragging = false
                 val dragThreshold = MIN_DRAG_DP * density
                 if (abs(x - startX) < dragThreshold && abs(y - startY) < dragThreshold) {
+                    performClick()
                     // Single tap: build a smart speech-bubble-sized box around the tap
                     val halfW = (width * TAP_BOX_WIDTH_FRACTION * 0.5f).coerceAtLeast(72f * density)
                     val halfH = (height * TAP_BOX_HEIGHT_FRACTION * 0.5f).coerceAtLeast(48f * density)

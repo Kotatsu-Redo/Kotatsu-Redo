@@ -5,6 +5,7 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.core.graphics.scale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
@@ -166,7 +167,7 @@ object OcrEngine {
         val scaled = if (bitmap.width == detW && bitmap.height == detH) {
             bitmap
         } else {
-            Bitmap.createScaledBitmap(bitmap, detW, detH, true)
+            bitmap.scale(detW, detH)
         }
         val shouldRecycleScaled = scaled !== bitmap
         try {
@@ -241,7 +242,7 @@ object OcrEngine {
         val targetW = OcrPostProcessor.computeRecWidth(cropW, cropH)
         val cropped = Bitmap.createBitmap(source, left, top, cropW, cropH)
         val resized = try {
-            Bitmap.createScaledBitmap(cropped, targetW, targetH, true)
+            cropped.scale(targetW, targetH)
         } finally {
             if (cropped !== source) {
                 cropped.recycle()
