@@ -5,9 +5,17 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
 import android.util.TypedValue
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -16,6 +24,7 @@ import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -27,6 +36,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.databinding.SheetTextLookupBinding
+import org.koitharu.kotatsu.reader.ocr.OcrPostProcessor
 import java.net.URLEncoder
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -61,24 +71,82 @@ object TextLookupHelper {
 		httpClient: OkHttpClient,
 		mode: Mode,
 		rawText: String,
+		targetLanguage: String? = null,
+		allowEdit: Boolean = false,
+		onCaptureAnother: (() -> Unit)? = null,
+		onTargetLanguageChanged: ((String) -> Unit)? = null,
 	) {
-		val query = rawText.trim().take(500)
-		if (query.isEmpty()) return
+		val initialQuery = rawText.trim().take(500)
+		if (initialQuery.isEmpty()) return
 
 		val binding = SheetTextLookupBinding.inflate(LayoutInflater.from(activity))
 		val dialog = BottomSheetDialog(activity)
 		dialog.setContentView(binding.root)
 
+		var fullQuery = initialQuery
+		var activeQuery = initialQuery
 		var currentMode = mode
-		var copyPayload = query
+		var copyPayload = initialQuery
 		var fetchJob: Job? = null
+		var suppressToggleCallback = false
+		var configuredTargetLang = targetLanguage.orEmpty()
+		var resolvedTargetLang = resolveTargetLanguage(configuredTargetLang)
 
-		binding.textWord.text = query
-		binding.toggleMode.check(if (mode == Mode.DEFINE) R.id.button_mode_define else R.id.button_mode_translate)
+		binding.buttonEdit.isVisible = allowEdit
+		binding.buttonCaptureAnother.isVisible = onCaptureAnother != null
+
+		fun renderHeaderQuery() {
+			val tokens = OcrPostProcessor.tokenizeWords(activeQuery)
+			val wordCount = tokens.count { it.isWord }
+			val isFocusedSubWord = activeQuery != fullQuery
+			binding.buttonFullSentence.isVisible = isFocusedSubWord
+			binding.textTapHint.isVisible = !isFocusedSubWord && wordCount > 1
+
+			if (wordCount > 1) {
+				val span = SpannableString(activeQuery)
+				val linkColor = MaterialColors.getColor(
+					binding.textWord,
+					com.google.android.material.R.attr.colorOnSurface,
+				)
+				for (token in tokens) {
+					if (!token.isWord) continue
+					span.setSpan(
+						object : ClickableSpan() {
+							override fun onClick(widget: View) {
+								activeQuery = token.text
+								renderHeaderQuery()
+								suppressToggleCallback = true
+								binding.toggleMode.check(R.id.button_mode_define)
+								suppressToggleCallback = false
+								currentMode = Mode.DEFINE
+								binding.textWord.tag?.let { (it as Runnable).run() }
+							}
+
+							override fun updateDrawState(ds: TextPaint) {
+								ds.color = linkColor
+								ds.isUnderlineText = true
+							}
+						},
+						token.start,
+						token.end,
+						Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+					)
+				}
+				binding.textWord.setTextIsSelectable(false)
+				binding.textWord.text = span
+				binding.textWord.movementMethod = LinkMovementMethod.getInstance()
+				binding.textWord.highlightColor = android.graphics.Color.TRANSPARENT
+			} else {
+				binding.textWord.movementMethod = null
+				binding.textWord.text = activeQuery
+				binding.textWord.setTextIsSelectable(true)
+			}
+		}
 
 		fun runLookup(targetMode: Mode) {
 			currentMode = targetMode
 			fetchJob?.cancel()
+			val query = activeQuery
 			// Until this mode answers, Copy gives the words themselves, not the other mode's answer
 			copyPayload = query
 			binding.textPhonetic.isVisible = false
@@ -109,12 +177,20 @@ object TextLookupHelper {
 						}
 
 						Mode.TRANSLATE -> {
-							val targetLang = Locale.getDefault().language.ifBlank { "en" }
-							val tr = withContext(Dispatchers.IO) { fetchStructuredTranslation(httpClient, query, targetLang) }
+							val tr = withContext(Dispatchers.IO) {
+								fetchStructuredTranslation(httpClient, query, resolvedTargetLang)
+							}
 							if (!dialog.isShowing || activity.isFinishing) return@launch
 							binding.layoutLoading.isVisible = false
 							if (tr != null) {
-								renderTranslation(activity, binding.containerResult, tr)
+								renderTranslation(activity, binding.containerResult, tr) {
+									showTargetLanguagePicker(activity, configuredTargetLang) { chosen ->
+										configuredTargetLang = chosen
+										resolvedTargetLang = resolveTargetLanguage(chosen)
+										onTargetLanguageChanged?.invoke(chosen)
+										binding.textWord.tag?.let { (it as Runnable).run() }
+									}
+								}
 								copyPayload = tr.translated
 								binding.scrollResult.isVisible = true
 							} else {
@@ -134,8 +210,51 @@ object TextLookupHelper {
 			}
 		}
 
+		binding.textWord.tag = Runnable { runLookup(currentMode) }
+		renderHeaderQuery()
+		suppressToggleCallback = true
+		binding.toggleMode.check(if (mode == Mode.DEFINE) R.id.button_mode_define else R.id.button_mode_translate)
+		suppressToggleCallback = false
+
+		binding.buttonFullSentence.setOnClickListener {
+			activeQuery = fullQuery
+			renderHeaderQuery()
+			suppressToggleCallback = true
+			binding.toggleMode.check(R.id.button_mode_translate)
+			suppressToggleCallback = false
+			runLookup(Mode.TRANSLATE)
+		}
+
+		binding.buttonEdit.setOnClickListener {
+			val density = activity.resources.displayMetrics.density
+			val padH = (20 * density).roundToInt()
+			val padV = (8 * density).roundToInt()
+			val input = EditText(activity).apply {
+				setText(fullQuery)
+				setSelection(text.length)
+			}
+			val wrapper = FrameLayout(activity).apply {
+				setPadding(padH, padV, padH, 0)
+				addView(input)
+			}
+			MaterialAlertDialogBuilder(activity)
+				.setTitle(R.string.ocr_edit_text)
+				.setView(wrapper)
+				.setPositiveButton(android.R.string.ok) { _, _ ->
+					val edited = input.text?.toString()?.trim()?.take(500).orEmpty()
+					if (edited.isNotEmpty() && edited != fullQuery) {
+						fullQuery = edited
+						activeQuery = edited
+						renderHeaderQuery()
+						runLookup(currentMode)
+					}
+				}
+				.setNegativeButton(android.R.string.cancel, null)
+				.show()
+		}
+
 		binding.toggleMode.addOnButtonCheckedListener { _, checkedId, isChecked ->
-			if (!isChecked) return@addOnButtonCheckedListener
+			if (!isChecked || suppressToggleCallback) return@addOnButtonCheckedListener
 			val next = if (checkedId == R.id.button_mode_define) Mode.DEFINE else Mode.TRANSLATE
 			if (next != currentMode) {
 				runLookup(next)
@@ -143,16 +262,26 @@ object TextLookupHelper {
 		}
 		binding.buttonCopy.setOnClickListener {
 			val cm = activity.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-			cm?.setPrimaryClip(ClipData.newPlainText(query, copyPayload))
+			cm?.setPrimaryClip(ClipData.newPlainText(activeQuery, copyPayload))
 			Toast.makeText(activity, R.string.text_reader_copied, Toast.LENGTH_SHORT).show()
+		}
+		binding.buttonCaptureAnother.setOnClickListener {
+			dialog.dismiss()
+			onCaptureAnother?.invoke()
 		}
 		binding.buttonExternal.setOnClickListener {
 			dialog.dismiss()
-			openExternalLookup(activity, query)
+			openExternalLookup(activity, activeQuery)
 		}
 		dialog.setOnDismissListener { fetchJob?.cancel() }
 		dialog.show()
 		runLookup(mode)
+	}
+
+	internal fun resolveTargetLanguage(configured: String?): String {
+		val custom = configured?.trim().orEmpty()
+		if (custom.isNotEmpty()) return custom
+		return Locale.getDefault().language.ifBlank { "en" }
 	}
 
 	private fun renderDefinition(context: Context, container: LinearLayout, entry: DictionaryEntry) {
@@ -210,25 +339,52 @@ object TextLookupHelper {
 		}
 	}
 
-	private fun renderTranslation(context: Context, container: LinearLayout, tr: TranslationEntry) {
+	private fun renderTranslation(
+		context: Context,
+		container: LinearLayout,
+		tr: TranslationEntry,
+		onChangeTargetLanguage: () -> Unit,
+	) {
 		val density = context.resources.displayMetrics.density
 		val onSurface = MaterialColors.getColor(container, com.google.android.material.R.attr.colorOnSurface)
+		val muted = MaterialColors.getColor(container, com.google.android.material.R.attr.colorOnSurfaceVariant)
 		val onSec = MaterialColors.getColor(container, com.google.android.material.R.attr.colorOnSecondaryContainer)
 
-		if (!tr.detectedLang.isNullOrBlank()) {
-			val badge = TextView(context).apply {
-				text = "${tr.detectedLang.uppercase(Locale.ROOT)} → ${tr.targetLang.uppercase(Locale.ROOT)}"
-				setBackgroundResource(R.drawable.bg_text_pill)
-				setTextColor(onSec)
-				setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-				setTypeface(typeface, Typeface.BOLD)
-				layoutParams = LinearLayout.LayoutParams(
-					ViewGroup.LayoutParams.WRAP_CONTENT,
-					ViewGroup.LayoutParams.WRAP_CONTENT,
-				).apply { bottomMargin = (10 * density).roundToInt() }
-			}
-			container.addView(badge)
+		val sourceLabel = tr.detectedLang?.uppercase(Locale.ROOT) ?: "AUTO"
+		val targetLabel = tr.targetLang.uppercase(Locale.ROOT)
+		val badge = TextView(context).apply {
+			text = "$sourceLabel → $targetLabel ▾"
+			setBackgroundResource(R.drawable.bg_text_pill)
+			setTextColor(onSec)
+			setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+			setTypeface(typeface, Typeface.BOLD)
+			isClickable = true
+			isFocusable = true
+			setOnClickListener { onChangeTargetLanguage() }
+			layoutParams = LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.WRAP_CONTENT,
+				ViewGroup.LayoutParams.WRAP_CONTENT,
+			).apply { bottomMargin = (10 * density).roundToInt() }
 		}
+		container.addView(badge)
+
+		val sameLang = !tr.detectedLang.isNullOrBlank() &&
+			tr.detectedLang.substringBefore('-').equals(tr.targetLang.substringBefore('-'), ignoreCase = true)
+		if (sameLang) {
+			val hint = TextView(context).apply {
+				setText(R.string.ocr_same_language_hint)
+				setTextColor(muted)
+				setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+				isClickable = true
+				setOnClickListener { onChangeTargetLanguage() }
+				layoutParams = LinearLayout.LayoutParams(
+					ViewGroup.LayoutParams.MATCH_PARENT,
+					ViewGroup.LayoutParams.WRAP_CONTENT,
+				).apply { bottomMargin = (8 * density).roundToInt() }
+			}
+			container.addView(hint)
+		}
+
 		val body = TextView(context).apply {
 			text = tr.translated
 			setTextColor(onSurface)
@@ -241,6 +397,25 @@ object TextLookupHelper {
 			)
 		}
 		container.addView(body)
+	}
+
+	private fun showTargetLanguagePicker(
+		activity: AppCompatActivity,
+		currentValue: String,
+		onSelected: (String) -> Unit,
+	) {
+		val entries = activity.resources.getStringArray(R.array.ocr_target_language_entries)
+		val values = activity.resources.getStringArray(R.array.ocr_target_language_values)
+		val checkedIdx = values.indexOfFirst { it.equals(currentValue, ignoreCase = true) }.coerceAtLeast(0)
+		MaterialAlertDialogBuilder(activity)
+			.setTitle(R.string.ocr_target_language)
+			.setSingleChoiceItems(entries, checkedIdx) { dialog, which ->
+				val chosen = values.getOrNull(which).orEmpty()
+				dialog.dismiss()
+				onSelected(chosen)
+			}
+			.setNegativeButton(android.R.string.cancel, null)
+			.show()
 	}
 
 	private fun buildPlainDefinition(entry: DictionaryEntry): String {

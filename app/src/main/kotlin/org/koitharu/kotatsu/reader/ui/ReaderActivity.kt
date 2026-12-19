@@ -46,7 +46,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.network.BaseHttpClient
 import org.koitharu.kotatsu.sourcescore.ui.CommunityRatingDelegate
 import org.koitharu.kotatsu.sourcescore.ui.CommunityCommentsSheet
 import org.koitharu.kotatsu.core.exceptions.resolve.DialogErrorObserver
@@ -84,6 +86,7 @@ import org.koitharu.kotatsu.reader.domain.pace.PaceStore
 import org.koitharu.kotatsu.reader.ui.config.ReaderConfigSheet
 import org.koitharu.kotatsu.reader.ui.erase.EraseController
 import org.koitharu.kotatsu.reader.ui.erase.ErasePageTarget
+import org.koitharu.kotatsu.reader.ui.ocr.OcrCaptureController
 import org.koitharu.kotatsu.reader.ui.pager.ReaderPage
 import org.koitharu.kotatsu.reader.ui.pager.ReaderUiState
 import org.koitharu.kotatsu.reader.ui.tapgrid.TapGridDispatcher
@@ -125,6 +128,10 @@ class ReaderActivity :
     @Inject
     lateinit var screenOrientationHelper: ScreenOrientationHelper
 
+    @Inject
+    @BaseHttpClient
+    lateinit var httpClient: OkHttpClient
+
     private val idlingDetector = IdlingDetector(TimeUnit.SECONDS.toMillis(10), this)
 
     private val viewModel: ReaderViewModel by viewModels()
@@ -139,6 +146,7 @@ class ReaderActivity :
     private lateinit var pageSaveHelper: PageSaveHelper
     private lateinit var touchHelper: TapGridDispatcher
     private lateinit var eraseController: EraseController
+    private lateinit var ocrController: OcrCaptureController
     private lateinit var controlDelegate: ReaderControlDelegate
     private var gestureInsets: Insets = Insets.NONE
     private lateinit var readerManager: ReaderManager
@@ -180,6 +188,12 @@ class ReaderActivity :
         }
         onBackPressedDispatcher.addCallback(this, eraseBackCallback)
         viewBinding.eraseOverlay.onActiveChanged = { eraseBackCallback.isEnabled = it }
+        ocrController = OcrCaptureController(this, viewBinding.ocrOverlay, httpClient, settings, OcrHost())
+        val ocrBackCallback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() = ocrController.onBackPressed()
+        }
+        onBackPressedDispatcher.addCallback(this, ocrBackCallback)
+        viewBinding.ocrOverlay.onActiveChanged = { ocrBackCallback.isEnabled = it }
         offerEraseTutorial()
         viewBinding.zoomControl.listener = this
         viewBinding.actionsView.listener = this
@@ -252,7 +266,13 @@ class ReaderActivity :
         viewModel.isZoomControlsEnabled.observe(this) {
             viewBinding.zoomControl.isVisible = it
         }
-        addMenuProvider(ReaderMenuProvider(viewModel) { router.openHiddenImages() })
+        addMenuProvider(
+            ReaderMenuProvider(
+                viewModel = viewModel,
+                onHiddenImages = { router.openHiddenImages() },
+                onOcrTranslate = { onOcrTranslateClick() },
+            ),
+        )
 
         observeWindowLayout()
 
@@ -440,6 +460,9 @@ class ReaderActivity :
             return true
         }
         refreshRateController?.onTouchEvent(ev)
+        if (ocrController.isActive) {
+            return super.dispatchTouchEvent(ev)
+        }
         when (eraseController.onTouchEvent(ev)) {
             EraseController.TouchResult.NOT_CLAIMED -> Unit
             EraseController.TouchResult.CONSUMED -> return true
@@ -672,6 +695,10 @@ class ReaderActivity :
         }
     }
 
+    override fun onOcrTranslateClick() {
+        ocrController.startCapture()
+    }
+
     override fun switchPageTo(index: Int) {
         val pages = viewModel.getCurrentChapterPages()
         val page = pages?.getOrNull(index) ?: return
@@ -722,6 +749,26 @@ class ReaderActivity :
         }
 
         override fun showEraseMessage(message: Int) {
+            Snackbar.make(viewBinding.container, message, Snackbar.LENGTH_SHORT)
+                .setAnchorView(viewBinding.toolbarDocked)
+                .show()
+        }
+    }
+
+    private inner class OcrHost : OcrCaptureController.Host {
+
+        override fun findPageTarget(rawX: Float, rawY: Float): ErasePageTarget? =
+            readerManager.currentReader?.findPageHolderAt(rawX.toInt(), rawY.toInt())?.createEraseTarget()
+
+        override fun onCaptureStarted() = setUiIsVisible(false)
+
+        override fun showOcrMessage(messageRes: Int) {
+            Snackbar.make(viewBinding.container, messageRes, Snackbar.LENGTH_SHORT)
+                .setAnchorView(viewBinding.toolbarDocked)
+                .show()
+        }
+
+        override fun showOcrMessage(message: CharSequence) {
             Snackbar.make(viewBinding.container, message, Snackbar.LENGTH_SHORT)
                 .setAnchorView(viewBinding.toolbarDocked)
                 .show()

@@ -101,6 +101,7 @@ class ReaderControlDelegate(
 			TapAction.CHAPTER_PREV -> listener.switchChapterBy(-1)
 			TapAction.TOGGLE_UI -> listener.toggleUiVisibility()
 			TapAction.SHOW_MENU -> listener.openMenu()
+			TapAction.OCR_TRANSLATE -> listener.onOcrTranslateClick()
 		}
 	}
 
@@ -150,6 +151,8 @@ class ReaderControlDelegate(
 		fun onScrollTimerClick(isLongClick: Boolean)
 
 		fun toggleScreenOrientation()
+
+		fun onOcrTranslateClick()
 
 		fun isReaderResumed(): Boolean
 	}

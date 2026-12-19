@@ -28,6 +28,7 @@ import org.koitharu.kotatsu.core.util.ext.setValueRounded
 import org.koitharu.kotatsu.databinding.LayoutReaderActionsBinding
 import org.koitharu.kotatsu.details.ui.pager.ChaptersPagesSheet
 import org.koitharu.kotatsu.details.ui.pager.ChaptersPagesSheet.Companion.TAB_PAGES
+import org.koitharu.kotatsu.reader.ocr.OcrModelManager
 import org.koitharu.kotatsu.reader.ui.ReaderControlDelegate.OnInteractionListener
 import javax.inject.Inject
 import com.google.android.material.R as materialR
@@ -96,6 +97,7 @@ class ReaderActionsView @JvmOverloads constructor(
 		binding.buttonScreenRotation.initAction()
 		binding.buttonPagesThumbs.initAction()
 		binding.buttonComments.initAction()
+		binding.buttonOcrTranslate.initAction()
 		binding.buttonTimer.initAction()
 		binding.buttonBookmark.initAction()
 		binding.slider.setLabelFormatter(PageLabelFormatter())
@@ -128,6 +130,7 @@ class ReaderActionsView @JvmOverloads constructor(
 			R.id.button_timer -> listener?.onScrollTimerClick(isLongClick = false)
 			R.id.button_pages_thumbs -> AppRouter.from(this)?.showChapterPagesSheet()
 			R.id.button_comments -> listener?.onCommentsClick()
+			R.id.button_ocr_translate -> listener?.onOcrTranslateClick()
 			R.id.button_screen_rotation -> listener?.toggleScreenOrientation()
 			R.id.button_options -> listener?.openMenu()
 			R.id.button_bookmark -> listener?.onBookmarkClick()
@@ -197,6 +200,8 @@ class ReaderActionsView @JvmOverloads constructor(
 		binding.buttonNext.isVisible = ReaderControl.NEXT_CHAPTER in controls
 		binding.buttonPagesThumbs.isVisible = ReaderControl.PAGES_SHEET in controls
 		binding.buttonComments.isVisible = ReaderControl.COMMENTS in controls
+		binding.buttonOcrTranslate.isVisible = ReaderControl.OCR_TRANSLATE in controls &&
+			OcrModelManager.isSupportedOnDevice()
 		binding.buttonScreenRotation.isVisible = ReaderControl.SCREEN_ROTATION in controls
 		binding.buttonSave.isVisible = ReaderControl.SAVE_PAGE in controls
 		binding.buttonTimer.isVisible = ReaderControl.TIMER in controls
