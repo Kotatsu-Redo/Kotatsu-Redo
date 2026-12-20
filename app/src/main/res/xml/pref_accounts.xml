@@ -110,20 +110,13 @@
 
 	</PreferenceCategory>
 
-	<PreferenceScreen
-		android:fragment="org.koitharu.kotatsu.sourcescore.ui.CommunitySettingsFragment"
-		android:icon="@drawable/ic_trending_small"
-		android:key="community_settings"
-		android:summary="@string/community_summary"
-		android:title="@string/community"
-		app:allowDividerAbove="true" />
-
 	<Preference
 		android:fragment="org.koitharu.kotatsu.settings.discord.DiscordSettingsFragment"
 		android:icon="@drawable/ic_discord"
 		android:key="discord_rpc"
 		android:summary="@string/discord_rpc_summary"
 		android:title="@string/discord"
+		app:allowDividerAbove="true"
 		app:icon="@drawable/ic_discord" />
 
 </PreferenceScreen>

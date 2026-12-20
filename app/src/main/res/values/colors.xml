@@ -31,6 +31,7 @@
 	<color name="settings_icon_downloads">#00838F</color>
 	<color name="settings_icon_tracker">#D32F2F</color>
 	<color name="settings_icon_services">#3F51B5</color>
+	<color name="settings_icon_community">#0288D1</color>
 	<color name="settings_icon_backup">#00796B</color>
 	<color name="settings_icon_suggestions">#C2185B</color>
 	<color name="settings_icon_notifications">#F9A825</color>

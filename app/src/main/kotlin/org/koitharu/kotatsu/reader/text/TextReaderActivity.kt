@@ -10,7 +10,6 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
-import android.provider.Settings
 import android.view.Choreographer
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -18,7 +17,6 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
@@ -95,7 +93,7 @@ import kotlin.math.roundToInt
 /**
  * Native book & novel reader backed by [RecyclerView] (Scroll mode) and [ViewPager2] (Paged mode)
  * with zero WebView usage. Supports Ruby furigana spans, typography controls, Kindle-style footer,
- * chapter scrubber, left-edge brightness gesture, page-turn animations, seamless chapter pull,
+ * chapter scrubber, page-turn animations, seamless chapter pull,
  * instant Define/Translate, highlights/notes, footnotes, autoscroll, and background MediaSession TTS.
  */
 @AndroidEntryPoint
@@ -154,13 +152,6 @@ class TextReaderActivity : BaseFullscreenActivity<ActivityTextReaderBinding>(), 
 	private var pullStartY = 0f
 	private var pullEdge = 0 // -1 top (prev), +1 bottom (next)
 	private var pullAccumPx = 0f
-
-	// Left-edge brightness swipe state
-	private var brightnessActive = false
-	private var brightnessStartX = 0f
-	private var brightnessStartY = 0f
-	private var brightnessStartVal = 0.5f
-	private var touchSlopPx = 16
 
 	/** What the bar at the bottom is for; autoscroll and reading aloud never run together. */
 	private enum class Tool { NONE, AUTOSCROLL, SPEECH }
@@ -249,7 +240,6 @@ class TextReaderActivity : BaseFullscreenActivity<ActivityTextReaderBinding>(), 
 		setDisplayHomeAsUp(isEnabled = true, showUpAsClose = false)
 		// Always let hardware volume buttons adjust media volume in the book reader (never turn pages).
 		volumeControlStream = AudioManager.STREAM_MUSIC
-		touchSlopPx = ViewConfiguration.get(this).scaledTouchSlop
 		bookPaceEstimator = PaceEstimator(webtoonWindows = viewModel.loadBookPace(), pagedStays = emptyList())
 		bookPaceSavedRevision = bookPaceEstimator.revision
 		viewBinding.infoBar.drawBackground = false
@@ -473,67 +463,6 @@ class TextReaderActivity : BaseFullscreenActivity<ActivityTextReaderBinding>(), 
 			applyStyle()
 		}
 		return insets
-	}
-
-	override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-		if (handleBrightnessGesture(ev)) {
-			return true
-		}
-		return super.dispatchTouchEvent(ev)
-	}
-
-	private fun handleBrightnessGesture(ev: MotionEvent): Boolean {
-		if (isUiVisible || isScrubbing) {
-			brightnessActive = false
-			return false
-		}
-		val edgeWidth = resources.displayMetrics.widthPixels * 0.12f
-		when (ev.actionMasked) {
-			MotionEvent.ACTION_DOWN -> {
-				brightnessActive = false
-				brightnessStartX = ev.x
-				brightnessStartY = ev.y
-				if (ev.x <= edgeWidth) {
-					val cur = window.attributes.screenBrightness
-					brightnessStartVal = if (cur >= 0f) cur else currentSystemBrightness()
-				}
-			}
-
-			MotionEvent.ACTION_MOVE -> {
-				if (brightnessStartX <= edgeWidth && ev.pointerCount == 1) {
-					val dx = abs(ev.x - brightnessStartX)
-					val dy = brightnessStartY - ev.y
-					if (!brightnessActive && abs(dy) > touchSlopPx * 1.5f && abs(dy) > dx * 1.6f) {
-						brightnessActive = true
-					}
-					if (brightnessActive) {
-						val screenH = resources.displayMetrics.heightPixels.coerceAtLeast(1).toFloat()
-						val delta = dy / (screenH * 0.55f)
-						val next = (brightnessStartVal + delta).coerceIn(0.05f, 1f)
-						window.attributes = window.attributes.apply { screenBrightness = next }
-						showBrightnessBadge((next * 100f).roundToInt())
-						return true
-					}
-				}
-			}
-
-			MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-				if (brightnessActive) {
-					brightnessActive = false
-					return true
-				}
-			}
-		}
-		return false
-	}
-
-	private fun currentSystemBrightness(): Float = runCatching {
-		Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS) / 255f
-	}.getOrDefault(0.5f).coerceIn(0.05f, 1f)
-
-	private fun showBrightnessBadge(percent: Int) {
-		if (!hasViewBinding()) return
-		viewBinding.toastView.showTemporary(getString(R.string.text_reader_brightness, percent), 900L)
 	}
 
 	// ---- dedicated book reading pace (separate from webtoon pace) ----------------------------------------------------
