@@ -75,6 +75,9 @@ interface NetworkModule {
 			proxySelector(proxyProvider.selector)
 			proxyAuthenticator(proxyProvider.authenticator)
 			dns(DoHManager(cache, settings))
+			if (settings.isTlsFragmentationEnabled) {
+				socketFactory(FragmentingSocketFactory())
+			}
 			if (settings.isSSLBypassEnabled) {
 				disableCertificateVerification()
 			} else {
