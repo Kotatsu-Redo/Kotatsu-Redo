@@ -78,10 +78,10 @@ class SettingsLayoutTest {
 	}
 
 	@Test
-	fun `the first screen has four headings and twelve entries`() {
+	fun `the first screen has four headings and thirteen entries`() {
 		val root = entries.filter { it.file == "pref_root.xml" }
 		assertEquals(4, root.count { it.element.tagName == "PreferenceCategory" })
-		assertEquals(12, root.count { it.isLink })
+		assertEquals(13, root.count { it.isLink })
 		assertTrue(root.filter { it.isLink }.all { (it.element.parentNode as Element).tagName == "PreferenceCategory" })
 	}
 
@@ -115,7 +115,7 @@ class SettingsLayoutTest {
 			"eink_flash_every", "eink_flash_color", "reader_fullscreen", "reader_orientation", "reader_screen_on",
 			"reader_multitask", "reader_bar", "reader_bar_transparent", "reader_chapter_toast", "reader_background",
 			"pages_numbers",
-			"sync_settings", "community_settings", "suggestions", "related_manga", "stats_on", "reading_time", "anilist",
+			"sync_settings", "community", "suggestions", "related_manga", "stats_on", "reading_time", "anilist",
 			"kitsu", "mal", "shikimori",
 			"sources_sort_order", "sources_grid", "remote_sources", "sources_enabled_all", "sources_catalog", "no_nsfw",
 			"incognito_nsfw", "mirror_switching", "handle_links",

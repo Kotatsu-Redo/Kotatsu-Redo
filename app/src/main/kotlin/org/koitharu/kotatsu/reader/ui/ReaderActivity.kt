@@ -25,6 +25,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withResumed
 import androidx.transition.Fade
 import androidx.transition.Slide
@@ -41,9 +42,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -912,20 +911,23 @@ class ReaderActivity :
 
     // Observe foldable window layout to auto-enable double-page if configured
     private fun observeWindowLayout() {
-        WindowInfoTracker.getOrCreate(this)
-            .windowLayoutInfo(this)
-            .onEach { info ->
-                val fold = info.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()
-                val unfolded = when (fold?.state) {
-                    FoldingFeature.State.HALF_OPENED, FoldingFeature.State.FLAT -> true
-                    else -> false
-                }
-                if (unfolded != isFoldUnfolded) {
-                    isFoldUnfolded = unfolded
-                    applyDoubleModeAuto()
-                }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                WindowInfoTracker.getOrCreate(this@ReaderActivity)
+                    .windowLayoutInfo(this@ReaderActivity)
+                    .collect { info ->
+                        val fold = info.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()
+                        val unfolded = when (fold?.state) {
+                            FoldingFeature.State.HALF_OPENED, FoldingFeature.State.FLAT -> true
+                            else -> false
+                        }
+                        if (unfolded != isFoldUnfolded) {
+                            isFoldUnfolded = unfolded
+                            applyDoubleModeAuto()
+                        }
+                    }
             }
-            .launchIn(lifecycleScope)
+        }
     }
 
     private fun askForIncognitoMode() {

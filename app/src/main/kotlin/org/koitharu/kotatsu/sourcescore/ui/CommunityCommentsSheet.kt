@@ -355,6 +355,9 @@ class CommunityCommentsSheet : BaseAdaptiveSheet<SheetCommunityCommentsBinding>(
 			initialAction: InitialCommentAction = InitialCommentAction.VIEW,
 			chapterLabel: String? = null,
 		) {
+			if (fm.isStateSaved || fm.isDestroyed) {
+				return
+			}
 			// A second notification tap while the sheet is already open replaces it rather than stacking.
 			(fm.findFragmentByTag(TAG) as? CommunityCommentsSheet)?.dismissAllowingStateLoss()
 			CommunityCommentsSheet().apply {

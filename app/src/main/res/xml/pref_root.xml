@@ -67,6 +67,13 @@
 			android:key="accounts"
 			android:title="@string/accounts_and_sync" />
 
+		<PreferenceScreen
+			android:fragment="org.koitharu.kotatsu.sourcescore.ui.CommunitySettingsFragment"
+			android:icon="@drawable/ic_comment"
+			android:key="community"
+			android:summary="@string/community_summary"
+			android:title="@string/community" />
+
 	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/settings_group_app">

@@ -355,7 +355,7 @@
 		android:textAppearance="?attr/textAppearanceBodySmall"
 		android:theme="@style/ThemeOverlay.Material3.Dark"
 		android:visibility="gone"
-		tools:text="Brightness: 65%"
+		tools:text="Chapter 1"
 		tools:visibility="visible" />
 
 	<com.google.android.material.appbar.AppBarLayout

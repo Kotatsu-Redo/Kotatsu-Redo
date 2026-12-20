@@ -156,14 +156,18 @@ class PageViewModel(
 	 * Only for an AVIF: a part of any other image failing to decode has always been left at that.
 	 */
 	override fun onTileLoadError(e: Throwable) {
-		val uri = ((state.value as? PageState.Loaded)?.source as? ImageSource.Uri)?.uri ?: return
-		if (!uri.isFileUri()) {
+		if (!shouldHandleTileLoadError(state.value is PageState.Loaded, e)) {
 			return
 		}
-		scope.launch(Dispatchers.IO) {
-			if (BitmapDecoderCompat.isAvif(uri.toFile())) {
-				onLoadFailed(e, canConvert = true)
+		val loaded = state.value as? PageState.Loaded ?: return
+		val uri = (loaded.source as? ImageSource.Uri)?.uri
+		if (uri != null && uri.isFileUri()) {
+			scope.launch(Dispatchers.IO) {
+				val isAvif = BitmapDecoderCompat.isAvif(uri.toFile())
+				onLoadFailed(e, canConvert = isAvif || e is IOException)
 			}
+		} else {
+			onLoadFailed(e, canConvert = e is IOException)
 		}
 	}
 
@@ -308,4 +312,13 @@ class PageViewModel(
 			source
 		}
 	}
+}
+
+internal fun shouldHandleTileLoadError(isLoadedState: Boolean, error: Throwable): Boolean {
+	if (!isLoadedState) return false
+	if (error is CancellationException) return false
+	if (error is IllegalStateException && error.message?.contains("recycled", ignoreCase = true) == true) {
+		return false
+	}
+	return true
 }

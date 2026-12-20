@@ -623,7 +623,7 @@ class ParsersUpdater internal constructor(
 			remove(KEY_LOADING)
 			remove(KEY_CRASHES)
 		}
-		if (!isReported) {
+		if (!isReported && !cause.isHostBlockedDynamicCodeLoading()) {
 			// Nothing else tells anyone: the phone goes on with older parsers, and whoever published these never
 			// hears that they are no good somewhere, or why
 			runCatching {
@@ -793,3 +793,16 @@ class ParsersGivenUpException(
 	val revision: String,
 	why: String?,
 ) : IOException("The parsers of $revision were given up by this app" + why?.let { ": $it" }.orEmpty())
+
+internal fun Throwable.isHostBlockedDynamicCodeLoading(): Boolean {
+	var current: Throwable? = this
+	var depth = 0
+	while (current != null && depth < 16) {
+		if (current is SecurityException) {
+			return true
+		}
+		current = current.cause
+		depth++
+	}
+	return false
+}

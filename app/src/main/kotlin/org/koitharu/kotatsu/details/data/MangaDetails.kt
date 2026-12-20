@@ -46,7 +46,11 @@ data class MangaDetails(
         get() = manga.isLocal
 
     val local: LocalManga?
-        get() = localManga ?: if (manga.isLocal) LocalManga(manga) else null
+        get() = localManga ?: if (manga.isLocal && isLocalFileUrl(manga.url)) {
+            runCatching { LocalManga(manga) }.getOrNull()
+        } else {
+            null
+        }
 
     val coverUrl: String?
         get() = override?.coverUrl
@@ -122,4 +126,12 @@ data class MangaDetails(
                 name.contains(lc.getDisplayLanguage(Locale.ENGLISH), ignoreCase = true)
         }
     }
+}
+
+internal fun isLocalFileUrl(url: String): Boolean {
+    if (!url.startsWith("file:", ignoreCase = true)) {
+        return false
+    }
+    val pathPart = url.substring(5)
+    return pathPart.startsWith("/") && pathPart.trimStart('/').isNotEmpty()
 }

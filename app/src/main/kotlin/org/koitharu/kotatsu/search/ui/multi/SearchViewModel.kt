@@ -431,18 +431,11 @@ class SearchViewModel @Inject constructor(
 	 *
 	 * The sort is stable, so anything without a rank (the ranker was unavailable) keeps arrival order.
 	 */
-	private fun List<SearchResultsListModel>.sortedForDisplay(): List<SearchResultsListModel> = sortedWith(
-		compareBy<SearchResultsListModel> { displayRanks[it.source.name]?.batch ?: -1 }
-			.thenByDescending { displayRanks[it.source.name]?.isHot == true }
-			.thenByDescending { displayRanks[it.source.name]?.composite ?: 0.0 },
-	)
-
-	private data class DisplayRank(
-		/** 0 for the user's own sources, 1 for the "search disabled sources" follow-up, which stays below. */
-		val batch: Int,
-		val isHot: Boolean,
-		val composite: Double,
-	)
+	private fun List<SearchResultsListModel>.sortedForDisplay(): List<SearchResultsListModel> =
+		sortedByDisplayRanks(
+			sourceNameOf = { it.source.name },
+			ranksSnapshot = HashMap(displayRanks),
+		)
 
 	private suspend fun getPresetSourcesOrDefault(): List<MangaSource> {
 		val presetId = settings.activeSourcePresetId
@@ -462,6 +455,42 @@ class SearchViewModel @Inject constructor(
 			sourcesRepository.getEnabledSources()
 		}
 	}
+}
+
+internal data class DisplayRank(
+	/** 0 for the user's own sources, 1 for the "search disabled sources" follow-up, which stays below. */
+	val batch: Int,
+	val isHot: Boolean,
+	val composite: Double,
+)
+
+private class KeyedDisplayItem<T>(
+	val item: T,
+	val batch: Int,
+	val isHot: Boolean,
+	val composite: Double,
+)
+
+internal fun <T> List<T>.sortedByDisplayRanks(
+	sourceNameOf: (T) -> String,
+	ranksSnapshot: Map<String, DisplayRank>,
+): List<T> {
+	if (size <= 1) return this
+	val keyed = map { item ->
+		val rank = ranksSnapshot[sourceNameOf(item)]
+		val rawComposite = rank?.composite ?: 0.0
+		KeyedDisplayItem(
+			item = item,
+			batch = rank?.batch ?: -1,
+			isHot = rank?.isHot == true,
+			composite = if (rawComposite.isFinite()) rawComposite else 0.0,
+		)
+	}
+	return keyed.sortedWith(
+		compareBy<KeyedDisplayItem<T>> { it.batch }
+			.thenByDescending { it.isHot }
+			.thenByDescending { it.composite },
+	).map { it.item }
 }
 
 internal data class SearchRunState(

@@ -143,19 +143,19 @@ class NativeTextView @JvmOverloads constructor(
 
 		private fun addEntries(menu: Menu) {
 			if (menu.findItem(ID_HIGHLIGHT) == null) {
-				menu.add(Menu.NONE, ID_HIGHLIGHT, 0, R.string.text_reader_highlight)
+				menu.add(Menu.NONE, ID_HIGHLIGHT, 0, context.getString(R.string.text_reader_highlight))
 					.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 			}
 			if (menu.findItem(ID_NOTE) == null) {
-				menu.add(Menu.NONE, ID_NOTE, 0, R.string.text_reader_note)
+				menu.add(Menu.NONE, ID_NOTE, 0, context.getString(R.string.text_reader_note))
 					.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 			}
 			if (menu.findItem(ID_DEFINE) == null) {
-				menu.add(Menu.NONE, ID_DEFINE, 1, R.string.text_reader_define)
+				menu.add(Menu.NONE, ID_DEFINE, 1, context.getString(R.string.text_reader_define))
 					.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
 			}
 			if (menu.findItem(ID_TRANSLATE) == null) {
-				menu.add(Menu.NONE, ID_TRANSLATE, 1, R.string.text_reader_translate)
+				menu.add(Menu.NONE, ID_TRANSLATE, 1, context.getString(R.string.text_reader_translate))
 					.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
 			}
 		}

@@ -30,6 +30,7 @@ import coil3.request.lifecycle
 import coil3.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koitharu.kotatsu.core.prefs.AppSettings
@@ -64,6 +65,7 @@ internal class CoverBackgroundController(
 	private var legacyBlurredRadius: Int = -1
 	private var palette: CoverBackgroundMath.CoverPalette? = null
 	private var processingJob: Job? = null
+	private var legacyBlurJob: Job? = null
 
 	private val defaultCardColor: ColorStateList = infoBinding.cardDetails.cardBackgroundColor
 	private val defaultCardStrokeWidth: Int = infoBinding.cardDetails.strokeWidth
@@ -76,9 +78,12 @@ internal class CoverBackgroundController(
 
 	fun detach() {
 		processingJob?.cancel()
+		legacyBlurJob?.cancel()
+		legacyBlurJob = null
 		settings.unsubscribe(this)
 		viewBinding.imageViewCoverBg.removeOnLayoutChangeListener(this)
-		recycleLegacyBlur()
+		viewBinding.imageViewCoverBg.setImageDrawable(null)
+		clearLegacyBlur()
 	}
 
 	fun bindCover(imageUrl: String?, source: MangaSource?) {
@@ -106,7 +111,9 @@ internal class CoverBackgroundController(
 				onSuccess = { image ->
 					val bmp = image.toBitmap()
 					sourceBitmap = bmp
-					recycleLegacyBlur()
+					legacyBlurJob?.cancel()
+					legacyBlurJob = null
+					clearLegacyBlur()
 					extractPaletteAndApply(bmp, primaryFallback)
 				},
 			)
@@ -154,9 +161,11 @@ internal class CoverBackgroundController(
 	}
 
 	private fun extractPaletteAndApply(bitmap: Bitmap, fallbackColor: Int) {
+		if (bitmap.isRecycled) return
 		processingJob?.cancel()
 		processingJob = activity.lifecycleScope.launch {
 			val extracted = withContext(Dispatchers.Default) {
+				if (bitmap.isRecycled) return@withContext null
 				val scaled = Bitmap.createScaledBitmap(bitmap, PALETTE_SAMPLE_W, PALETTE_SAMPLE_H, true)
 				val pixels = IntArray(PALETTE_SAMPLE_W * PALETTE_SAMPLE_H)
 				scaled.getPixels(pixels, 0, PALETTE_SAMPLE_W, 0, 0, PALETTE_SAMPLE_W, PALETTE_SAMPLE_H)
@@ -164,7 +173,7 @@ internal class CoverBackgroundController(
 					scaled.recycle()
 				}
 				CoverBackgroundMath.extractPalette(pixels, PALETTE_SAMPLE_W, PALETTE_SAMPLE_H, fallbackColor)
-			}
+			} ?: return@launch
 			palette = extracted
 			applyCurrentStyle()
 		}
@@ -172,6 +181,8 @@ internal class CoverBackgroundController(
 
 	private fun hideBackground() {
 		processingJob?.cancel()
+		legacyBlurJob?.cancel()
+		legacyBlurJob = null
 		val bgView = viewBinding.imageViewCoverBg
 		val overlay = viewBinding.viewCoverBgOverlay
 		bgView.isVisible = false
@@ -190,7 +201,7 @@ internal class CoverBackgroundController(
 	private fun applyCurrentStyle() {
 		val style = settings.coverBackgroundStyle
 		val bmp = sourceBitmap
-		if (style == CoverBackgroundStyle.OFF || bmp == null) {
+		if (style == CoverBackgroundStyle.OFF || bmp == null || bmp.isRecycled) {
 			hideBackground()
 			return
 		}
@@ -331,17 +342,23 @@ internal class CoverBackgroundController(
 	) {
 		val legacyRadius = ((blurPercent / 100f) * 14f).roundToInt().coerceIn(0, 14)
 		if (legacyRadius <= 0) {
+			legacyBlurJob?.cancel()
+			legacyBlurJob = null
 			bgView.setImageBitmap(source)
 			return
 		}
 		val cached = legacyBlurredBitmap
 		if (cached != null && !cached.isRecycled && legacyBlurredRadius == legacyRadius) {
+			legacyBlurJob?.cancel()
+			legacyBlurJob = null
 			bindLegacyMatrixAndBitmap(bgView, cached, viewW, viewH, minCoverageRatio, topOffsetPx)
 			return
 		}
 		bgView.setImageBitmap(source)
-		activity.lifecycleScope.launch {
+		legacyBlurJob?.cancel()
+		legacyBlurJob = activity.lifecycleScope.launch {
 			val blurred = withContext(Dispatchers.Default) {
+				if (source.isRecycled) return@withContext null
 				val targetW = LEGACY_BLUR_WIDTH
 				val targetH = max(1, (source.height.toFloat() * targetW / source.width.coerceAtLeast(1)).roundToInt())
 				val downscaled = Bitmap.createScaledBitmap(source, targetW, targetH, true)
@@ -354,15 +371,14 @@ internal class CoverBackgroundController(
 					downscaled.recycle()
 				}
 				outBmp
-			}
-			if (sourceBitmap !== source || settings.coverBackgroundStyle == CoverBackgroundStyle.OFF) {
+			} ?: return@launch
+			if (sourceBitmap !== source || settings.coverBackgroundStyle == CoverBackgroundStyle.OFF || !isActive) {
 				blurred.recycle()
 				return@launch
 			}
-			recycleLegacyBlur()
+			bindLegacyMatrixAndBitmap(bgView, blurred, viewW, viewH, minCoverageRatio, topOffsetPx)
 			legacyBlurredBitmap = blurred
 			legacyBlurredRadius = legacyRadius
-			bindLegacyMatrixAndBitmap(bgView, blurred, viewW, viewH, minCoverageRatio, topOffsetPx)
 		}
 	}
 
@@ -389,10 +405,7 @@ internal class CoverBackgroundController(
 		}
 	}
 
-	private fun recycleLegacyBlur() {
-		legacyBlurredBitmap?.let {
-			if (!it.isRecycled) it.recycle()
-		}
+	private fun clearLegacyBlur() {
 		legacyBlurredBitmap = null
 		legacyBlurredRadius = -1
 	}

@@ -1610,7 +1610,6 @@ Optional — skip it and you appear as anon.</string>
     <string name="text_reader_lookup_empty">No result found for \"%1$s\".</string>
     <string name="text_reader_lookup_error">Could not look up text. Check your connection or try another app.</string>
     <string name="text_reader_open_external_lookup">Open in another app</string>
-    <string name="text_reader_brightness">Brightness: %1$d%%</string>
     <string name="text_reader_pull_next">Pull up for next chapter</string>
     <string name="text_reader_speech_channel">Read aloud</string>
     <string name="text_reader_speech_paused">Paused</string>

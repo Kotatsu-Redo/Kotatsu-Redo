@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.os.Process
 import androidx.annotation.VisibleForTesting
 import androidx.core.net.toFile
@@ -19,6 +20,7 @@ import org.koitharu.kotatsu.core.util.ext.isZipUri
 import org.koitharu.kotatsu.core.util.ext.ramAvailable
 import org.koitharu.kotatsu.core.util.ext.toByteBuffer
 import org.koitharu.kotatsu.core.zip.ZipFilePool
+import org.koitharu.kotatsu.reader.ui.FastImageMemoryPolicy
 import java.io.FileInputStream
 import java.io.InputStream
 import java.nio.ByteBuffer
@@ -36,6 +38,7 @@ object DecodedPageCache {
 	private const val MAX_PREDECODE_PIXELS = 20_000_000L
 	private const val RAM_HEADROOM_BYTES = 96L * 1024L * 1024L
 	private const val SNIFF_BYTES = 256
+	private const val IN_FLIGHT_WAIT_TIMEOUT_MS = 2_000L
 
 	@OptIn(ExperimentalCoroutinesApi::class)
 	private val predecodeDispatcher = Dispatchers.IO.limitedParallelism(1)
@@ -117,11 +120,21 @@ object DecodedPageCache {
 	 */
 	fun acquireWaitingIfInFlight(uri: Uri, config: Bitmap.Config): Lease? {
 		acquire(uri, config)?.let { return it }
+		if (Thread.currentThread().isInterrupted) return null
 		val key = Key(uri.toString(), config)
 		val pending = inFlight[key] ?: return null
 		// Brief synchronous wait on the background decode thread (called from SSIV's worker thread)
-		runCatching {
-			kotlinx.coroutines.runBlocking { pending.await() }
+		try {
+			kotlinx.coroutines.runBlocking {
+				kotlinx.coroutines.withTimeoutOrNull(IN_FLIGHT_WAIT_TIMEOUT_MS) {
+					pending.await()
+				}
+			}
+		} catch (_: InterruptedException) {
+			Thread.currentThread().interrupt()
+			return null
+		} catch (_: Throwable) {
+			// Best-effort wait; caller will fall back to direct decode
 		}
 		return acquire(uri, config)
 	}
@@ -156,10 +169,20 @@ object DecodedPageCache {
 	 */
 	fun takeWaitingIfInFlight(uri: Uri, config: Bitmap.Config): Bitmap? {
 		take(uri, config)?.let { return it }
+		if (Thread.currentThread().isInterrupted) return null
 		val key = Key(uri.toString(), config)
 		val pending = inFlight[key] ?: return null
-		runCatching {
-			kotlinx.coroutines.runBlocking { pending.await() }
+		try {
+			kotlinx.coroutines.runBlocking {
+				kotlinx.coroutines.withTimeoutOrNull(IN_FLIGHT_WAIT_TIMEOUT_MS) {
+					pending.await()
+				}
+			}
+		} catch (_: InterruptedException) {
+			Thread.currentThread().interrupt()
+			return null
+		} catch (_: Throwable) {
+			// Best-effort wait; caller will fall back to direct decode
 		}
 		return take(uri, config)
 	}
@@ -218,7 +241,7 @@ object DecodedPageCache {
 	 */
 	suspend fun predecode(context: Context, uri: Uri, config: Bitmap.Config) {
 		if (!uri.isZipUri() && !uri.isFileUri()) return
-		if (context.isLowRamDevice()) return
+		if (!FastImageMemoryPolicy.canPredecode(Build.VERSION.SDK_INT, context.isLowRamDevice())) return
 		val key = Key(uri.toString(), config)
 		synchronized(lock) {
 			if (cache.containsKey(key)) return

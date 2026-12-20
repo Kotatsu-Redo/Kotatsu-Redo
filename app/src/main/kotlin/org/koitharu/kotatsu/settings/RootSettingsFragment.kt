@@ -38,7 +38,7 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 		bindPreferenceSummary("tracker", R.string.frequency_of_check, R.string.track_sources)
 		bindPreferenceSummary("downloads", R.string.manga_save_location, R.string.storage_usage, R.string.data_removal)
 		bindPreferenceSummary("userdata", R.string.create_or_restore_backup, R.string.periodic_backups)
-		bindPreferenceSummary("accounts", R.string.sync, R.string.tracking, R.string.community)
+		bindPreferenceSummary("accounts", R.string.sync, R.string.tracking, R.string.discord)
 		bindPreferenceSummary("notifications", R.string.new_chapters, R.string.suggestions)
 		bindPreferenceSummary("privacy", R.string.adult_content, R.string.app_security, R.string.your_activity)
 		bindPreferenceSummary("network", R.string.mobile_data, R.string.proxy, R.string.dns_over_https)
@@ -111,6 +111,7 @@ class RootSettingsFragment : BasePreferenceFragment(0) {
 			"downloads" to R.color.settings_icon_downloads,
 			"userdata" to R.color.settings_icon_backup,
 			"accounts" to R.color.settings_icon_services,
+			"community" to R.color.settings_icon_community,
 			"notifications" to R.color.settings_icon_notifications,
 			"privacy" to R.color.settings_icon_privacy,
 			"network" to R.color.settings_icon_network,

@@ -29,10 +29,11 @@ class TextReaderWebView @JvmOverloads constructor(
 		if (callback == null || actions == null) {
 			return super.startActionMode(callback, type)
 		}
-		return super.startActionMode(Wrapper(callback, actions), type)
+		return super.startActionMode(Wrapper(context, callback, actions), type)
 	}
 
 	private class Wrapper(
+		private val context: Context,
 		private val inner: ActionMode.Callback,
 		private val actions: SelectionActions,
 	) : ActionMode.Callback2() {
@@ -86,9 +87,9 @@ class TextReaderWebView @JvmOverloads constructor(
 				menu.removeItem(ID_NOTE)
 				// The floating toolbar puts the items that must be shown before the others, and only then goes by
 				// order; the WebView's own (Copy, Share…) are of that kind, so ours have to be too to come first
-				menu.add(Menu.NONE, ID_HIGHLIGHT, 0, R.string.text_reader_highlight)
+				menu.add(Menu.NONE, ID_HIGHLIGHT, 0, context.getString(R.string.text_reader_highlight))
 					.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
-				menu.add(Menu.NONE, ID_NOTE, 0, R.string.text_reader_note)
+				menu.add(Menu.NONE, ID_NOTE, 0, context.getString(R.string.text_reader_note))
 					.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 			}
 		}
