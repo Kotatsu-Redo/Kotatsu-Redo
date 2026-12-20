@@ -15,9 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.viewbinding.ViewBinding
 import com.davemorrissey.labs.subscaleview.DefaultOnImageEventListener
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.exceptions.resolve.ExceptionResolver
@@ -86,12 +84,6 @@ abstract class BasePageHolder<B : ViewBinding>(
 		private set
 
 	init {
-		lifecycleScope.launch(Dispatchers.Main) {
-			ssiv.bindToLifecycle(this@BasePageHolder)
-			ssiv.isEagerLoadingEnabled = !context.isLowRamDevice()
-			ssiv.addOnImageEventListener(viewModel)
-			ssiv.addOnImageEventListener(this@BasePageHolder)
-		}
 		val clickListener = View.OnClickListener { v ->
 			when (v.id) {
 				R.id.button_retry -> viewModel.retry(
@@ -118,9 +110,17 @@ abstract class BasePageHolder<B : ViewBinding>(
 	}
 
 	fun reloadImage() {
-		val state = viewModel.state.value as? PageState.Shown ?: return
-		applyMask(state.mask)
-		ssiv.setImage(state.source)
+		when (val state = viewModel.state.value) {
+			is PageState.Shown -> {
+				applyMask(state.mask)
+				ssiv.setImage(state.source)
+			}
+			is PageState.Loaded -> {
+				applyMask(state.mask)
+				ssiv.setImage(state.source)
+			}
+			else -> Unit
+		}
 	}
 
 	fun bind(data: ReaderPage) {
@@ -137,9 +137,13 @@ abstract class BasePageHolder<B : ViewBinding>(
 
 	override fun onCreate() {
 		super.onCreate()
+		ssiv.bindToLifecycle(this)
+		ssiv.isEagerLoadingEnabled = !context.isLowRamDevice()
+		ssiv.addOnImageEventListener(viewModel)
+		ssiv.addOnImageEventListener(this)
 		context.registerComponentCallbacks(this)
-		viewModel.state.observe(this, ::onStateChanged)
 		viewModel.settingsProducer.observe(this, ::onConfigChanged)
+		viewModel.state.observe(this, ::onStateChanged)
 		// The first emission is the rules this page was already checked against
 		hiddenImageChanges.drop(1).observe(this) { viewModel.recheck() }
 	}

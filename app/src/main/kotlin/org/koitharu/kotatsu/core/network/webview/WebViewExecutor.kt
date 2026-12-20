@@ -3,7 +3,6 @@ package org.koitharu.kotatsu.core.network.webview
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.util.AndroidRuntimeException
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
@@ -69,13 +68,11 @@ class WebViewExecutor @Inject constructor(
 	private val recentFailureUntil = ConcurrentHashMap<String, Long>()
 
 	val defaultUserAgent: String? by lazy {
-		try {
-			WebSettings.getDefaultUserAgent(context)
-		} catch (e: AndroidRuntimeException) {
+		runCatching {
+			WebSettings.getDefaultUserAgent(context).sanitizeHeaderValue().trim().nullIfEmpty()
+		}.onFailure { e ->
 			e.printStackTraceDebug()
-			// Probably WebView is not available
-			null
-		}
+		}.getOrNull()
 	}
 
     suspend fun evaluateJs(
@@ -454,12 +451,7 @@ class WebViewExecutor @Inject constructor(
 		return repository?.getRequestHeaders()?.get(CommonHeaders.USER_AGENT)
 	}
 
-    @MainThread
-    fun getDefaultUserAgentSync() = runCatching {
-        obtainWebView().settings.userAgentString.sanitizeHeaderValue().trim().nullIfEmpty()
-    }.onFailure { e ->
-        e.printStackTraceDebug()
-    }.getOrNull()
+    fun getDefaultUserAgentSync(): String? = defaultUserAgent
 
 	@MainThread
 	private fun WebView.reset() {

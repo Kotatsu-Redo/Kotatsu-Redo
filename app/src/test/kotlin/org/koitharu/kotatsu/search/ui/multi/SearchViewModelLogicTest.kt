@@ -100,4 +100,68 @@ class SearchViewModelLogicTest {
 		assertEquals(listOf(novel), enabledSelection.sources)
 		assertFalse(fallbackCalled)
 	}
+
+	@Test
+	fun sortedByDisplayRanksOrdersUnrankedFirstThenBatchHotCompositeStably() {
+		val items = listOf(
+			"batch1_hot",
+			"batch0_cold_low",
+			"unranked_a",
+			"batch0_hot_low",
+			"batch0_cold_high",
+			"unranked_b",
+			"batch0_hot_high",
+			"batch0_hot_high_tie",
+		)
+		val ranks = mapOf(
+			"batch1_hot" to DisplayRank(batch = 1, isHot = true, composite = 1.0),
+			"batch0_cold_low" to DisplayRank(batch = 0, isHot = false, composite = 0.2),
+			"batch0_hot_low" to DisplayRank(batch = 0, isHot = true, composite = 0.3),
+			"batch0_cold_high" to DisplayRank(batch = 0, isHot = false, composite = 0.9),
+			"batch0_hot_high" to DisplayRank(batch = 0, isHot = true, composite = 0.8),
+			"batch0_hot_high_tie" to DisplayRank(batch = 0, isHot = true, composite = 0.8),
+		)
+
+		val sorted = items.sortedByDisplayRanks(sourceNameOf = { it }, ranksSnapshot = ranks)
+
+		assertEquals(
+			listOf(
+				"unranked_a",
+				"unranked_b",
+				"batch0_hot_high",
+				"batch0_hot_high_tie",
+				"batch0_hot_low",
+				"batch0_cold_high",
+				"batch0_cold_low",
+				"batch1_hot",
+			),
+			sorted,
+		)
+	}
+
+	@Test
+	fun sortedByDisplayRanksHandlesNonFiniteCompositesWithoutTimSortViolation() {
+		val items = (0 until 80).map { "s$it" }
+		val ranks = items.associateWithIndexed { index, _ ->
+			val composite = when (index % 5) {
+				0 -> Double.NaN
+				1 -> Double.POSITIVE_INFINITY
+				2 -> Double.NEGATIVE_INFINITY
+				3 -> 0.5
+				else -> 0.1
+			}
+			DisplayRank(batch = index % 2, isHot = index % 3 == 0, composite = composite)
+		}
+
+		val sorted = items.sortedByDisplayRanks(sourceNameOf = { it }, ranksSnapshot = ranks)
+
+		assertEquals(items.size, sorted.size)
+		assertEquals(items.toSet(), sorted.toSet())
+	}
+
+	private inline fun <T, V> List<T>.associateWithIndexed(transform: (Int, T) -> V): Map<T, V> {
+		val map = LinkedHashMap<T, V>(size)
+		forEachIndexed { index, item -> map[item] = transform(index, item) }
+		return map
+	}
 }

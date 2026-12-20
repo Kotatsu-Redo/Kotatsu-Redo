@@ -5,8 +5,6 @@ import android.content.Context
 import android.util.Base64
 import androidx.core.os.LocaleListCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -39,7 +37,6 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.io.use
 
 @Singleton
@@ -211,13 +208,6 @@ class MangaLoaderContextImpl @Inject constructor(
     }
 
     private fun obtainWebViewUserAgent(): String {
-        val mainDispatcher = Dispatchers.Main.immediate
-        return if (!mainDispatcher.isDispatchNeeded(EmptyCoroutineContext)) {
-            webViewExecutor.getDefaultUserAgentSync()
-        } else {
-            runBlocking(mainDispatcher) {
-                webViewExecutor.getDefaultUserAgentSync()
-            }
-        } ?: UserAgents.FIREFOX_MOBILE
+        return webViewExecutor.getDefaultUserAgentSync() ?: UserAgents.FIREFOX_MOBILE
     }
 }
