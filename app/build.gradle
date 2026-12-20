@@ -54,7 +54,7 @@ android {
 		applicationId 'io.github.kotatsuredo.kotatsu'
 		minSdk = 23
 		targetSdk = 37
-		versionCode = 2053
+		versionCode = 2054
         versionName = '9.9.2'
 		generatedDensities = []
 		ndk {

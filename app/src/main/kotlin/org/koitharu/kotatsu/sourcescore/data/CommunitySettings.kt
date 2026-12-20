@@ -27,8 +27,9 @@ class CommunitySettings @Inject constructor(
 	@ApplicationContext private val context: Context,
 ) {
 
-	private val prefs: SharedPreferences
-		get() = context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
+	private val prefs: SharedPreferences by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+		context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
+	}
 
 	/**
 	 * Master switch for everything that needs an identity: comments, ratings and the telemetry upload.
