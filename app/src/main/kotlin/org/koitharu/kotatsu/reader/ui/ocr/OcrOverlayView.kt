@@ -39,6 +39,7 @@ class OcrOverlayView @JvmOverloads constructor(
 
     interface Listener {
         fun onRegionSelected(rawScreenRect: RectF)
+        fun onTranslateFullPageRequested()
         fun onCaptureCancelled()
     }
 
@@ -86,6 +87,7 @@ class OcrOverlayView @JvmOverloads constructor(
     private val hintBar: LinearLayout
     private val hintText: TextView
     private val progressIndicator: CircularProgressIndicator
+    private val pageButton: MaterialButton
     private val closeButton: MaterialButton
 
     init {
@@ -128,6 +130,29 @@ class OcrOverlayView @JvmOverloads constructor(
             )
         }
 
+        pageButton = MaterialButton(
+            context,
+            null,
+            com.google.android.material.R.attr.materialButtonTonalStyle,
+        ).apply {
+            setText(R.string.ocr_page_short)
+            minWidth = 0
+            minimumWidth = 0
+            setPadding((10 * density).roundToInt(), 0, (10 * density).roundToInt(), 0)
+            setOnClickListener {
+                if (mode == Mode.SELECTING) {
+                    dismiss()
+                    listener?.onTranslateFullPageRequested()
+                }
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                (34 * density).roundToInt(),
+            ).apply {
+                marginStart = (10 * density).roundToInt()
+            }
+        }
+
         closeButton = MaterialButton(
             context,
             null,
@@ -146,6 +171,7 @@ class OcrOverlayView @JvmOverloads constructor(
 
         hintBar.addView(progressIndicator)
         hintBar.addView(hintText)
+        hintBar.addView(pageButton)
         hintBar.addView(closeButton)
 
         addView(
@@ -171,6 +197,7 @@ class OcrOverlayView @JvmOverloads constructor(
         isDragging = false
         progressIndicator.isVisible = false
         hintText.setText(R.string.ocr_overlay_hint)
+        pageButton.isVisible = true
         closeButton.isEnabled = true
         mode = Mode.SELECTING
         isVisible = true
@@ -181,6 +208,7 @@ class OcrOverlayView @JvmOverloads constructor(
         if (mode == Mode.IDLE) return
         mode = Mode.PROCESSING
         progressIndicator.isVisible = true
+        pageButton.isVisible = false
         hintText.setText(R.string.ocr_recognizing)
         invalidate()
     }

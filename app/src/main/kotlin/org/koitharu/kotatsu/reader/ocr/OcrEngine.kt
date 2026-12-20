@@ -5,8 +5,13 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -14,7 +19,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.nio.FloatBuffer
+import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 data class OcrResult(
     val text: String,
@@ -59,48 +66,98 @@ object OcrEngine {
         pack: OcrLanguagePack = OcrLanguagePack.LATIN,
     ): OcrResult = withContext(Dispatchers.Default) {
         val startMs = System.currentTimeMillis()
-        mutex.withLock {
-            val model = ensureLoadedLocked(context.applicationContext, pack)
-            val argb = if (bitmap.config == Bitmap.Config.ARGB_8888) {
-                bitmap
+        val regions = recognizeRegionsInternal(
+            context = context,
+            bitmap = bitmap,
+            pack = pack,
+            maxSide = OcrPostProcessor.DET_DEFAULT_MAX_SIDE,
+            allowWholeImageFallback = true,
+        )
+        val recognizedLines = regions.map { it.text }
+        val rawText = OcrPostProcessor.joinBubbleLines(recognizedLines)
+        val normalized = OcrPostProcessor.normalizeMangaCase(rawText)
+        val avgConf = if (regions.isNotEmpty()) {
+            regions.map { it.confidence }.average().toFloat()
+        } else {
+            0f
+        }
+        OcrResult(
+            text = normalized,
+            rawText = rawText,
+            lines = recognizedLines,
+            confidence = avgConf,
+            elapsedMs = System.currentTimeMillis() - startMs,
+        )
+    }
+
+    /**
+     * Detects and recognizes all text lines on a full page or viewport crop, returning exact
+     * line coordinates in [bitmap] space for speech-bubble grouping and overlay typesetting.
+     */
+    suspend fun recognizeRegions(
+        context: Context,
+        bitmap: Bitmap,
+        pack: OcrLanguagePack = OcrLanguagePack.LATIN,
+        maxSide: Int = FULL_PAGE_DET_MAX_SIDE,
+    ): List<OcrBubbleGrouper.RecognizedLineBox> = withContext(Dispatchers.Default) {
+        recognizeRegionsInternal(
+            context = context,
+            bitmap = bitmap,
+            pack = pack,
+            maxSide = maxSide,
+            allowWholeImageFallback = false,
+        )
+    }
+
+    private suspend fun recognizeRegionsInternal(
+        context: Context,
+        bitmap: Bitmap,
+        pack: OcrLanguagePack,
+        maxSide: Int,
+        allowWholeImageFallback: Boolean,
+    ): List<OcrBubbleGrouper.RecognizedLineBox> = mutex.withLock {
+        val model = ensureLoadedLocked(context.applicationContext, pack)
+        val argb = if (bitmap.config == Bitmap.Config.ARGB_8888) {
+            bitmap
+        } else {
+            bitmap.copy(Bitmap.Config.ARGB_8888, false)
+                ?: throw IOException("Unable to convert bitmap to ARGB_8888")
+        }
+        val shouldRecycleArgb = argb !== bitmap
+        try {
+            val detected = detectTextBoxes(model, argb, maxSide)
+            val boxes = if (detected.isEmpty() && allowWholeImageFallback) {
+                // Tight single-word crop fallback: pass the whole selection directly to recognition
+                listOf(OcrPostProcessor.TextBox(0, 0, argb.width, argb.height, 1f))
             } else {
-                bitmap.copy(Bitmap.Config.ARGB_8888, false)
-                    ?: throw IOException("Unable to convert bitmap to ARGB_8888")
+                detected
             }
-            val shouldRecycleArgb = argb !== bitmap
-            try {
-                val boxes = detectTextBoxes(model, argb).ifEmpty {
-                    // Tight single-word crop fallback: pass the whole selection directly to recognition
-                    listOf(OcrPostProcessor.TextBox(0, 0, argb.width, argb.height, 1f))
+            val recognized = ArrayList<OcrBubbleGrouper.RecognizedLineBox>(boxes.size)
+            for (box in boxes) {
+                currentCoroutineContext().ensureActive()
+                val decoded = recognizeBox(model, argb, box)
+                if (decoded.text.isNotEmpty() && decoded.confidence >= MIN_LINE_CONFIDENCE) {
+                    recognized.add(
+                        OcrBubbleGrouper.RecognizedLineBox(
+                            left = box.left,
+                            top = box.top,
+                            right = box.right,
+                            bottom = box.bottom,
+                            text = decoded.text,
+                            confidence = decoded.confidence,
+                            centerX = box.centerX,
+                            centerY = box.centerY,
+                            rotWidth = box.rotWidth,
+                            rotHeight = box.rotHeight,
+                            angleDeg = box.angleDeg,
+                        ),
+                    )
                 }
-                val recognizedLines = ArrayList<String>(boxes.size)
-                var confSum = 0f
-                var confCount = 0
-
-                for (box in boxes) {
-                    ensureActive()
-                    val decoded = recognizeBox(model, argb, box)
-                    if (decoded.text.isNotEmpty() && decoded.confidence >= MIN_LINE_CONFIDENCE) {
-                        recognizedLines.add(decoded.text)
-                        confSum += decoded.confidence
-                        confCount++
-                    }
-                }
-
-                val rawText = OcrPostProcessor.joinBubbleLines(recognizedLines)
-                val normalized = OcrPostProcessor.normalizeMangaCase(rawText)
-                val avgConf = if (confCount > 0) confSum / confCount else 0f
-                OcrResult(
-                    text = normalized,
-                    rawText = rawText,
-                    lines = recognizedLines,
-                    confidence = avgConf,
-                    elapsedMs = System.currentTimeMillis() - startMs,
-                )
-            } finally {
-                if (shouldRecycleArgb) {
-                    argb.recycle()
-                }
+            }
+            recognized
+        } finally {
+            if (shouldRecycleArgb) {
+                argb.recycle()
             }
         }
     }
@@ -162,8 +219,12 @@ object OcrEngine {
         ).also { loaded = it }
     }
 
-    private fun detectTextBoxes(model: LoadedPack, bitmap: Bitmap): List<OcrPostProcessor.TextBox> {
-        val (detW, detH) = OcrPostProcessor.computeDetSize(bitmap.width, bitmap.height)
+    private fun detectTextBoxes(
+        model: LoadedPack,
+        bitmap: Bitmap,
+        maxSide: Int = OcrPostProcessor.DET_DEFAULT_MAX_SIDE,
+    ): List<OcrPostProcessor.TextBox> {
+        val (detW, detH) = OcrPostProcessor.computeDetSize(bitmap.width, bitmap.height, maxSide)
         val scaled = if (bitmap.width == detW && bitmap.height == detH) {
             bitmap
         } else {
@@ -228,19 +289,20 @@ object OcrEngine {
         source: Bitmap,
         box: OcrPostProcessor.TextBox,
     ): OcrPostProcessor.DecodedLine {
-        val left = (box.left - CROP_PAD_PX).coerceIn(0, source.width - 1)
-        val top = (box.top - CROP_PAD_PX).coerceIn(0, source.height - 1)
-        val right = (box.right + CROP_PAD_PX).coerceIn(left + 1, source.width)
-        val bottom = (box.bottom + CROP_PAD_PX).coerceIn(top + 1, source.height)
-        val cropW = right - left
-        val cropH = bottom - top
-        if (cropW < 2 || cropH < 2) {
-            return OcrPostProcessor.DecodedLine("", 0f)
-        }
+        val cropped = if (abs(box.angleDeg) > 4f && box.rotWidth >= 4f && box.rotHeight >= 4f) {
+            cropRotatedLine(source, box)
+        } else {
+            val left = (box.left - CROP_PAD_PX).coerceIn(0, source.width - 1)
+            val top = (box.top - CROP_PAD_PX).coerceIn(0, source.height - 1)
+            val right = (box.right + CROP_PAD_PX).coerceIn(left + 1, source.width)
+            val bottom = (box.bottom + CROP_PAD_PX).coerceIn(top + 1, source.height)
+            val cropW = right - left
+            val cropH = bottom - top
+            if (cropW < 2 || cropH < 2) null else Bitmap.createBitmap(source, left, top, cropW, cropH)
+        } ?: return OcrPostProcessor.DecodedLine("", 0f)
 
         val targetH = OcrPostProcessor.REC_IMAGE_HEIGHT
-        val targetW = OcrPostProcessor.computeRecWidth(cropW, cropH)
-        val cropped = Bitmap.createBitmap(source, left, top, cropW, cropH)
+        val targetW = OcrPostProcessor.computeRecWidth(cropped.width, cropped.height)
         val resized = try {
             cropped.scale(targetW, targetH)
         } finally {
@@ -296,6 +358,22 @@ object OcrEngine {
         }
     }
 
+    private fun cropRotatedLine(source: Bitmap, box: OcrPostProcessor.TextBox): Bitmap? {
+        val w = (box.rotWidth + CROP_PAD_PX * 2).roundToInt().coerceIn(4, source.width.coerceAtLeast(4))
+        val h = (box.rotHeight + CROP_PAD_PX * 2).roundToInt().coerceIn(4, source.height.coerceAtLeast(4))
+        val out = createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(out)
+        val matrix = Matrix().apply {
+            postTranslate(-box.centerX, -box.centerY)
+            postRotate(-box.angleDeg)
+            postTranslate(w * 0.5f, h * 0.5f)
+        }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        canvas.drawBitmap(source, matrix, paint)
+        return out
+    }
+
     private const val CROP_PAD_PX = 2
     private const val MIN_LINE_CONFIDENCE = 0.25f
+    private const val FULL_PAGE_DET_MAX_SIDE = 960
 }

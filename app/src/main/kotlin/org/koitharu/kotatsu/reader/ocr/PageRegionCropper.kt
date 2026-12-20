@@ -16,6 +16,13 @@ import kotlin.math.max
  */
 object PageRegionCropper {
 
+    data class CroppedRegion(
+        val bitmap: Bitmap,
+        val sourceLeft: Int,
+        val sourceTop: Int,
+        val sampleSize: Int,
+    )
+
     private const val MAX_REGION_SIDE_PX = 1600
     private const val MIN_SOURCE_REGION_PX = 12
 
@@ -23,7 +30,13 @@ object PageRegionCropper {
         context: Context,
         target: ErasePageTarget,
         screenRect: RectF,
-    ): Bitmap? = withContext(Dispatchers.IO) {
+    ): Bitmap? = cropWithOrigin(context, target, screenRect)?.bitmap
+
+    suspend fun cropWithOrigin(
+        context: Context,
+        target: ErasePageTarget,
+        screenRect: RectF,
+    ): CroppedRegion? = withContext(Dispatchers.IO) {
         val decoder = FastImageRegionDecoder(Bitmap.Config.ARGB_8888)
         try {
             val size = decoder.init(context, target.imageUri)
@@ -49,7 +62,13 @@ object PageRegionCropper {
             while (longest / sampleSize > MAX_REGION_SIDE_PX) {
                 sampleSize *= 2
             }
-            decoder.decodeRegion(rect, sampleSize)
+            val bitmap = decoder.decodeRegion(rect, sampleSize)
+            CroppedRegion(
+                bitmap = bitmap,
+                sourceLeft = rect.left,
+                sourceTop = rect.top,
+                sampleSize = sampleSize,
+            )
         } finally {
             runCatching { decoder.recycle() }
         }

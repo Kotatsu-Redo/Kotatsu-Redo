@@ -142,6 +142,7 @@ class ReaderActionsView @JvmOverloads constructor(
 			?.showChapterPagesSheet(ChaptersPagesSheet.TAB_BOOKMARKS)
 
 		R.id.button_timer -> listener?.onScrollTimerClick(isLongClick = true)
+		R.id.button_ocr_translate -> listener?.onOcrTranslatePageClick()
 		R.id.button_options -> AppRouter.from(this)?.openReaderSettings()
 		else -> null
 	} != null

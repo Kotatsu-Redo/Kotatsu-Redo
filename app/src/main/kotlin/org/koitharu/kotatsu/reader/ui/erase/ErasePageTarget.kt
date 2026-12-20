@@ -37,6 +37,15 @@ class ErasePageTarget(
 	private val point = FloatArray(2)
 	private val inverse = Matrix()
 
+	val isStillShowing: Boolean
+		get() = view.isAttachedToWindow && view.isShown && view.isReady && pageState.value == shownState
+
+	/** Returns the page view's currently visible bounds in screen coordinates, or false if off-screen. */
+	fun getVisibleScreenBounds(outRect: Rect): Boolean {
+		if (!isStillShowing) return false
+		return view.getGlobalVisibleRect(outRect)
+	}
+
 	fun screenToSource(rawX: Float, rawY: Float): PointF? {
 		point[0] = rawX
 		point[1] = rawY

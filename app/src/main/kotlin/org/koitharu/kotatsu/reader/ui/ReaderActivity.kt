@@ -188,12 +188,23 @@ class ReaderActivity :
         }
         onBackPressedDispatcher.addCallback(this, eraseBackCallback)
         viewBinding.eraseOverlay.onActiveChanged = { eraseBackCallback.isEnabled = it }
-        ocrController = OcrCaptureController(this, viewBinding.ocrOverlay, httpClient, settings, OcrHost())
+        ocrController = OcrCaptureController(
+            activity = this,
+            overlay = viewBinding.ocrOverlay,
+            pageOverlay = viewBinding.pageTranslationOverlay,
+            httpClient = httpClient,
+            settings = settings,
+            host = OcrHost(),
+        )
         val ocrBackCallback = object : OnBackPressedCallback(false) {
             override fun handleOnBackPressed() = ocrController.onBackPressed()
         }
         onBackPressedDispatcher.addCallback(this, ocrBackCallback)
-        viewBinding.ocrOverlay.onActiveChanged = { ocrBackCallback.isEnabled = it }
+        val syncOcrBack = {
+            ocrBackCallback.isEnabled = ocrController.isActive || ocrController.isPageOverlayActive
+        }
+        viewBinding.ocrOverlay.onActiveChanged = { syncOcrBack() }
+        viewBinding.pageTranslationOverlay.onActiveChanged = { syncOcrBack() }
         offerEraseTutorial()
         viewBinding.zoomControl.listener = this
         viewBinding.actionsView.listener = this
@@ -271,6 +282,7 @@ class ReaderActivity :
                 viewModel = viewModel,
                 onHiddenImages = { router.openHiddenImages() },
                 onOcrTranslate = { onOcrTranslateClick() },
+                onOcrTranslatePage = { onOcrTranslatePageClick() },
             ),
         )
 
@@ -463,6 +475,9 @@ class ReaderActivity :
         if (ocrController.isActive) {
             return super.dispatchTouchEvent(ev)
         }
+        if (ocrController.onPageOverlayTouchEvent(ev)) {
+            return true
+        }
         when (eraseController.onTouchEvent(ev)) {
             EraseController.TouchResult.NOT_CLAIMED -> Unit
             EraseController.TouchResult.CONSUMED -> return true
@@ -514,6 +529,7 @@ class ReaderActivity :
     }
 
     override fun onReaderModeChanged(mode: ReaderMode) {
+        ocrController.onChapterOrModeChanged()
         viewModel.saveCurrentState(readerManager.currentReader?.getCurrentState())
         viewModel.switchMode(mode)
         viewBinding.timerControl.onReaderModeChanged(mode)
@@ -699,6 +715,10 @@ class ReaderActivity :
         ocrController.startCapture()
     }
 
+    override fun onOcrTranslatePageClick() {
+        ocrController.translateCurrentPage()
+    }
+
     override fun switchPageTo(index: Int) {
         val pages = viewModel.getCurrentChapterPages()
         val page = pages?.getOrNull(index) ?: return
@@ -760,6 +780,17 @@ class ReaderActivity :
         override fun findPageTarget(rawX: Float, rawY: Float): ErasePageTarget? =
             readerManager.currentReader?.findPageHolderAt(rawX.toInt(), rawY.toInt())?.createEraseTarget()
 
+        override fun canHandleBubbleTap(rawX: Int, rawY: Int): Boolean = onProcessTouch(rawX, rawY)
+
+        override fun cancelTouchFor(event: MotionEvent) {
+            val cancel = MotionEvent.obtain(event)
+            cancel.action = MotionEvent.ACTION_CANCEL
+            touchHelper.dispatchTouchEvent(cancel)
+            scrollTimer.onTouchEvent(cancel)
+            super@ReaderActivity.dispatchTouchEvent(cancel)
+            cancel.recycle()
+        }
+
         override fun onCaptureStarted() = setUiIsVisible(false)
 
         override fun showOcrMessage(messageRes: Int) {
@@ -790,6 +821,9 @@ class ReaderActivity :
             return
         }
         paceTracker.setIncognito(uiState.incognito)
+        if (previous != null && previous.chapter.id != uiState.chapter.id) {
+            ocrController.onChapterOrModeChanged()
+        }
         paceTracker.onChapterChanged(uiState.chapter.id)
         if (readerManager.currentMode != ReaderMode.WEBTOON) {
             paceTracker.onPageShown(uiState.chapter.id, uiState.currentPage)

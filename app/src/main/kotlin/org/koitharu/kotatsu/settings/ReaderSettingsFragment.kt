@@ -3,10 +3,14 @@ package org.koitharu.kotatsu.settings
 import android.content.SharedPreferences
 import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.text.InputType
 import android.view.View
+import android.widget.EditText
+import android.widget.LinearLayout
 import androidx.preference.ListPreference
 import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
@@ -32,10 +36,12 @@ import org.koitharu.kotatsu.reader.ocr.OcrDownloadState
 import org.koitharu.kotatsu.reader.ocr.OcrEngine
 import org.koitharu.kotatsu.reader.ocr.OcrLanguagePack
 import org.koitharu.kotatsu.reader.ocr.OcrModelManager
+import org.koitharu.kotatsu.reader.ocr.PageTranslationCache
 import org.koitharu.kotatsu.settings.utils.MultiSummaryProvider
 import org.koitharu.kotatsu.settings.utils.PercentSummaryProvider
 import org.koitharu.kotatsu.settings.utils.SliderPreference
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 @AndroidEntryPoint
 class ReaderSettingsFragment :
@@ -86,6 +92,7 @@ class ReaderSettingsFragment :
 		findPreference<SliderPreference>(AppSettings.KEY_WEBTOON_ZOOM_OUT)?.summaryProvider = PercentSummaryProvider()
 		updateReaderModeDependency()
 		updateOcrModelPreference()
+		updateOcrAiPreference()
 	}
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -121,6 +128,11 @@ class ReaderSettingsFragment :
 				true
 			}
 
+			AppSettings.KEY_OCR_AI_CONFIG -> {
+				showOcrAiConfigDialog()
+				true
+			}
+
 			else -> super.onPreferenceTreeClick(preference)
 		}
 	}
@@ -128,6 +140,13 @@ class ReaderSettingsFragment :
 	override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
 		when (key) {
 			AppSettings.KEY_READER_MODE -> updateReaderModeDependency()
+			AppSettings.KEY_OCR_AI_BASE_URL,
+			AppSettings.KEY_OCR_AI_MODEL,
+			AppSettings.KEY_OCR_AI_API_KEY,
+			AppSettings.KEY_OCR_AI_ENABLED -> {
+				PageTranslationCache.clear()
+				updateOcrAiPreference()
+			}
 		}
 	}
 
@@ -205,5 +224,99 @@ class ReaderSettingsFragment :
 				}
 			}
 		}
+	}
+
+	private fun updateOcrAiPreference() {
+		val pref = findPreference<Preference>(AppSettings.KEY_OCR_AI_CONFIG) ?: return
+		val model = settings.ocrAiModel.trim()
+		val url = settings.ocrAiBaseUrl.trim()
+		pref.summary = if (model.isNotEmpty() && url.isNotEmpty()) {
+			val host = url.substringAfter("://").substringBefore('/')
+			getString(R.string.ocr_ai_config_summary_set, model, host)
+		} else {
+			getString(R.string.ocr_ai_config_summary_empty)
+		}
+	}
+
+	private fun showOcrAiConfigDialog() {
+		val ctx = context ?: return
+		val density = ctx.resources.displayMetrics.density
+		val padH = (20 * density).roundToInt()
+		val padV = (8 * density).roundToInt()
+
+		val urlInput = EditText(ctx).apply {
+			setHint(R.string.ocr_ai_base_url_hint)
+			inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+			setText(settings.ocrAiBaseUrl)
+		}
+		val modelInput = EditText(ctx).apply {
+			setHint(R.string.ocr_ai_model_hint)
+			inputType = InputType.TYPE_CLASS_TEXT
+			setText(settings.ocrAiModel)
+		}
+		val keyInput = EditText(ctx).apply {
+			setHint(R.string.ocr_ai_api_key_hint)
+			inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+			setText(settings.ocrAiApiKey)
+		}
+
+		val presetRow = LinearLayout(ctx).apply {
+			orientation = LinearLayout.HORIZONTAL
+			layoutParams = LinearLayout.LayoutParams(
+				LinearLayout.LayoutParams.MATCH_PARENT,
+				LinearLayout.LayoutParams.WRAP_CONTENT,
+			).apply { bottomMargin = (8 * density).roundToInt() }
+		}
+		val presets = listOf(
+			Triple("Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+			Triple("OpenAI", "https://api.openai.com/v1", "gpt-4o-mini"),
+			Triple("Groq", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+			Triple("Ollama", "http://127.0.0.1:11434/v1", "qwen2.5:7b"),
+		)
+		for ((label, presetUrl, presetModel) in presets) {
+			val btn = MaterialButton(
+				ctx,
+				null,
+				com.google.android.material.R.attr.materialButtonOutlinedStyle,
+			).apply {
+				text = label
+				minWidth = 0
+				minimumWidth = 0
+				setPadding((8 * density).roundToInt(), 0, (8 * density).roundToInt(), 0)
+				setOnClickListener {
+					urlInput.setText(presetUrl)
+					modelInput.setText(presetModel)
+				}
+				layoutParams = LinearLayout.LayoutParams(
+					0,
+					LinearLayout.LayoutParams.WRAP_CONTENT,
+					1f,
+				).apply { marginEnd = (4 * density).roundToInt() }
+			}
+			presetRow.addView(btn)
+		}
+
+		val container = LinearLayout(ctx).apply {
+			orientation = LinearLayout.VERTICAL
+			setPadding(padH, padV, padH, 0)
+			addView(presetRow)
+			addView(urlInput)
+			addView(modelInput)
+			addView(keyInput)
+		}
+
+		MaterialAlertDialogBuilder(ctx)
+			.setTitle(R.string.ocr_ai_config_title)
+			.setView(container)
+			.setPositiveButton(android.R.string.ok) { _, _ ->
+				settings.ocrAiBaseUrl = urlInput.text?.toString()?.trim().orEmpty()
+				settings.ocrAiModel = modelInput.text?.toString()?.trim().orEmpty()
+				settings.ocrAiApiKey = keyInput.text?.toString()?.trim().orEmpty()
+				PageTranslationCache.clear()
+				updateOcrAiPreference()
+				Snackbar.make(listView, R.string.ocr_ai_saved, Snackbar.LENGTH_SHORT).show()
+			}
+			.setNegativeButton(android.R.string.cancel, null)
+			.show()
 	}
 }

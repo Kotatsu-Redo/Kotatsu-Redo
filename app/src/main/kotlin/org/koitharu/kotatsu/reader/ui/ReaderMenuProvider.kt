@@ -11,11 +11,14 @@ class ReaderMenuProvider(
 	private val viewModel: ReaderViewModel,
 	private val onHiddenImages: () -> Unit,
 	private val onOcrTranslate: () -> Unit,
+	private val onOcrTranslatePage: () -> Unit,
 ) : MenuProvider {
 
 	override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
 		menuInflater.inflate(R.menu.opt_reader, menu)
-		menu.findItem(R.id.action_ocr_translate)?.isVisible = OcrModelManager.isSupportedOnDevice()
+		val supported = OcrModelManager.isSupportedOnDevice()
+		menu.findItem(R.id.action_ocr_translate)?.isVisible = supported
+		menu.findItem(R.id.action_ocr_translate_page)?.isVisible = supported
 	}
 
 	override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
@@ -27,6 +30,11 @@ class ReaderMenuProvider(
 
 			R.id.action_ocr_translate -> {
 				onOcrTranslate()
+				true
+			}
+
+			R.id.action_ocr_translate_page -> {
+				onOcrTranslatePage()
 				true
 			}
 

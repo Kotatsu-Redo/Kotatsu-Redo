@@ -102,6 +102,7 @@ class ReaderControlDelegate(
 			TapAction.TOGGLE_UI -> listener.toggleUiVisibility()
 			TapAction.SHOW_MENU -> listener.openMenu()
 			TapAction.OCR_TRANSLATE -> listener.onOcrTranslateClick()
+			TapAction.OCR_TRANSLATE_PAGE -> listener.onOcrTranslatePageClick()
 		}
 	}
 
@@ -153,6 +154,8 @@ class ReaderControlDelegate(
 		fun toggleScreenOrientation()
 
 		fun onOcrTranslateClick()
+
+		fun onOcrTranslatePageClick()
 
 		fun isReaderResumed(): Boolean
 	}

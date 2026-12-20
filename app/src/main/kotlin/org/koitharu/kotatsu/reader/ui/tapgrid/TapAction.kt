@@ -15,4 +15,5 @@ enum class TapAction(
 	TOGGLE_UI(R.string.toggle_ui, 0x3D69C5),
 	SHOW_MENU(R.string.show_menu, 0xAA1AC5),
 	OCR_TRANSLATE(R.string.ocr_translate, 0x00BFA5),
+	OCR_TRANSLATE_PAGE(R.string.ocr_translate_page, 0x26A69A),
 }

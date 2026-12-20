@@ -200,6 +200,20 @@
 			android:persistent="false"
 			android:title="@string/ocr_model_title" />
 
+		<SwitchPreferenceCompat
+			android:defaultValue="false"
+			android:icon="@drawable/ic_auto_fix"
+			android:key="ocr_ai_enabled"
+			android:summary="@string/ocr_ai_enabled_summary"
+			android:title="@string/ocr_ai_enabled_title" />
+
+		<Preference
+			android:dependency="ocr_ai_enabled"
+			android:icon="@drawable/ic_settings"
+			android:key="ocr_ai_config"
+			android:persistent="false"
+			android:title="@string/ocr_ai_config_title" />
+
 	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/hidden_images">

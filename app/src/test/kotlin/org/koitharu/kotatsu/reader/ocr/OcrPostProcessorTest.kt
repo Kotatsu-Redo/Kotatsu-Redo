@@ -112,6 +112,11 @@ class OcrPostProcessorTest {
             "What are you doing?! I'm not giving up! I'll win.",
             OcrPostProcessor.normalizeMangaCase("WHAT ARE YOU DOING?! I'M NOT GIVING UP! I'LL WIN."),
         )
+        // Mostly-caps OCR output with occasional lowercase misread letters (e.g. "WILl RISe")
+        assertEquals(
+            "My level will rise",
+            OcrPostProcessor.normalizeMangaCase("My LEVEL WILl RISe"),
+        )
         // Mixed-case text should remain untouched
         assertEquals(
             "Hello Dr. Strange, this is fine.",
@@ -126,6 +131,36 @@ class OcrPostProcessorTest {
         assertEquals(listOf("Don't", "give", "up", "it's", "well-known"), words)
         val reconstructed = tokens.joinToString("") { it.text }
         assertEquals("Don't give up, it's well-known!", reconstructed)
+    }
+
+    @Test
+    fun `extractTextBoxes recovers orientation and tight rotated size for tilted signs`() {
+        val mapW = 160
+        val mapH = 160
+        val probs = FloatArray(mapW * mapH)
+        // Draw a tilted text stripe at -22 degrees (width ~80px, thickness ~8px)
+        val angleRad = Math.toRadians(-22.0)
+        val cosA = kotlin.math.cos(angleRad)
+        val sinA = kotlin.math.sin(angleRad)
+        val cx = 80.0
+        val cy = 80.0
+        for (y in 0 until mapH) {
+            for (x in 0 until mapW) {
+                val dx = x - cx
+                val dy = y - cy
+                val u = dx * cosA + dy * sinA
+                val v = -dx * sinA + dy * cosA
+                if (kotlin.math.abs(u) <= 40.0 && kotlin.math.abs(v) <= 4.0) {
+                    probs[y * mapW + x] = 0.92f
+                }
+            }
+        }
+
+        val boxes = OcrPostProcessor.extractTextBoxes(probs, mapW, mapH, origW = 640, origH = 640)
+        assertEquals(1, boxes.size)
+        val box = boxes[0]
+        assertTrue("Expected angle around -22 deg, got ${box.angleDeg}", box.angleDeg in -26f..-18f)
+        assertTrue("Rotated height (${box.rotHeight}) should be much tighter than AABB height (${box.height})", box.rotHeight < box.height * 0.65f)
     }
 
     @Test

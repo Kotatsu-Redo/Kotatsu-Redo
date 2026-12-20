@@ -1,10 +1,16 @@
 package org.koitharu.kotatsu.reader.ocr
 
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Pure-JVM OCR pre/post-processing utilities for PP-OCRv4 (DBNet detection + CTC recognition)
@@ -18,6 +24,11 @@ object OcrPostProcessor {
         val right: Int,
         val bottom: Int,
         val score: Float,
+        val centerX: Float = (left + right) * 0.5f,
+        val centerY: Float = (top + bottom) * 0.5f,
+        val rotWidth: Float = (right - left).toFloat(),
+        val rotHeight: Float = (bottom - top).toFloat(),
+        val angleDeg: Float = 0f,
     ) {
         val width: Int get() = right - left
         val height: Int get() = bottom - top
@@ -99,6 +110,11 @@ object OcrPostProcessor {
             var maxX = minX
             var minY = startIdx / mapW
             var maxY = minY
+            var sumX = 0.0
+            var sumY = 0.0
+            var sumXX = 0.0
+            var sumYY = 0.0
+            var sumXY = 0.0
             var probSum = 0.0
             var pixelCount = 0
 
@@ -110,6 +126,13 @@ object OcrPostProcessor {
                 if (x > maxX) maxX = x
                 if (y < minY) minY = y
                 if (y > maxY) maxY = y
+                val xd = x.toDouble()
+                val yd = y.toDouble()
+                sumX += xd
+                sumY += yd
+                sumXX += xd * xd
+                sumYY += yd * yd
+                sumXY += xd * yd
                 probSum += probMap[idx].toDouble()
                 pixelCount++
 
@@ -151,20 +174,108 @@ object OcrPostProcessor {
             val meanScore = (probSum / pixelCount.toDouble()).toFloat()
             if (meanScore < boxThreshold) continue
 
+            // Estimate text-line orientation via 2D PCA over the component pixels already stored in queue[0..tail)
+            val invN = 1.0 / pixelCount.toDouble()
+            val meanX = sumX * invN
+            val meanY = sumY * invN
+            val covXX = sumXX * invN - meanX * meanX
+            val covYY = sumYY * invN - meanY * meanY
+            val covXY = sumXY * invN - meanX * meanY
+            var angleRad = 0.5 * atan2(2.0 * covXY, covXX - covYY)
+            // Keep major axis pointing rightwards so angle stays in [-90, 90] deg
+            if (angleRad > PI * 0.5) angleRad -= PI
+            if (angleRad < -PI * 0.5) angleRad += PI
+            val cosA = cos(angleRad)
+            val sinA = sin(angleRad)
+
+            var minU = Double.POSITIVE_INFINITY
+            var maxU = Double.NEGATIVE_INFINITY
+            var minV = Double.POSITIVE_INFINITY
+            var maxV = Double.NEGATIVE_INFINITY
+            for (k in 0 until tail) {
+                val pIdx = queue[k]
+                val dx = (pIdx % mapW).toDouble() - meanX
+                val dy = (pIdx / mapW).toDouble() - meanY
+                val u = dx * cosA + dy * sinA
+                val v = -dx * sinA + dy * cosA
+                if (u < minU) minU = u
+                if (u > maxU) maxU = u
+                if (v < minV) minV = v
+                if (v > maxV) maxV = v
+            }
+            val rawRotW = (maxU - minU + 1.0).toFloat()
+            val rawRotH = (maxV - minV + 1.0).toFloat()
+            val aspect = rawRotW / rawRotH.coerceAtLeast(1f)
+            val rawAngleDeg = (angleRad * 180.0 / PI).toFloat()
+
+            // Only treat as tilted text when component is clearly elongated and angle is in (4°, 55°]
+            val useRotated = aspect >= 1.6f && abs(rawAngleDeg) in 4.0f..55.0f
+
             // DBNet unclip expansion: distance = area * unclipRatio / perimeter
-            val area = (compW * compH).toFloat()
-            val perimeter = 2f * (compW + compH)
+            val effectiveW = if (useRotated) rawRotW else compW.toFloat()
+            val effectiveH = if (useRotated) rawRotH else compH.toFloat()
+            val area = effectiveW * effectiveH
+            val perimeter = 2f * (effectiveW + effectiveH)
             val expand = (area * unclipRatio / perimeter).coerceAtLeast(1f)
             val expandX = expand * 1.15f
             val expandY = expand * 0.9f
 
-            val x0 = ((minX - expandX) * scaleX).roundToInt().coerceIn(0, origW - 1)
-            val y0 = ((minY - expandY) * scaleY).roundToInt().coerceIn(0, origH - 1)
-            val x1 = ((maxX + 1 + expandX) * scaleX).roundToInt().coerceIn(x0 + 1, origW)
-            val y1 = ((maxY + 1 + expandY) * scaleY).roundToInt().coerceIn(y0 + 1, origH)
-            if (x1 - x0 < 4 || y1 - y0 < 4) continue
+            if (useRotated) {
+                val centerU = (minU + maxU) * 0.5
+                val centerV = (minV + maxV) * 0.5
+                val boxCxMap = (meanX + centerU * cosA - centerV * sinA).toFloat()
+                val boxCyMap = (meanY + centerU * sinA + centerV * cosA).toFloat()
+                val expWMap = rawRotW + expandX * 2f
+                val expHMap = rawRotH + expandY * 2f
 
-            rawBoxes.add(TextBox(x0, y0, x1, y1, meanScore))
+                // Map rotated center, angle and dimensions from probMap space to original bitmap space
+                val origCx = (boxCxMap * scaleX).coerceIn(0f, origW.toFloat())
+                val origCy = (boxCyMap * scaleY).coerceIn(0f, origH.toFloat())
+                val ux = cosA * scaleX
+                val uy = sinA * scaleY
+                val vx = -sinA * scaleX
+                val vy = cosA * scaleY
+                val uScale = sqrt(ux * ux + uy * uy).toFloat()
+                val vScale = sqrt(vx * vx + vy * vy).toFloat()
+                val origRotW = (expWMap * uScale).coerceAtLeast(4f)
+                val origRotH = (expHMap * vScale).coerceAtLeast(4f)
+                val origAngleRad = atan2(uy, ux)
+                val origAngleDeg = (origAngleRad * 180.0 / PI).toFloat()
+
+                // Compute tight axis-aligned envelope for sorting and fallback bounds
+                val absCos = abs(cos(origAngleRad)).toFloat()
+                val absSin = abs(sin(origAngleRad)).toFloat()
+                val halfEnvW = (origRotW * absCos + origRotH * absSin) * 0.5f
+                val halfEnvH = (origRotW * absSin + origRotH * absCos) * 0.5f
+                val x0 = (origCx - halfEnvW).roundToInt().coerceIn(0, origW - 1)
+                val y0 = (origCy - halfEnvH).roundToInt().coerceIn(0, origH - 1)
+                val x1 = (origCx + halfEnvW).roundToInt().coerceIn(x0 + 1, origW)
+                val y1 = (origCy + halfEnvH).roundToInt().coerceIn(y0 + 1, origH)
+                if (x1 - x0 < 4 || y1 - y0 < 4) continue
+
+                rawBoxes.add(
+                    TextBox(
+                        left = x0,
+                        top = y0,
+                        right = x1,
+                        bottom = y1,
+                        score = meanScore,
+                        centerX = origCx,
+                        centerY = origCy,
+                        rotWidth = origRotW,
+                        rotHeight = origRotH,
+                        angleDeg = origAngleDeg,
+                    ),
+                )
+            } else {
+                val x0 = ((minX - expandX) * scaleX).roundToInt().coerceIn(0, origW - 1)
+                val y0 = ((minY - expandY) * scaleY).roundToInt().coerceIn(0, origH - 1)
+                val x1 = ((maxX + 1 + expandX) * scaleX).roundToInt().coerceIn(x0 + 1, origW)
+                val y1 = ((maxY + 1 + expandY) * scaleY).roundToInt().coerceIn(y0 + 1, origH)
+                if (x1 - x0 < 4 || y1 - y0 < 4) continue
+
+                rawBoxes.add(TextBox(x0, y0, x1, y1, meanScore))
+            }
         }
 
         return sortReadingOrder(deduplicateBoxes(rawBoxes))
@@ -310,7 +421,7 @@ object OcrPostProcessor {
                 if (ch.isUpperCase()) uppercase++
             }
         }
-        if (letters < 4 || uppercase.toFloat() / letters.toFloat() < 0.85f) {
+        if (letters < 4 || uppercase.toFloat() / letters.toFloat() < 0.70f) {
             return trimmed
         }
         val lower = trimmed.lowercase(Locale.ENGLISH)
