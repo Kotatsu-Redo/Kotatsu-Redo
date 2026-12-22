@@ -220,8 +220,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isReaderOptimizationEnabled: Boolean
 		get() = prefs.getBoolean(KEY_READER_OPTIMIZE, false)
 
-	val isWebtoonRefreshEnabled: Boolean
+	var isWebtoonRefreshEnabled: Boolean
 		get() = prefs.getBoolean(KEY_WEBTOON_REFRESH, EInkPanel.isSupported())
+		set(value) = prefs.edit { putBoolean(KEY_WEBTOON_REFRESH, value) }
 
 	val isEInkFlashEnabled: Boolean
 		get() = prefs.getBoolean(KEY_EINK_FLASH, false)

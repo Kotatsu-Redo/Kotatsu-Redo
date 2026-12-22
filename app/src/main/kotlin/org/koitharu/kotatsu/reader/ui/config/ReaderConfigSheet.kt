@@ -89,6 +89,10 @@ class ReaderConfigSheet :
         binding.buttonReversed.isChecked = mode == ReaderMode.REVERSED
         binding.buttonWebtoon.isChecked = mode == ReaderMode.WEBTOON
         binding.buttonVertical.isChecked = mode == ReaderMode.VERTICAL
+        binding.checkWebtoonRefresh.isChecked = settings.isWebtoonRefreshEnabled
+        binding.checkWebtoonRefresh.setOnCheckedChangeListener { _, checked ->
+            settings.isWebtoonRefreshEnabled = checked
+        }
         binding.switchDoubleReader.isChecked = settings.isReaderDoubleOnLandscape
         binding.switchDoubleReader.isEnabled = mode == ReaderMode.STANDARD || mode == ReaderMode.REVERSED
         binding.switchDoubleFoldable.isChecked = settings.isReaderDoubleOnFoldable
@@ -126,6 +130,12 @@ class ReaderConfigSheet :
             }
             binding.buttonImageServer.isVisible = isAvailable
         }
+    }
+
+    override fun onDismiss(dialog: android.content.DialogInterface) {
+        val reader = activity as? org.koitharu.kotatsu.reader.ui.ReaderActivity
+        super.onDismiss(dialog)
+        reader?.refreshAfterReaderConfig()
     }
 
     override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {

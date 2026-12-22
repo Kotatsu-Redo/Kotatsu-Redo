@@ -661,7 +661,7 @@ Optional — skip it and you appear as anon.</string>
     <string name="reader_optimize">Reduce memory consumption (beta)</string>
     <string name="reader_optimize_summary">Reduce offscreen pages quality to use less memory</string>
     <string name="e_ink">E-Ink</string>
-    <string name="eink_webtoon_refresh">Refresh after webtoon scrolling</string>
+    <string name="eink_webtoon_refresh">Full-screen refresh after webtoon scrolling</string>
     <string name="eink_webtoon_refresh_summary">Refresh once when scrolling stops, even within a long page. Replaces page flashes in webtoon mode. Uses a brief flash if panel refresh is unavailable.</string>
     <string name="flash_on_page_change">Flash on page change</string>
     <string name="flash_on_page_change_summary">Refresh the screen with a short full-screen flash to reduce ghosting on E-Ink displays</string>

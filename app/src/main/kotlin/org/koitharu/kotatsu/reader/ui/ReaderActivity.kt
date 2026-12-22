@@ -811,6 +811,18 @@ class ReaderActivity :
     }
 
     @MainThread
+    internal fun refreshAfterReaderConfig() {
+        val root = viewBinding.root
+        root.postDelayed({
+            if (!isFinishing && !isDestroyed && !isChangingConfigurations && root.isShown && root.hasWindowFocus()) {
+                if (!EInkPanel.refresh(root)) {
+                    showEInkFlash(if (settings.isEInkFlashEnabled) settings.eInkFlashDuration else 100)
+                }
+            }
+        }, 200L)
+    }
+
+    @MainThread
     internal fun refreshWebtoon() {
         if (readerMode != ReaderMode.WEBTOON || !settings.isWebtoonRefreshEnabled) return
         if (!EInkPanel.refresh(viewBinding.root)) {

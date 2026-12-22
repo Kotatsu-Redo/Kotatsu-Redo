@@ -131,6 +131,17 @@
                 app:drawableStartCompat="@drawable/ic_split_horizontal" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/check_webtoon_refresh"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="?android:listPreferredItemPaddingStart"
+            android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                android:minHeight="?android:listPreferredItemHeightSmall"
+                android:textAppearance="?textAppearanceListItem"
+            android:textColor="?colorOnSurfaceVariant"
+            android:text="@string/eink_webtoon_refresh" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switch_double_foldable"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -140,7 +140,6 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 	override fun onResume() {
 		super.onResume()
 		val reader = activity as? ReaderActivity ?: return
-		if (!reader.settings.isWebtoonRefreshEnabled) return
 		val list = requireViewBinding().recyclerView
 		panelRefresh = WebtoonRefresh(list, reader::refreshWebtoon).also {
 			list.addOnScrollListener(it)
