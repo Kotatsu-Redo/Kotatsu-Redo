@@ -1,4 +1,4 @@
 <resources>
-	<string name="app_name" translatable="false">Kotatsu E Ink Nightly</string>
+	<string name="app_name" translatable="false">Kotatsu Reader Nightly</string>
 	<string name="may_affect_performance">May affect performance</string>
 </resources>
