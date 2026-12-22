@@ -31,6 +31,8 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 	/** Sign of the last scroll the reader made - drag, fling or tap-scroll - and not of [repinPage]'s. */
 	private var scrollDirection = 0
 
+	internal var onInnerScroll: (() -> Unit)? = null
+
 	private val pullGestureTracker = PullGestureTracker()
 
 	var isPullGestureEnabled: Boolean = false
@@ -112,6 +114,7 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 				paceListener?.onPaceScroll(dy, width, height)
 			}
 		}
+		if (consumedY != 0 && !isPaceReportingSuppressed) onInnerScroll?.invoke()
 		return consumedY != 0 || dy == 0
 	}
 

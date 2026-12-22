@@ -111,7 +111,7 @@ class SettingsLayoutTest {
 			"reader_mode", "reader_mode_detect", "zoom_mode", "reader_zoom_buttons", "webtoon_zoom", "webtoon_zoom_out",
 			"webtoon_gaps", "reader_controls", "reader_tap_actions", "reader_taps_ltr", "reader_volume_buttons",
 			"reader_navigation_inverted", "reader_animation2", "webtoon_pull_gesture", "reader_erase_gesture",
-			"hidden_images", "enhanced_colors", "reader_optimize", "reader_crop", "eink_flash", "eink_flash_duration",
+			"hidden_images", "enhanced_colors", "reader_optimize", "reader_crop", "eink_webtoon_refresh", "eink_flash", "eink_flash_duration",
 			"eink_flash_every", "eink_flash_color", "reader_fullscreen", "reader_orientation", "reader_screen_on",
 			"reader_multitask", "reader_bar", "reader_bar_transparent", "reader_chapter_toast", "reader_background",
 			"pages_numbers",

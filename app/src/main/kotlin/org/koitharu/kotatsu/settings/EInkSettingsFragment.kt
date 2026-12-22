@@ -3,6 +3,7 @@ package org.koitharu.kotatsu.settings
 import android.os.Bundle
 import androidx.preference.ListPreference
 import androidx.preference.Preference
+import androidx.preference.SwitchPreferenceCompat
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.EInkFlashColor
@@ -16,6 +17,8 @@ class EInkSettingsFragment : BasePreferenceFragment(R.string.e_ink) {
 
 	override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
 		addPreferencesFromResource(R.xml.pref_reader_eink)
+		findPreference<SwitchPreferenceCompat>(AppSettings.KEY_WEBTOON_REFRESH)?.isChecked =
+			settings.isWebtoonRefreshEnabled
 		findPreference<SliderPreference>(AppSettings.KEY_EINK_FLASH_DURATION)?.summaryProvider =
 			FlashDurationSummaryProvider
 		findPreference<SliderPreference>(AppSettings.KEY_EINK_FLASH_EVERY)?.summaryProvider =

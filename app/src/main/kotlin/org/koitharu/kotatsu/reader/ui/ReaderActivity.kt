@@ -54,6 +54,7 @@ import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.nav.MangaIntent
 import org.koitharu.kotatsu.core.nav.ReaderIntent
 import org.koitharu.kotatsu.core.nav.router
+import org.koitharu.kotatsu.core.os.EInkPanel
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.ReaderMode
 import org.koitharu.kotatsu.core.ui.BaseFullscreenActivity
@@ -288,6 +289,8 @@ class ReaderActivity :
         if (isHandedOver) {
             return
         }
+        einkFlashView.removeCallbacks(hideEInkFlashRunnable)
+        einkFlashView.isVisible = false
         paceTracker.refresh()
         paceTracker.persist()
         viewModel.onPause()
@@ -796,6 +799,7 @@ class ReaderActivity :
         if (previous.chapter.id == uiState.chapter.id && previous.currentPage == uiState.currentPage) {
             return
         }
+        if (readerMode == ReaderMode.WEBTOON && settings.isWebtoonRefreshEnabled) return
         if (!settings.isEInkFlashEnabled) {
             eInkFlashCounter = 0
             return
@@ -806,13 +810,21 @@ class ReaderActivity :
         }
     }
 
-    private fun showEInkFlash() {
+    @MainThread
+    internal fun refreshWebtoon() {
+        if (readerMode != ReaderMode.WEBTOON || !settings.isWebtoonRefreshEnabled) return
+        if (!EInkPanel.refresh(viewBinding.root)) {
+            showEInkFlash(if (settings.isEInkFlashEnabled) settings.eInkFlashDuration else 100)
+        }
+    }
+
+    private fun showEInkFlash(duration: Int = settings.eInkFlashDuration) {
         einkFlashView.removeCallbacks(hideEInkFlashRunnable)
         einkFlashView.animate().cancel()
         einkFlashView.setBackgroundColor(settings.eInkFlashColor.colorInt)
         einkFlashView.bringToFront()
         einkFlashView.isVisible = true
-        einkFlashView.postDelayed(hideEInkFlashRunnable, settings.eInkFlashDuration.toLong())
+        einkFlashView.postDelayed(hideEInkFlashRunnable, duration.toLong())
     }
 
     private fun updateScrollTimerButton() {

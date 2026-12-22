@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.onStart
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.model.ZoomMode
 import org.koitharu.kotatsu.core.network.DoHProvider
+import org.koitharu.kotatsu.core.os.EInkPanel
 import org.koitharu.kotatsu.core.util.ext.connectivityManager
 import org.koitharu.kotatsu.core.util.ext.getEnumValue
 import org.koitharu.kotatsu.core.util.ext.observeChanges
@@ -218,6 +219,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 
 	val isReaderOptimizationEnabled: Boolean
 		get() = prefs.getBoolean(KEY_READER_OPTIMIZE, false)
+
+	val isWebtoonRefreshEnabled: Boolean
+		get() = prefs.getBoolean(KEY_WEBTOON_REFRESH, EInkPanel.isSupported())
 
 	val isEInkFlashEnabled: Boolean
 		get() = prefs.getBoolean(KEY_EINK_FLASH, false)
@@ -1113,6 +1117,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_SHORTCUTS_NO_NSFW = "shortcuts_no_nsfw"
 		const val KEY_READER_TAP_ACTIONS = "reader_tap_actions"
 		const val KEY_READER_OPTIMIZE = "reader_optimize"
+		const val KEY_WEBTOON_REFRESH = "eink_webtoon_refresh"
 		const val KEY_EINK_FLASH = "eink_flash"
 		const val KEY_EINK_FLASH_DURATION = "eink_flash_duration"
 		const val KEY_EINK_FLASH_EVERY = "eink_flash_every"

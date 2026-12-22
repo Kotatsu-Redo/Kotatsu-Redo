@@ -4,6 +4,12 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:title="@string/e_ink">
 	<SwitchPreferenceCompat
+		android:icon="@drawable/ic_flash"
+		android:key="eink_webtoon_refresh"
+		android:summary="@string/eink_webtoon_refresh_summary"
+		android:title="@string/eink_webtoon_refresh" />
+
+	<SwitchPreferenceCompat
 		android:defaultValue="false"
 		android:icon="@drawable/ic_flash"
 		android:key="eink_flash"

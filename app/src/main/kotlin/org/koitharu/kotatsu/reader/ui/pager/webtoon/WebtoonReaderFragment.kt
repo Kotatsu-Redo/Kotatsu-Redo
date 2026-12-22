@@ -49,6 +49,7 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 	private val scrollInterpolator = DecelerateInterpolator()
 
 	private var recyclerLifecycleDispatcher: RecyclerViewLifecycleDispatcher? = null
+	private var panelRefresh: WebtoonRefresh? = null
 	private var canGoPrev = true
 	private var canGoNext = true
 
@@ -90,7 +91,10 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 				tracker.onWebtoonScroll(dy, width, height)
 			}
 		}
-		binding.frame.onScalingChanged = { (activity as? ReadingPaceHost)?.paceTracker?.setScaling(it) }
+		binding.frame.onScalingChanged = {
+			panelRefresh?.setScaling(it)
+			(activity as? ReadingPaceHost)?.paceTracker?.setScaling(it)
+		}
 		viewModel.isWebtoonZooEnabled.observe(viewLifecycleOwner) {
 			binding.frame.isZoomEnable = it
 		}
@@ -131,6 +135,28 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 			}
 		}
 		return false
+	}
+
+	override fun onResume() {
+		super.onResume()
+		val reader = activity as? ReaderActivity ?: return
+		if (!reader.settings.isWebtoonRefreshEnabled) return
+		val list = requireViewBinding().recyclerView
+		panelRefresh = WebtoonRefresh(list, reader::refreshWebtoon).also {
+			list.addOnScrollListener(it)
+			list.onInnerScroll = it::onMovement
+		}
+	}
+
+	override fun onPause() {
+		panelRefresh?.let {
+			val list = requireViewBinding().recyclerView
+			list.removeOnScrollListener(it)
+			list.onInnerScroll = null
+			it.cancel()
+		}
+		panelRefresh = null
+		super.onPause()
 	}
 
 	override fun onDestroyView() {
