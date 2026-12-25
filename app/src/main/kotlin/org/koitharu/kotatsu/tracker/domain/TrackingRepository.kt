@@ -78,6 +78,7 @@ class TrackingRepository @Inject constructor(
 					lastCheck = it.track.lastCheckTime.toInstantOrNull(),
 					lastChapterDate = it.track.lastChapterDate.toInstantOrNull(),
 					newChapters = it.track.newChapters,
+					lastNumber = it.track.lastNumber,
 				)
 			}.distinctUntilChanged()
 			.onStart { gcIfNotCalled() }
@@ -118,6 +119,7 @@ class TrackingRepository @Inject constructor(
 						lastCheck = item.track.lastCheckTime.toInstantOrNull(),
 						lastChapterDate = item.track.lastChapterDate.toInstantOrNull(),
 						newChapters = item.track.newChapters,
+						lastNumber = item.track.lastNumber,
 					),
 				)
 				if (result.size >= limit) {
@@ -196,6 +198,7 @@ class TrackingRepository @Inject constructor(
 			lastCheck = track.lastCheckTime.toInstantOrNull(),
 			lastChapterDate = track.lastChapterDate.toInstantOrNull(),
 			newChapters = track.newChapters,
+			lastNumber = track.lastNumber,
 		)
 	}
 
@@ -280,6 +283,7 @@ class TrackingRepository @Inject constructor(
 			lastChapterDate = tracking.lastChapterDate?.toEpochMilli() ?: 0L,
 			lastResult = TrackEntity.RESULT_EXTERNAL_MODIFICATION,
 			lastError = null,
+			lastNumber = tracking.lastNumber,
 		)
 		db.getTracksDao().upsert(entity)
 	}
@@ -353,6 +357,7 @@ class TrackingRepository @Inject constructor(
 				lastChapterDate = lastChapterDate,
 				lastResult = TrackEntity.RESULT_FAILED,
 				lastError = updates.error?.toString(),
+				lastNumber = lastNumber,
 			)
 
 			is MangaUpdates.Success -> {
@@ -371,6 +376,7 @@ class TrackingRepository @Inject constructor(
 					lastChapterDate = updates.lastChapterDate().ifZero { lastChapterDate },
 					lastResult = if (updates.isNotEmpty()) TrackEntity.RESULT_HAS_UPDATE else TrackEntity.RESULT_NO_UPDATE,
 					lastError = null,
+					lastNumber = lastNumber,
 				)
 			}
 		}

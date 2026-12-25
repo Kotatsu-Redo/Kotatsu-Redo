@@ -79,6 +79,7 @@ class CheckNewChaptersUseCase @Inject constructor(
 					currentChapterId = currentChapterId,
 					newChapters = track.newChapters + addedSinceLastTrack,
 				),
+				lastNumber = track.lastNumber,
 			)
 			repository.mergeWith(tracking)
 		}.onFailure { e ->

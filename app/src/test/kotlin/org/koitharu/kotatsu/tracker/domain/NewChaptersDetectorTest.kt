@@ -60,12 +60,13 @@ class NewChaptersDetectorTest {
 		source = source,
 	)
 
-	private fun track(manga: Manga, lastChapterId: Long, date: Long = daysAgo(10)) = MangaTracking(
+	private fun track(manga: Manga, lastChapterId: Long, date: Long = daysAgo(10), lastNumber: Float = 0f) = MangaTracking(
 		manga = manga,
 		lastChapterId = lastChapterId,
 		lastCheck = null,
 		lastChapterDate = if (date > 0L) Instant.ofEpochMilli(date) else null,
 		newChapters = 0,
+		lastNumber = lastNumber,
 	)
 
 	private fun detect(
