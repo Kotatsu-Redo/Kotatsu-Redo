@@ -17,6 +17,7 @@ import androidx.appcompat.R as appcompatR
 
 fun trackDebugAD(
 	clickListener: OnListItemClickListener<TrackDebugItem>,
+	testClickListener: OnListItemClickListener<TrackDebugItem>,
 ) = adapterDelegateViewBinding<TrackDebugItem, TrackDebugItem, ItemTrackDebugBinding>(
 	{ layoutInflater, parent -> ItemTrackDebugBinding.inflate(layoutInflater, parent, false) },
 ) {
@@ -24,6 +25,9 @@ fun trackDebugAD(
 
 	itemView.setOnClickListener { v ->
 		clickListener.onItemClick(item, v)
+	}
+	binding.imageViewTest.setOnClickListener { v ->
+		testClickListener.onItemClick(item, v)
 	}
 
 	bind {

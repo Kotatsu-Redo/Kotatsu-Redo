@@ -51,13 +51,17 @@ class TrackerNotificationHelper @Inject constructor(
 		}
 	}
 
+	fun isMuted(manga: Manga): Boolean {
+		return manga.isNsfw() && (settings.isTrackerNsfwDisabled || settings.isNsfwContentDisabled)
+	}
+
 	suspend fun createNotification(updates: MangaUpdates.Success): NotificationInfo? {
 		val manga = updates.manga
 		val newChapters = updates.newChapters
 		if (newChapters.isEmpty() || !applicationContext.checkNotificationPermission(CHANNEL_ID)) {
 			return null
 		}
-		if (manga.isNsfw() && (settings.isTrackerNsfwDisabled || settings.isNsfwContentDisabled)) {
+		if (isMuted(manga)) {
 			return null
 		}
 		val id = manga.url.hashCode()

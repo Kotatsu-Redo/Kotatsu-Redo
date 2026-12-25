@@ -10,19 +10,33 @@ import kotlinx.coroutines.plus
 import org.koitharu.kotatsu.core.db.MangaDatabase
 import org.koitharu.kotatsu.core.db.entity.toManga
 import org.koitharu.kotatsu.core.ui.BaseViewModel
+import org.koitharu.kotatsu.core.util.ext.MutableEventFlow
+import org.koitharu.kotatsu.core.util.ext.call
 import org.koitharu.kotatsu.core.util.ext.toInstantOrNull
+import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.tracker.data.TrackWithManga
+import org.koitharu.kotatsu.tracker.domain.ReleaseSimulator
+import org.koitharu.kotatsu.tracker.work.TestReleaseUseCase
 import javax.inject.Inject
 
 @HiltViewModel
 class TrackerDebugViewModel @Inject constructor(
-	db: MangaDatabase
+	db: MangaDatabase,
+	private val testReleaseUseCase: TestReleaseUseCase,
 ) : BaseViewModel() {
 
 	val content = db.getTracksDao().observeAll()
 		.map { it.toUiList() }
 		.withErrorHandling()
 		.stateIn(viewModelScope + Dispatchers.Default, SharingStarted.Eagerly, emptyList())
+
+	val onTestResult = MutableEventFlow<TestReleaseUseCase.Result>()
+
+	fun testRelease(manga: Manga, scenario: ReleaseSimulator.Scenario) {
+		launchLoadingJob(Dispatchers.Default) {
+			onTestResult.call(testReleaseUseCase(manga, scenario))
+		}
+	}
 
 	private fun List<TrackWithManga>.toUiList(): List<TrackDebugItem> = map {
 		TrackDebugItem(
