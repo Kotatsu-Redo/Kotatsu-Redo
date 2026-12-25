@@ -2,6 +2,7 @@ package org.koitharu.kotatsu.tracker.domain
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.koitharu.kotatsu.parsers.model.Manga
@@ -143,6 +144,24 @@ class NewChaptersDetectorTest {
 		val result = detect(track(manga(), id(3f)), fresh, read = 4)
 		assertEquals(listOf(A to 6f), result.found())
 		assertEquals(listOf(4f, 5f), result.dropped.map { it.number })
+	}
+
+	// Other translations
+
+	@Test
+	fun `languages are told from group names`() {
+		assertEquals("en", OtherTranslations.languageOf("English"))
+		assertEquals("ja", OtherTranslations.languageOf("Japanese Chapters"))
+		assertEquals("fr", OtherTranslations.languageOf("Français (2)"))
+		assertNull(OtherTranslations.languageOf("English Breakfast Scans"))
+		assertNull(OtherTranslations.languageOf("(raw)"))
+		assertNull(OtherTranslations.languageOf(null))
+	}
+
+	@Test
+	fun `chapters without numbers are not compared`() {
+		assertFalse(OtherTranslations.hasUsableNumbers((1..5L).map { chapter(0f, id = it) }))
+		assertFalse(OtherTranslations.hasUsableNumbers(emptyList()))
 	}
 
 	// What is left to read
