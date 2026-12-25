@@ -9,6 +9,7 @@ import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.tracker.domain.NewChaptersDetector.Anchor
+import org.koitharu.kotatsu.tracker.domain.ReleaseSimulator.Scenario
 import org.koitharu.kotatsu.tracker.domain.model.MangaTracking
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -80,6 +81,13 @@ class NewChaptersDetectorTest {
 	) = NewChaptersDetector.detect(track, manga, branch, history, all, now) { read }
 
 	private fun NewChaptersDetector.Result.found() = updates.newChapters.map { it.branch to it.number }
+
+	private fun simulate(manga: Manga, scenario: Scenario, all: Boolean, branch: String? = A) = detect(
+		track = ReleaseSimulator.trackAfterCheck(manga, branch),
+		manga = ReleaseSimulator.release(manga, branch, scenario, now) { null },
+		branch = branch,
+		all = all,
+	)
 
 	// The translation being read
 
@@ -271,6 +279,52 @@ class NewChaptersDetectorTest {
 		val manga = manga(chapters(1..10), chapters(1..14, B))
 		assertEquals(1, left(manga, at = id(5f), new = 1, lastNumber = 14f))
 		assertEquals(1, left(manga, at = id(10f), new = 1, lastNumber = 14f))
+	}
+
+	// Simulated releases
+
+	@Test
+	fun `a simulated release is noticed`() {
+		val manga = manga(chapters(1..5), chapters(1..7, B))
+		for (all in listOf(false, true)) {
+			assertEquals(listOf(A to 6f), simulate(manga, Scenario.SAME_TRANSLATION, all).found())
+			assertEquals(emptyList<Any>(), simulate(manga, Scenario.KNOWN_CHAPTER, all).found())
+		}
+		assertEquals(emptyList<Any>(), simulate(manga, Scenario.OTHER_TRANSLATION, all = false).found())
+		assertEquals(
+			listOf(ReleaseSimulator.TRANSLATION to 8f),
+			simulate(manga, Scenario.OTHER_TRANSLATION, all = true).found(),
+		)
+	}
+
+	@Test
+	fun `a simulated release works without chapter numbers or translations`() {
+		val manga = manga((1..5L).map { chapter(0f, branch = null, id = it) })
+		assertEquals(1, simulate(manga, Scenario.SAME_TRANSLATION, all = true, branch = null).found().size)
+		assertEquals(0, simulate(manga, Scenario.OTHER_TRANSLATION, all = true, branch = null).found().size)
+	}
+
+	@Test
+	fun `releases over several weeks are each reported once`() {
+		var manga = manga(chapters(1..5), chapters(1..5, B))
+		var track = ReleaseSimulator.trackAfterCheck(manga, A)
+		var counter = 0
+		fun release(number: Float, branch: String): List<Pair<String?, Float>> {
+			manga = manga.copy(chapters = manga.chapters.orEmpty() + chapter(number, branch, date = now))
+			val updates = detect(track, manga, history = id(5f), read = 5, all = true).updates
+			counter += updates.newChapters.size - updates.alreadyCounted
+			track = track.copy(lastChapterId = manga.getChapters(A).last().id, lastNumber = updates.lastNumber)
+			return updates.newChapters.map { it.branch to it.number }
+		}
+		assertEquals(listOf(B to 6f), release(6f, B))
+		assertEquals(emptyList<Any>(), release(6f, C))
+		assertEquals(listOf(B to 7f), release(7f, B))
+		assertEquals(listOf(A to 6f), release(6f, A))
+		assertEquals(2, counter)
+		assertEquals(listOf(A to 7f), release(7f, A))
+		assertEquals(listOf(A to 8f), release(8f, A))
+		assertEquals(emptyList<Any>(), release(8f, B))
+		assertEquals(3, counter)
 	}
 
 	private companion object {

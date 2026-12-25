@@ -97,6 +97,22 @@ class CheckNewChaptersUseCase @Inject constructor(
 		}.isSuccess
 	}
 
+	/** Runs a check on [manga] with a fake release added. Nothing is saved. */
+	suspend fun simulate(
+		manga: Manga,
+		scenario: ReleaseSimulator.Scenario,
+		title: (MangaChapter) -> String?,
+	): MangaUpdates.Success {
+		val details = getFullManga(manga)
+		val lastChapterId = repository.getTrackOrNull(manga)?.lastChapterId ?: 0L
+		val historyChapterId = historyRepository.getOne(manga)?.chapterId ?: 0L
+		val branch = getBranch(details, lastChapterId, historyChapterId)
+		return detect(
+			track = ReleaseSimulator.trackAfterCheck(details, branch).copy(manga = manga),
+			details = ReleaseSimulator.release(details, branch, scenario, System.currentTimeMillis(), title),
+		)
+	}
+
 	private suspend fun invokeImpl(track: MangaTracking): MangaUpdates = runCatchingCancellable {
 		detect(track, getFullManga(track.manga))
 	}.getOrElse { error ->
