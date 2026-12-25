@@ -1434,6 +1434,7 @@ Optional — skip it and you appear as anon.</string>
 	<string name="tracker_stale_channel_description">At most once a week, when manga that usually update regularly have had no new chapter for 4 weeks</string>
 	<string name="tracker_all_translations">Check all translations</string>
 	<string name="tracker_all_translations_summary">Also notify about newer chapters from other groups\nCompared by chapter number so it may not always be right\nOther languages are skipped</string>
+	<string name="chapter_in_translation">%1$s (%2$s)</string>
 	<string name="sources_auto_update">Update sources automatically</string>
 	<string name="sources_auto_update_summary">Get repaired and new manga sources as soon as they are published, without updating the app</string>
 	<string name="sources_version">Manga sources</string>

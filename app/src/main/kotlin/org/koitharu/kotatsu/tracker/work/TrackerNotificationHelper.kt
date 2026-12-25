@@ -28,7 +28,7 @@ import org.koitharu.kotatsu.core.util.ext.getQuantityStringSafe
 import org.koitharu.kotatsu.core.util.ext.mangaSourceExtra
 import org.koitharu.kotatsu.core.util.ext.toBitmapOrNull
 import org.koitharu.kotatsu.parsers.model.Manga
-import org.koitharu.kotatsu.parsers.model.MangaChapter
+import org.koitharu.kotatsu.tracker.domain.model.MangaUpdates
 import javax.inject.Inject
 
 class TrackerNotificationHelper @Inject constructor(
@@ -51,7 +51,9 @@ class TrackerNotificationHelper @Inject constructor(
 		}
 	}
 
-	suspend fun createNotification(manga: Manga, newChapters: List<MangaChapter>): NotificationInfo? {
+	suspend fun createNotification(updates: MangaUpdates.Success): NotificationInfo? {
+		val manga = updates.manga
+		val newChapters = updates.newChapters
 		if (newChapters.isEmpty() || !applicationContext.checkNotificationPermission(CHANNEL_ID)) {
 			return null
 		}
@@ -81,7 +83,12 @@ class TrackerNotificationHelper @Inject constructor(
 			setGroup(GROUP_NEW_CHAPTERS)
 			val style = NotificationCompat.InboxStyle(this)
 			for (chapter in newChapters) {
-				style.addLine(chapter.getLocalizedTitle(applicationContext.resources))
+				val title = chapter.getLocalizedTitle(applicationContext.resources)
+				style.addLine(
+					updates.otherTranslationOf(chapter)?.let { translation ->
+						applicationContext.getString(R.string.chapter_in_translation, title, translation)
+					} ?: title,
+				)
 			}
 			style.setSummaryText(manga.title)
 			style.setBigContentTitle(summary)

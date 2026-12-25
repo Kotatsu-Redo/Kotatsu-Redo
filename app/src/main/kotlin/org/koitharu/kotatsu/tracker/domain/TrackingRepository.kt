@@ -253,7 +253,9 @@ class TrackingRepository @Inject constructor(
 				progressUpdateUseCase(updates.manga)
 				val logEntity = TrackLogEntity(
 					mangaId = updates.manga.id,
-					chapters = updates.newChapters.joinToString("\n") { x -> x.name },
+					chapters = updates.newChapters.joinToString("\n") { x ->
+						updates.otherTranslationOf(x)?.let { "${x.name} ($it)" } ?: x.name
+					},
 					createdAt = System.currentTimeMillis(),
 					isUnread = true,
 				)
