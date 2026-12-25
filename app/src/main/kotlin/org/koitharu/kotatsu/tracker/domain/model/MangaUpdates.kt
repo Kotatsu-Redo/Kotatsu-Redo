@@ -14,9 +14,15 @@ sealed interface MangaUpdates {
 		val branch: String?,
 		val newChapters: List<MangaChapter>,
 		val isValid: Boolean,
+		/** See [MangaTracking.lastNumber] */
+		val lastNumber: Float = 0f,
+		/** How many of [newChapters] were already reported from another translation */
+		val alreadyCounted: Int = 0,
 	) : MangaUpdates {
 
 		fun isNotEmpty() = newChapters.isNotEmpty()
+
+		fun isOtherTranslation(chapter: MangaChapter) = chapter.branch != branch
 
 		fun lastChapterDate(): Long {
 			val lastChapter = newChapters.lastOrNull()

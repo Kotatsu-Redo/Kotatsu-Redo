@@ -76,7 +76,8 @@ class NewChaptersDetectorTest {
 		branch: String? = A,
 		history: Long = 0L,
 		read: Int = 0,
-	) = NewChaptersDetector.detect(track, manga, branch, history, now) { read }
+		all: Boolean = false,
+	) = NewChaptersDetector.detect(track, manga, branch, history, all, now) { read }
 
 	private fun NewChaptersDetector.Result.found() = updates.newChapters.map { it.branch to it.number }
 
@@ -135,7 +136,7 @@ class NewChaptersDetectorTest {
 
 	@Test
 	fun `an empty list is not an update`() {
-		assertFalse(detect(track(manga(), id(5f)), manga()).updates.isValid)
+		assertFalse(detect(track(manga(), id(5f)), manga(), all = true).updates.isValid)
 	}
 
 	@Test
@@ -149,6 +150,66 @@ class NewChaptersDetectorTest {
 	// Other translations
 
 	@Test
+	fun `other translations are ignored unless asked for`() {
+		val result = detect(track(manga(), id(5f)), manga(chapters(1..5), chapters(1..8, B)))
+		assertEquals(emptyList<Any>(), result.found())
+		assertEquals(0f, result.updates.lastNumber)
+	}
+
+	@Test
+	fun `another translation that is ahead is reported`() {
+		val fresh = manga(chapters(1..5), chapters(1..7, B))
+		val result = detect(track(manga(), id(5f), lastNumber = 6f), fresh, all = true)
+		assertEquals(listOf(B to 7f), result.found())
+		assertEquals(7f, result.updates.lastNumber)
+	}
+
+	@Test
+	fun `a chapter in several translations is reported once, own translation first`() {
+		val fresh = manga(chapters(1..6), chapters(5..7, B), chapters(1..7, C))
+		val result = detect(track(manga(), id(5f), lastNumber = 5f), fresh, all = true)
+		assertEquals(listOf(A to 6f, C to 7f), result.found())
+	}
+
+	@Test
+	fun `another translation catching up is not reported`() {
+		val fresh = manga(chapters(1..5), chapters(1..4, B))
+		assertEquals(emptyList<Any>(), detect(track(manga(), id(5f), lastNumber = 5f), fresh, all = true).found())
+	}
+
+	@Test
+	fun `own translation is reported even after another had the chapter, but not counted twice`() {
+		val fresh = manga(chapters(1..6), chapters(1..6, B))
+		val result = detect(track(manga(), id(5f), lastNumber = 6f), fresh, all = true)
+		assertEquals(listOf(A to 6f), result.found())
+		assertEquals(1, result.updates.alreadyCounted)
+	}
+
+	@Test
+	fun `when first turned on, what is ahead is reported only for a manga being read`() {
+		val fresh = manga(chapters(1..5), chapters(1..7, B))
+		val reading = detect(track(manga(), id(5f)), fresh, history = id(3f), read = 3, all = true)
+		assertEquals(listOf(B to 6f, B to 7f), reading.found())
+		val notReading = detect(track(manga(), id(5f)), fresh, all = true)
+		assertEquals(emptyList<Any>(), notReading.found())
+		assertEquals(7f, notReading.updates.lastNumber)
+	}
+
+	@Test
+	fun `what was read elsewhere is not reported from another translation`() {
+		val fresh = manga(chapters(1..5), chapters(1..8, B))
+		val result = detect(track(manga(), id(5f), lastNumber = 5f), fresh, read = 7, all = true)
+		assertEquals(listOf(B to 8f), result.found())
+	}
+
+	@Test
+	fun `translations into another language are left out`() {
+		val fresh = manga(chapters(1..5, "English"), chapters(1..8, "Español"), chapters(1..6, "English (1)"))
+		val result = detect(track(manga(), id(5f, "English"), lastNumber = 5f), fresh, branch = "English", all = true)
+		assertEquals(listOf("English (1)" to 6f), result.found())
+	}
+
+	@Test
 	fun `languages are told from group names`() {
 		assertEquals("en", OtherTranslations.languageOf("English"))
 		assertEquals("ja", OtherTranslations.languageOf("Japanese Chapters"))
@@ -159,6 +220,17 @@ class NewChaptersDetectorTest {
 	}
 
 	@Test
+	fun `numbers that start over in each volume are not compared`() {
+		fun volumes(branch: String) = (1..10).map { chapter(it.toFloat(), branch, id = it + 100L * branch.length, volume = 1) } +
+			chapter(1f, branch, id = 50L + 100L * branch.length, volume = 2)
+		assertFalse(OtherTranslations.hasUsableNumbers(volumes(A)))
+		val fresh = manga(volumes(A), chapters(1..12, B))
+		val result = detect(track(manga(), volumes(A).last().id), fresh, all = true)
+		assertTrue(result.updates.isValid)
+		assertEquals(emptyList<Any>(), result.found())
+	}
+
+	@Test
 	fun `chapters without numbers are not compared`() {
 		assertFalse(OtherTranslations.hasUsableNumbers((1..5L).map { chapter(0f, id = it) }))
 		assertFalse(OtherTranslations.hasUsableNumbers(emptyList()))
@@ -166,7 +238,8 @@ class NewChaptersDetectorTest {
 
 	// What is left to read
 
-	private fun left(manga: Manga, at: Long, new: Int) = NewChaptersDetector.countAfterReading(manga, A, at, new)
+	private fun left(manga: Manga, at: Long, new: Int, lastNumber: Float = 0f, branch: String? = A) =
+		NewChaptersDetector.countAfterReading(track(manga, 0L, lastNumber = lastNumber), manga, branch, at, new)
 
 	@Test
 	fun `reading new chapters counts them down`() {
@@ -178,8 +251,32 @@ class NewChaptersDetectorTest {
 		assertEquals(3, left(manga, at = 777L, new = 3))
 	}
 
+	@Test
+	fun `finishing own translation leaves what others are ahead`() {
+		val manga = manga(chapters(1..10), chapters(1..12, B))
+		assertEquals(2, left(manga, at = id(10f), new = 3, lastNumber = 12f))
+		assertEquals(3, left(manga, at = id(5f), new = 3, lastNumber = 12f))
+		assertEquals(1, left(manga, at = id(11f, B), new = 3, lastNumber = 12f, branch = B))
+		assertEquals(0, left(manga, at = id(12f, B), new = 3, lastNumber = 12f, branch = B))
+	}
+
+	@Test
+	fun `chapters not reported yet are not counted as left`() {
+		val manga = manga(chapters(1..10), chapters(1..12, B))
+		assertEquals(1, left(manga, at = id(10f), new = 5, lastNumber = 11f))
+	}
+
+	@Test
+	fun `no more is left than there was`() {
+		val manga = manga(chapters(1..10), chapters(1..14, B))
+		assertEquals(1, left(manga, at = id(5f), new = 1, lastNumber = 14f))
+		assertEquals(1, left(manga, at = id(10f), new = 1, lastNumber = 14f))
+	}
+
 	private companion object {
 
 		const val A = "Alpha Scans"
+		const val B = "Beta Scans"
+		const val C = "Gamma Scans"
 	}
 }

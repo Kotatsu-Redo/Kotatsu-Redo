@@ -6,6 +6,7 @@ import org.koitharu.kotatsu.core.model.getPreferredBranch
 import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.parser.CachingMangaRepository
 import org.koitharu.kotatsu.core.parser.MangaRepository
+import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.util.MultiMutex
 import org.koitharu.kotatsu.core.util.ext.printStackTraceDebug
 import org.koitharu.kotatsu.core.util.ext.toInstantOrNull
@@ -29,6 +30,7 @@ class CheckNewChaptersUseCase @Inject constructor(
 	private val historyRepository: HistoryRepository,
 	private val mangaRepositoryFactory: MangaRepository.Factory,
 	private val localMangaRepository: LocalMangaRepository,
+	private val settings: AppSettings,
 ) {
 
 	private val mutex = MultiMutex<Long>()
@@ -67,19 +69,27 @@ class CheckNewChaptersUseCase @Inject constructor(
 			// dropped in the meantime would advance lastChapterId past the unseen
 			// chapter without ever flagging it as new, hiding it from the Updates tab.
 			val prevLastIndex = chapters.indexOfFirst { it.id == track.lastChapterId }
-			val addedSinceLastTrack = if (prevLastIndex >= 0) chapters.lastIndex - prevLastIndex else 0
+			val isAllTranslations = settings.isTrackerAllTranslations && track.lastNumber > 0f
+			val ownNumber = if (isAllTranslations) OtherTranslations.highestNumber(details, branch) else 0f
+			val addedSinceLastTrack = when {
+				prevLastIndex >= 0 -> chapters.lastIndex - prevLastIndex
+				// Switched to another translation, so lastChapterId is not in this list
+				ownNumber > 0f -> chapters.count { it.number > track.lastNumber }
+				else -> 0
+			}
 			val tracking = MangaTracking(
 				manga = details,
 				lastChapterId = lastChapter?.id ?: 0L,
 				lastCheck = Instant.now(),
 				lastChapterDate = lastChapter?.uploadDate?.toInstantOrNull() ?: track.lastChapterDate,
 				newChapters = NewChaptersDetector.countAfterReading(
+					track = if (isAllTranslations) track else track.copy(lastNumber = 0f),
 					manga = details,
 					branch = branch,
 					currentChapterId = currentChapterId,
 					newChapters = track.newChapters + addedSinceLastTrack,
 				),
-				lastNumber = track.lastNumber,
+				lastNumber = maxOf(track.lastNumber, ownNumber),
 			)
 			repository.mergeWith(tracking)
 		}.onFailure { e ->
@@ -107,6 +117,7 @@ class CheckNewChaptersUseCase @Inject constructor(
 			manga = details,
 			branch = branch,
 			historyChapterId = historyChapterId,
+			isAllTranslations = settings.isTrackerAllTranslations,
 			now = System.currentTimeMillis(),
 			readChapters = {
 				maxOf(
@@ -121,7 +132,7 @@ class CheckNewChaptersUseCase @Inject constructor(
 			"[${details.id}] \"${details.title}\": compared by ${result.anchor} in branch \"$branch\", " +
 				"new=${result.updates.newChapters.size}, isValid=${result.updates.isValid} " +
 				"(lastChapterId=${track.lastChapterId}, lastChapterDate=${track.lastChapterDate}, " +
-				"historyChapterId=$historyChapterId)",
+				"lastNumber=${track.lastNumber}, historyChapterId=$historyChapterId)",
 		)
 		if (result.dropped.isNotEmpty()) {
 			Log.i(

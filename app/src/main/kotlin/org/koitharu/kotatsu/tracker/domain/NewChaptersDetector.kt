@@ -29,12 +29,14 @@ object NewChaptersDetector {
 		manga: Manga,
 		branch: String?,
 		historyChapterId: Long,
+		isAllTranslations: Boolean,
 		now: Long,
 		readChapters: () -> Int,
 	): Result {
-		val found = compare(track, manga, branch, historyChapterId)
+		val own = compare(track, manga, branch, historyChapterId)
+		val found = if (isAllTranslations) addOtherTranslations(own, track, historyChapterId) else own
 		return if (found.updates.isValid && found.updates.newChapters.isNotEmpty()) {
-			dropReadAndStale(found, readChapters(), now)
+			dropReadAndStale(found, track, readChapters(), now)
 		} else {
 			found
 		}
@@ -91,34 +93,74 @@ object NewChaptersDetector {
 		return Result(MangaUpdates.Success(manga, branch, emptyList(), isValid = false), Anchor.NONE)
 	}
 
-	fun dropReadAndStale(found: Result, readChapters: Int, now: Long): Result {
+	/**
+	 * Adds chapters that only other translations have. [MangaTracking.lastNumber] keeps the same chapter from being
+	 * reported again for each translation. If it is not set yet, only manga with history get anything reported.
+	 */
+	fun addOtherTranslations(own: Result, track: MangaTracking, historyChapterId: Long): Result {
+		val updates = own.updates
+		val ownNumber = OtherTranslations.highestNumber(updates.manga, updates.branch)
+		if (ownNumber <= 0f) {
+			return own
+		}
+		val knownNumber = maxOf(ownNumber, track.lastNumber)
+		val ahead = OtherTranslations.findAfter(updates.manga, updates.branch, knownNumber)
+		val isReported = updates.isValid && (track.lastNumber > 0f || historyChapterId != 0L)
+		return Result(
+			updates = updates.copy(
+				newChapters = if (isReported) updates.newChapters + ahead else updates.newChapters,
+				lastNumber = ahead.lastOrNull()?.number ?: knownNumber,
+			),
+			anchor = own.anchor,
+		)
+	}
+
+	fun dropReadAndStale(found: Result, track: MangaTracking, readChapters: Int, now: Long): Result {
 		val updates = found.updates
 		val chapters = updates.manga.getChapters(updates.branch)
 		val minChapterDate = now - TimeUnit.DAYS.toMillis(MAX_STALE_CHAPTER_DAYS)
+		var otherIndex = chapters.size // other translations continue from the end of this one
 		val filtered = updates.newChapters.filter { chapter ->
-			val index = chapters.indexOfFirst { it.id == chapter.id }
+			val index = if (updates.isOtherTranslation(chapter)) {
+				otherIndex++
+			} else {
+				chapters.indexOfFirst { it.id == chapter.id }
+			}
 			val isUnread = readChapters <= 0 || index < 0 || index >= readChapters
 			isUnread && (chapter.uploadDate == 0L || chapter.uploadDate >= minChapterDate)
 		}
 		return Result(
-			updates = updates.copy(newChapters = filtered),
+			updates = updates.copy(
+				newChapters = filtered,
+				alreadyCounted = if (updates.lastNumber > 0f) {
+					filtered.count { it.number > 0f && it.number <= track.lastNumber }
+				} else {
+					0
+				},
+			),
 			anchor = found.anchor,
 			dropped = updates.newChapters - filtered.toSet(),
 		)
 	}
 
-	/** New chapters left after reading [currentChapterId], out of [newChapters] */
-	fun countAfterReading(manga: Manga, branch: String?, currentChapterId: Long, newChapters: Int): Int {
+	/** New chapters left after reading [currentChapterId], out of [newChapters] in all translations */
+	fun countAfterReading(track: MangaTracking, manga: Manga, branch: String?, currentChapterId: Long, newChapters: Int): Int {
 		if (newChapters <= 0) {
 			return 0
 		}
 		val chapters = manga.getChapters(branch)
 		val chapterIndex = chapters.indexOfFirst { x -> x.id == currentChapterId }
-		return when {
-			chapterIndex < 0 -> newChapters
-			chapterIndex >= chapters.size - newChapters -> chapters.lastIndex - chapterIndex
-			else -> newChapters
+		val ownNumber = if (track.lastNumber > 0f) OtherTranslations.highestNumber(manga, branch) else 0f
+		val ahead = if (ownNumber > 0f) OtherTranslations.findAfter(manga, branch, ownNumber) else emptyList()
+		val inOthers = ahead.count { it.number <= track.lastNumber }.coerceAtMost(newChapters)
+		val inOwn = newChapters - inOthers
+		val left = when {
+			inOwn == 0 -> 0
+			chapterIndex < 0 -> inOwn
+			chapterIndex >= chapters.size - inOwn -> chapters.lastIndex - chapterIndex
+			else -> inOwn
 		}
+		return left + inOthers
 	}
 
 	/**
