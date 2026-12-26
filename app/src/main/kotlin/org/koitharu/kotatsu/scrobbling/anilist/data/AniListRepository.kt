@@ -321,6 +321,7 @@ class AniListRepository @Inject constructor(
 					ScrobblerService.SHIKIMORI to malId,
 				)
 			}.orEmpty(),
+			typeLabel = format.toAnilistTypeLabel(),
 		)
 	}
 
@@ -358,6 +359,18 @@ class AniListRepository @Inject constructor(
 	}
 
 	private fun String.shrink() = replace(shrinkRegex, " ")
+
+	private fun String?.toAnilistTypeLabel(): String? = when (this?.uppercase()) {
+		"MANGA" -> "Manga"
+		"NOVEL" -> "Novel"
+		"LIGHT_NOVEL" -> "Light Novel"
+		"ONE_SHOT" -> "One-shot"
+		"MANHWA" -> "Manhwa"
+		"MANHUA" -> "Manhua"
+		"OEL" -> "OEL"
+		null, "" -> null
+		else -> this.lowercase().replace('_', ' ').replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+	}
 
 	companion object {
 		private val tabRegex = Regex("\\t+")
