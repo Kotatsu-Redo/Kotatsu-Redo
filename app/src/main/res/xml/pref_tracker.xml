@@ -34,6 +34,14 @@
 		android:key="track_categories"
 		android:title="@string/favourites_categories" />
 
+	<SwitchPreferenceCompat
+		android:defaultValue="false"
+		android:dependency="tracker_enabled"
+		android:icon="@drawable/ic_language"
+		android:key="tracker_all_translations"
+		android:summary="@string/tracker_all_translations_summary"
+		android:title="@string/tracker_all_translations" />
+
 	<ListPreference
 		android:dependency="tracker_enabled"
 		android:entries="@array/tracker_download_strategies"

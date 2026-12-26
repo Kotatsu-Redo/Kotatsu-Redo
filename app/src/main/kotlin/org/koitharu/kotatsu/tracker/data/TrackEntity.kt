@@ -28,6 +28,7 @@ class TrackEntity(
 	@TrackerResult
 	@ColumnInfo(name = "last_result") val lastResult: Int,
 	@ColumnInfo(name = "last_error") val lastError: String?,
+	@ColumnInfo(name = "last_number", defaultValue = "0") val lastNumber: Float = 0f,
 ) {
 
 	@IntDef(RESULT_NONE, RESULT_HAS_UPDATE, RESULT_NO_UPDATE, RESULT_FAILED, RESULT_EXTERNAL_MODIFICATION)

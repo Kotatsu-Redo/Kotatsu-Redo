@@ -78,6 +78,7 @@ class TrackingRepository @Inject constructor(
 					lastCheck = it.track.lastCheckTime.toInstantOrNull(),
 					lastChapterDate = it.track.lastChapterDate.toInstantOrNull(),
 					newChapters = it.track.newChapters,
+					lastNumber = it.track.lastNumber,
 				)
 			}.distinctUntilChanged()
 			.onStart { gcIfNotCalled() }
@@ -118,6 +119,7 @@ class TrackingRepository @Inject constructor(
 						lastCheck = item.track.lastCheckTime.toInstantOrNull(),
 						lastChapterDate = item.track.lastChapterDate.toInstantOrNull(),
 						newChapters = item.track.newChapters,
+						lastNumber = item.track.lastNumber,
 					),
 				)
 				if (result.size >= limit) {
@@ -196,6 +198,7 @@ class TrackingRepository @Inject constructor(
 			lastCheck = track.lastCheckTime.toInstantOrNull(),
 			lastChapterDate = track.lastChapterDate.toInstantOrNull(),
 			newChapters = track.newChapters,
+			lastNumber = track.lastNumber,
 		)
 	}
 
@@ -250,7 +253,9 @@ class TrackingRepository @Inject constructor(
 				progressUpdateUseCase(updates.manga)
 				val logEntity = TrackLogEntity(
 					mangaId = updates.manga.id,
-					chapters = updates.newChapters.joinToString("\n") { x -> x.name },
+					chapters = updates.newChapters.joinToString("\n") { x ->
+						updates.otherTranslationOf(x)?.let { "${x.name} ($it)" } ?: x.name
+					},
 					createdAt = System.currentTimeMillis(),
 					isUnread = true,
 				)
@@ -280,6 +285,7 @@ class TrackingRepository @Inject constructor(
 			lastChapterDate = tracking.lastChapterDate?.toEpochMilli() ?: 0L,
 			lastResult = TrackEntity.RESULT_EXTERNAL_MODIFICATION,
 			lastError = null,
+			lastNumber = tracking.lastNumber,
 		)
 		db.getTracksDao().upsert(entity)
 	}
@@ -353,17 +359,22 @@ class TrackingRepository @Inject constructor(
 				lastChapterDate = lastChapterDate,
 				lastResult = TrackEntity.RESULT_FAILED,
 				lastError = updates.error?.toString(),
+				lastNumber = lastNumber,
 			)
 
 			is MangaUpdates.Success -> {
 				val chapters = updates.manga.getChapters(updates.branch)
+				val isAllTranslations = updates.lastNumber > 0f
+				val maxNewChapters = if (isAllTranslations) updates.manga.chapters?.size ?: 0 else chapters.size
 				TrackEntity(
 					mangaId = mangaId,
 					lastChapterId = chapters.lastOrNull()?.id ?: NO_ID,
 					// Cap at the total chapter count: the unread counter can never exceed how many
 					// chapters exist, even if a transient detection glitch tries to inflate it.
 					newChapters = if (updates.isValid) {
-						(newChapters + updates.newChapters.size).coerceIn(0, chapters.size)
+						(newChapters + updates.newChapters.size - updates.alreadyCounted)
+							.coerceAtLeast(updates.newChapters.size)
+							.coerceIn(0, maxNewChapters)
 					} else {
 						0
 					},
@@ -371,6 +382,7 @@ class TrackingRepository @Inject constructor(
 					lastChapterDate = updates.lastChapterDate().ifZero { lastChapterDate },
 					lastResult = if (updates.isNotEmpty()) TrackEntity.RESULT_HAS_UPDATE else TrackEntity.RESULT_NO_UPDATE,
 					lastError = null,
+					lastNumber = if (isAllTranslations) updates.lastNumber else lastNumber,
 				)
 			}
 		}
