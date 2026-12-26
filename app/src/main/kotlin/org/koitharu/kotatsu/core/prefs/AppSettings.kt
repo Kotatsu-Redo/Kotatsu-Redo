@@ -681,6 +681,26 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isReaderEraseGestureEnabled: Boolean
 		get() = prefs.getBoolean(KEY_READER_ERASE_GESTURE, true)
 
+	var lookupTargetLanguage: String
+		get() = prefs.getString(KEY_LOOKUP_TARGET_LANG, "").orEmpty()
+		set(value) = prefs.edit { putString(KEY_LOOKUP_TARGET_LANG, value) }
+
+	var isOcrAiEnabled: Boolean
+		get() = prefs.getBoolean(KEY_OCR_AI_ENABLED, false)
+		set(value) = prefs.edit { putBoolean(KEY_OCR_AI_ENABLED, value) }
+
+	var ocrAiBaseUrl: String
+		get() = prefs.getString(KEY_OCR_AI_BASE_URL, "").orEmpty()
+		set(value) = prefs.edit { putString(KEY_OCR_AI_BASE_URL, value) }
+
+	var ocrAiApiKey: String
+		get() = prefs.getString(KEY_OCR_AI_API_KEY, "").orEmpty()
+		set(value) = prefs.edit { putString(KEY_OCR_AI_API_KEY, value) }
+
+	var ocrAiModel: String
+		get() = prefs.getString(KEY_OCR_AI_MODEL, "").orEmpty()
+		set(value) = prefs.edit { putString(KEY_OCR_AI_MODEL, value) }
+
 	/**
 	 * Offers the Statistics tab once for existing layouts that still have room (up to 6 tabs).
 	 * Removing it afterwards sticks because of [KEY_NAV_STATS_OFFERED].
@@ -1126,6 +1146,13 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_WEBTOON_PULL_GESTURE = "webtoon_pull_gesture"
 		const val KEY_READER_ERASE_GESTURE = "reader_erase_gesture"
 		const val KEY_ERASE_TUTORIAL = "erase_tutorial"
+		const val KEY_LOOKUP_TARGET_LANG = "lookup_target_lang"
+		const val KEY_OCR_MODEL_PACK = "ocr_model_pack"
+		const val KEY_OCR_AI_ENABLED = "ocr_ai_enabled"
+		const val KEY_OCR_AI_CONFIG = "ocr_ai_config"
+		const val KEY_OCR_AI_BASE_URL = "ocr_ai_base_url"
+		const val KEY_OCR_AI_API_KEY = "ocr_ai_api_key"
+		const val KEY_OCR_AI_MODEL = "ocr_ai_model"
 		const val TIP_ERASE_TUTORIAL = "erase_tutorial"
 		const val TIP_DISCOVER_DISMISS = "discover_dismiss"
 		private const val KEY_NAV_SOURCES_OFFERED = "nav_sources_offered"

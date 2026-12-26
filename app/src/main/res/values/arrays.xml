@@ -155,6 +155,7 @@
 		<item>@string/automatic_scroll</item>
 		<item>@string/bookmark_add</item>
 		<item>@string/community_comments</item>
+		<item>@string/ocr_translate</item>
 	</string-array>
 	<string-array name="list_badges" translatable="false">
 		<item>@string/favourites</item>
@@ -172,6 +173,48 @@
 		<item>10%</item>
 		<item>15%</item>
 		<item>20%</item>
+	</string-array>
+	<string-array name="ocr_target_language_entries" translatable="false">
+		<item>@string/ocr_target_language_system</item>
+		<item>Português (pt)</item>
+		<item>English (en)</item>
+		<item>Español (es)</item>
+		<item>Deutsch (de)</item>
+		<item>Français (fr)</item>
+		<item>Italiano (it)</item>
+		<item>日本語 (ja)</item>
+		<item>한국어 (ko)</item>
+		<item>中文 (简体) (zh-CN)</item>
+		<item>中文 (繁體) (zh-TW)</item>
+		<item>Русский (ru)</item>
+		<item>Bahasa Indonesia (id)</item>
+		<item>العربية (ar)</item>
+		<item>Türkçe (tr)</item>
+		<item>Polski (pl)</item>
+		<item>Tiếng Việt (vi)</item>
+		<item>ไทย (th)</item>
+		<item>Українська (uk)</item>
+	</string-array>
+	<string-array name="ocr_target_language_values" translatable="false">
+		<item></item>
+		<item>pt</item>
+		<item>en</item>
+		<item>es</item>
+		<item>de</item>
+		<item>fr</item>
+		<item>it</item>
+		<item>ja</item>
+		<item>ko</item>
+		<item>zh-CN</item>
+		<item>zh-TW</item>
+		<item>ru</item>
+		<item>id</item>
+		<item>ar</item>
+		<item>tr</item>
+		<item>pl</item>
+		<item>vi</item>
+		<item>th</item>
+		<item>uk</item>
 	</string-array>
 	<string-array name="text_cache_percent_values" translatable="false">
 		<item>1</item>

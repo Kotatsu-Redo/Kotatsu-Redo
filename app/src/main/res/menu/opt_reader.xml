@@ -11,6 +11,18 @@
 		app:showAsAction="always" />
 
 	<item
+		android:id="@+id/action_ocr_translate"
+		android:icon="@drawable/ic_text_translate"
+		android:title="@string/ocr_translate"
+		app:showAsAction="ifRoom" />
+
+	<item
+		android:id="@+id/action_ocr_translate_page"
+		android:icon="@drawable/ic_text_translate"
+		android:title="@string/ocr_translate_page"
+		app:showAsAction="never" />
+
+	<item
 		android:id="@+id/action_hidden_images"
 		android:icon="@drawable/ic_eye_off"
 		android:title="@string/hidden_images"

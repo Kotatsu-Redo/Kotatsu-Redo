@@ -31,25 +31,66 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:ellipsize="end"
-				android:maxLines="3"
+				android:maxLines="5"
 				android:textAppearance="?textAppearanceHeadlineSmall"
 				android:textIsSelectable="true"
 				tools:text="ephemeral" />
 
-			<TextView
-				android:id="@+id/text_phonetic"
-				android:layout_width="wrap_content"
+			<LinearLayout
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginTop="6dp"
-				android:background="@drawable/bg_text_pill"
-				android:singleLine="true"
-				android:textAppearance="?textAppearanceLabelLarge"
-				android:textColor="?colorOnSecondaryContainer"
-				android:visibility="gone"
-				tools:text="/əˈfɛm(ə)rəl/"
-				tools:visibility="visible" />
+				android:gravity="center_vertical"
+				android:orientation="horizontal">
+
+				<TextView
+					android:id="@+id/text_phonetic"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:background="@drawable/bg_text_pill"
+					android:singleLine="true"
+					android:textAppearance="?textAppearanceLabelLarge"
+					android:textColor="?colorOnSecondaryContainer"
+					android:visibility="gone"
+					tools:text="/əˈfɛm(ə)rəl/"
+					tools:visibility="visible" />
+
+				<TextView
+					android:id="@+id/text_tap_hint"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:text="@string/ocr_tap_word_hint"
+					android:textAppearance="?textAppearanceLabelSmall"
+					android:textColor="?colorOnSurfaceVariant"
+					android:visibility="gone" />
+
+				<TextView
+					android:id="@+id/button_full_sentence"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="8dp"
+					android:background="@drawable/bg_text_pill"
+					android:clickable="true"
+					android:focusable="true"
+					android:paddingHorizontal="10dp"
+					android:paddingVertical="3dp"
+					android:text="@string/ocr_back_to_sentence"
+					android:textAppearance="?textAppearanceLabelMedium"
+					android:textColor="?colorPrimary"
+					android:visibility="gone" />
+
+			</LinearLayout>
 
 		</LinearLayout>
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_edit"
+			style="?materialIconButtonFilledTonalStyle"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:contentDescription="@string/ocr_edit_text"
+			android:visibility="gone"
+			app:icon="@drawable/ic_edit" />
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/button_copy"
@@ -160,15 +201,35 @@
 
 	</FrameLayout>
 
-	<com.google.android.material.button.MaterialButton
-		android:id="@+id/button_external"
-		style="?materialButtonTonalStyle"
+	<LinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_marginHorizontal="16dp"
 		android:layout_marginTop="16dp"
-		android:text="@string/text_reader_open_external_lookup"
-		app:icon="@drawable/ic_open_external"
-		app:iconGravity="textStart" />
+		android:orientation="horizontal">
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_capture_another"
+			style="?materialButtonTonalStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="8dp"
+			android:layout_weight="1"
+			android:text="@string/ocr_capture_another"
+			android:visibility="gone"
+			app:icon="@drawable/ic_text_translate"
+			app:iconGravity="textStart" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/button_external"
+			style="?materialButtonTonalStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:text="@string/text_reader_open_external_lookup"
+			app:icon="@drawable/ic_open_external"
+			app:iconGravity="textStart" />
+
+	</LinearLayout>
 
 </LinearLayout>

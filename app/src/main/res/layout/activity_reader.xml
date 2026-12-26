@@ -151,4 +151,18 @@
 		android:elevation="1002dp"
 		android:visibility="gone" />
 
+	<org.koitharu.kotatsu.reader.ui.ocr.PageTranslationOverlayView
+		android:id="@+id/pageTranslationOverlay"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:elevation="1002dp"
+		android:visibility="gone" />
+
+	<org.koitharu.kotatsu.reader.ui.ocr.OcrOverlayView
+		android:id="@+id/ocrOverlay"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:elevation="1003dp"
+		android:visibility="gone" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

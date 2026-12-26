@@ -183,6 +183,39 @@
 
 	</PreferenceCategory>
 
+	<PreferenceCategory android:title="@string/ocr_group_title">
+
+		<ListPreference
+			android:defaultValue=""
+			android:entries="@array/ocr_target_language_entries"
+			android:entryValues="@array/ocr_target_language_values"
+			android:icon="@drawable/ic_text_translate"
+			android:key="lookup_target_lang"
+			android:title="@string/ocr_target_language"
+			app:useSimpleSummaryProvider="true" />
+
+		<Preference
+			android:icon="@drawable/ic_download"
+			android:key="ocr_model_pack"
+			android:persistent="false"
+			android:title="@string/ocr_model_title" />
+
+		<SwitchPreferenceCompat
+			android:defaultValue="false"
+			android:icon="@drawable/ic_auto_fix"
+			android:key="ocr_ai_enabled"
+			android:summary="@string/ocr_ai_enabled_summary"
+			android:title="@string/ocr_ai_enabled_title" />
+
+		<Preference
+			android:dependency="ocr_ai_enabled"
+			android:icon="@drawable/ic_settings"
+			android:key="ocr_ai_config"
+			android:persistent="false"
+			android:title="@string/ocr_ai_config_title" />
+
+	</PreferenceCategory>
+
 	<PreferenceCategory android:title="@string/hidden_images">
 
 		<SwitchPreferenceCompat

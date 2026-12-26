@@ -1657,6 +1657,47 @@ Optional — skip it and you appear as anon.</string>
     <string name="text_reader_tts_button_hide">Hide TTS button</string>
     <string name="text_reader_copied">Copied</string>
     <string name="text_reader_supertonic_required">Download the offline Supertonic 3 neural voice pack to use Read Aloud.</string>
+
+    <!-- Manga OCR & Translation Lookup -->
+    <string name="ocr_translate">Translate bubble</string>
+    <string name="ocr_group_title">Translation &amp; OCR</string>
+    <string name="ocr_target_language">Translation language</string>
+    <string name="ocr_target_language_system">System default</string>
+    <string name="ocr_model_title">Manga OCR model (English / Latin)</string>
+    <string name="ocr_model_summary_not_installed">Not downloaded (~%1$d MB · offline on-device OCR)</string>
+    <string name="ocr_model_summary_installed">Installed (%1$.1f MB · tap to manage)</string>
+    <string name="ocr_model_unsupported">On-device OCR requires a 64-bit Android 7+ device.</string>
+    <string name="ocr_model_download_title">Download OCR model?</string>
+    <string name="ocr_model_download_message">Download the offline English/Latin OCR model (~%1$d MB) once to recognize text inside manga speech bubbles.</string>
+    <string name="ocr_model_downloading">Downloading OCR model… %1$.1f / %2$.1f MB</string>
+    <string name="ocr_model_download_failed">Failed to download OCR model: %1$s</string>
+    <string name="ocr_model_installed_toast">OCR model ready</string>
+    <string name="ocr_model_delete_confirm">Remove the offline OCR model (~%1$.1f MB)? You can download it again any time.</string>
+    <string name="ocr_model_deleted">OCR model removed</string>
+    <string name="ocr_overlay_hint">Drag over a speech bubble or tap text</string>
+    <string name="ocr_recognizing">Recognizing text…</string>
+    <string name="ocr_no_text_found">No text recognized in selection</string>
+    <string name="ocr_failed">Could not read text from page</string>
+    <string name="ocr_tap_word_hint">Tap any word to define it</string>
+    <string name="ocr_back_to_sentence">Full text</string>
+    <string name="ocr_edit_text">Edit recognized text</string>
+    <string name="ocr_capture_another">Another bubble</string>
+    <string name="ocr_same_language_hint">Same language detected — tap above to pick your target language.</string>
+    <string name="ocr_lang_pair_badge" translatable="false">%1$s → %2$s ▾</string>
+    <string name="ocr_translate_page">Translate page</string>
+    <string name="ocr_page_short">Page</string>
+    <string name="ocr_toggle_original">Show original page</string>
+    <string name="ocr_show_translated">Show translated overlay</string>
+    <string name="ocr_page_no_bubbles">No speech bubbles recognized on this screen</string>
+    <string name="ocr_ai_enabled_title">Use AI provider for page translation</string>
+    <string name="ocr_ai_enabled_summary">Optional OpenAI-compatible API (Gemini, OpenAI, Groq, Ollama). Uses free Google Translate when off.</string>
+    <string name="ocr_ai_config_title">AI provider settings</string>
+    <string name="ocr_ai_config_summary_empty">Not configured — tap to set URL, model, and API key</string>
+    <string name="ocr_ai_config_summary_set">%1$s (%2$s)</string>
+    <string name="ocr_ai_base_url_hint">Base URL (e.g. https://api.openai.com/v1)</string>
+    <string name="ocr_ai_model_hint">Model (e.g. gemini-2.5-flash, gpt-4o-mini)</string>
+    <string name="ocr_ai_api_key_hint">API key (optional for local Ollama)</string>
+    <string name="ocr_ai_saved">AI provider saved</string>
     <string name="text_reader_supertonic_unsupported">Read Aloud neural voices require Android 7.0 or newer.</string>
     <string name="text_reader_supertonic_unsupported_32bit">Read Aloud is not available on 32-bit devices.</string>
     <string name="text_reader_autoscroll_pace_learning">Learning your book reading pace (%1$d of %2$d)… Using the speed above until ready.</string>
