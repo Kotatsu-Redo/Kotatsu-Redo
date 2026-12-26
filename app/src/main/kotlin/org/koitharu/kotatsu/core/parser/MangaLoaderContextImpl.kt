@@ -11,7 +11,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.asResponseBody
 import okio.Buffer
-import org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException
 import org.koitharu.kotatsu.core.exceptions.InteractiveActionRequiredException
 import org.koitharu.kotatsu.core.image.BitmapDecoderCompat
 import org.koitharu.kotatsu.core.network.MangaHttpClient
@@ -83,9 +82,6 @@ class MangaLoaderContextImpl @Inject constructor(
         parser: MangaParser,
         url: String,
     ): Nothing {
-        if (parser.source.name == SOURCE_COMIX) {
-            throw CloudFlareProtectedException(url, parser.source, parser.getRequestHeaders())
-        }
         throw InteractiveActionRequiredException(parser.source, url)
     }
 
@@ -199,12 +195,6 @@ class MangaLoaderContextImpl @Inject constructor(
         timeout: Long
     ): List<String> {
         return webViewRequestInterceptorExecutor.captureWebViewUrls(pageUrl, urlPattern, timeout)
-    }
-
-    private companion object {
-
-        /** By its name: which sources there are is no longer something the app is compiled with. */
-        const val SOURCE_COMIX = "COMIX"
     }
 
     private fun obtainWebViewUserAgent(): String {
